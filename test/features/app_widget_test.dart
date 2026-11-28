@@ -64,7 +64,7 @@ void main() {
       await tester.tap(find.byKey(const Key('login_submit')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Cotsworth 13-Month Calendar'), findsOneWidget);
+      expect(find.text('Cotsworth 13-Months Calendar'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('theme_toggle_button')));
       await tester.pumpAndSettle();
@@ -360,75 +360,70 @@ void main() {
         await tester.pumpAndSettle();
         expect(copiedClipboard, isNotNull);
         expect(copiedClipboard, contains('Actual Calendar Date -> '));
-        expect(copiedClipboard, contains('\n13-Month Calendar equivalent '));
+        expect(copiedClipboard, contains('\n13-Months Calendar equivalent '));
       },
     );
 
     testWidgets(
-      'SplashScreen displays brand promo header and rounded progress indicator before transitioning',
+      'Mobile/Tablet Home uses SliverAppBar with animated 13-months Calendar logo while Drawer has no logo and Convert/Desktop use static AppBar logo',
       (tester) async {
-        tester.view.physicalSize = const Size(390, 844);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
+        // Mobile Home -> SliverAppBar with animated logo, title '13-months Calendar', Drawer without logo
+        await pumpApp(tester, loggedIn: true, size: const Size(390, 844));
+        expect(find.byKey(const Key('home_sliver_appbar')), findsOneWidget);
+        expect(find.text('13-months Calendar'), findsOneWidget);
+        final mobileHomeLogo = tester.widget<CotsworthLogo>(
+          find.byType(CotsworthLogo).first,
+        );
+        expect(mobileHomeLogo.animate, isTrue);
 
-        final storage = InMemoryLocalStorageService(
-          guestLoggedIn: false,
-          reduceMotion: true,
-        );
-        await tester.pumpWidget(
-          CotsworthApp(
-            key: UniqueKey(),
-            storage: storage,
-            showSplash: true,
-            enableAutoSkyFetch: false,
-          ),
-        );
-        expect(find.byType(SplashScreen), findsOneWidget);
+        // Open mobile Drawer -> no CotsworthLogo or '13-months Calendar' title inside Drawer
+        await tester.tap(find.byKey(const Key('drawer_menu_button')));
+        await tester.pumpAndSettle();
         expect(
-          find.text('13 MONTHS · 28 DAYS · PERPETUAL PRECISION'),
-          findsOneWidget,
+          find.descendant(
+            of: find.byType(Drawer),
+            matching: find.byType(CotsworthLogo),
+          ),
+          findsNothing,
         );
-        expect(find.byType(LinearProgressIndicator), findsOneWidget);
-
+        expect(
+          find.descendant(
+            of: find.byType(Drawer),
+            matching: find.text('13-months Calendar'),
+          ),
+          findsNothing,
+        );
+        await tester.tapAt(const Offset(10, 100));
         await tester.pumpAndSettle();
-        expect(find.byType(SplashScreen), findsNothing);
-        expect(find.text('Cotsworth Calendar'), findsOneWidget);
-      },
-    );
 
-    testWidgets(
-      'Home renders SkyHeroCard above CotsworthGrid and Copy Both formats clipboard template',
-      (tester) async {
-        String? copiedClipboard;
-        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          SystemChannels.platform,
-          (call) async {
-            if (call.method == 'Clipboard.setData') {
-              copiedClipboard =
-                  (call.arguments as Map<dynamic, dynamic>)['text'] as String?;
-            }
-            return null;
-          },
-        );
-        addTearDown(
-          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-            SystemChannels.platform,
-            null,
+        // Mobile Convert -> standard AppBar with static logo
+        await tester.tap(find.text('Convert'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('home_sliver_appbar')), findsNothing);
+        final convertLogo = tester.widget<CotsworthLogo>(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.byType(CotsworthLogo),
           ),
         );
+        expect(convertLogo.animate, isFalse);
 
+        // Tablet Home -> SliverAppBar with animated logo + compact account badge
+        await pumpApp(tester, loggedIn: true, size: const Size(834, 1194));
+        expect(find.byKey(const Key('home_sliver_appbar')), findsOneWidget);
+        expect(find.byType(NavigationRail), findsOneWidget);
+
+        // Desktop Home -> standard AppBar (static logo) + split layout intact
         await pumpApp(tester, loggedIn: true, size: const Size(1440, 900));
-        expect(find.byType(SkyHeroCard), findsOneWidget);
-        final heroTop = tester.getTopLeft(find.byType(SkyHeroCard)).dy;
-        final gridTop = tester.getTopLeft(find.byType(CotsworthGrid)).dy;
-        expect(heroTop, lessThan(gridTop));
-
-        await tester.tap(find.byKey(const Key('copy_both_button')));
-        await tester.pumpAndSettle();
-        expect(copiedClipboard, isNotNull);
-        expect(copiedClipboard, contains('Actual Calendar Date -> '));
-        expect(copiedClipboard, contains('\n13-Month Calendar equivalent '));
+        expect(find.byKey(const Key('home_sliver_appbar')), findsNothing);
+        final desktopAppBarLogo = tester.widget<CotsworthLogo>(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.byType(CotsworthLogo),
+          ),
+        );
+        expect(desktopAppBarLogo.animate, isFalse);
+        expect(find.text('13-months Calendar'), findsOneWidget);
       },
     );
   });

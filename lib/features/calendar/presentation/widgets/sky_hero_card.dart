@@ -47,7 +47,7 @@ class _SkyHeroCardState extends State<SkyHeroCard>
     if (widget.autoFetchOnMount) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          context.read<SkyCubit>().loadLiveSky(requestPermission: true);
+          context.read<SkyCubit>().loadOnAppLaunch();
         }
       });
     }
@@ -254,6 +254,7 @@ class _SkyHeroCardState extends State<SkyHeroCard>
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             _ActionPill(
+                              key: const Key('sync_sky_button'),
                               icon: sky.isRefreshing
                                   ? Icons.sync_rounded
                                   : needsPermissionHint
@@ -310,6 +311,7 @@ class _SkyHeroCardState extends State<SkyHeroCard>
 
 class _ActionPill extends StatelessWidget {
   const _ActionPill({
+    super.key,
     required this.icon,
     required this.label,
     required this.textColor,

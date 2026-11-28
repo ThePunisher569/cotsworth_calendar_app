@@ -73,7 +73,11 @@ class _LoginScreenState extends State<LoginScreen> {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         titleSpacing: 16,
-        title: const CotsworthLogo(size: 32, showWordmark: true),
+        title: const CotsworthLogo(
+          size: 32,
+          showWordmark: true,
+          animate: false,
+        ),
         actions: [
           IconButton(
             tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
@@ -114,7 +118,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              const Center(child: CotsworthLogo(size: 72)),
+                              const Center(
+                                child: CotsworthLogo(size: 72, animate: false),
+                              ),
                               const SizedBox(height: 16),
                               Semantics(
                                 header: true,

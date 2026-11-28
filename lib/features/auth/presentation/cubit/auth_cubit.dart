@@ -274,6 +274,7 @@ class AuthCubit extends Cubit<AuthState> {
     final current = state;
     if (current is! AuthAuthenticated) return false;
     emit(AuthAuthenticated(current.user, isLoading: true));
+    _suppressAuthStream = true;
     try {
       await _repo.deleteAccount(currentPassword: currentPassword);
       emit(
@@ -293,6 +294,8 @@ class AuthCubit extends Cubit<AuthState> {
         ),
       );
       return false;
+    } finally {
+      _suppressAuthStream = false;
     }
   }
 

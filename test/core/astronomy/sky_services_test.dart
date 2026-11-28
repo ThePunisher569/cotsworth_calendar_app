@@ -9,10 +9,27 @@ import 'package:cotsworth_calendar_app/core/astronomy/astronomy_service.dart';
 import 'package:cotsworth_calendar_app/core/calendar_engine/cotsworth_date.dart';
 import 'package:cotsworth_calendar_app/core/calendar_engine/cotsworth_month.dart';
 import 'package:cotsworth_calendar_app/core/network/weather_service.dart';
+import 'package:cotsworth_calendar_app/core/permissions/location_permission_service.dart';
 import 'package:cotsworth_calendar_app/core/storage/local_storage_service.dart';
 import 'package:cotsworth_calendar_app/core/theme/theme_cubit.dart';
 import 'package:cotsworth_calendar_app/core/utils/date_clipboard_formatter.dart';
 import 'package:cotsworth_calendar_app/features/calendar/presentation/bloc/sky_cubit.dart';
+
+class _CountingLocationService extends LocationPermissionService {
+  int callCount = 0;
+
+  @override
+  Future<LocationResult?> resolveLocation({
+    bool requestIfNeeded = false,
+  }) async {
+    callCount++;
+    return const LocationResult(
+      status: LocationAccessStatus.granted,
+      latitude: 28.6139,
+      longitude: 77.2090,
+    );
+  }
+}
 
 void main() {
   group('AstronomyService & WeatherService & Clipboard Formatter', () {
@@ -149,9 +166,90 @@ void main() {
         formatted,
         equals(
           'Actual Calendar Date -> Thursday, June 18, 2026\n'
-          '13-Month Calendar equivalent Sol 1, 2026',
+          '13-Months Calendar equivalent Sol 1, 2026',
         ),
       );
     });
+
+    test('SkyCubit fetches location once on launch and refetches only on explicit Sync', () async {
+      final storage = InMemoryLocalStorageService(autoSolarTheme: false);
+      final themeCubit = ThemeCubit(storage);
+      final locationService = _CountingLocationService();
+      final weatherService = WeatherService(
+        storage,
+        client: MockClient(
+          (_) async => http.Response(
+            jsonEncode({
+              'current': {
+                'temperature_2m': 24.0,
+                'weather_code': 0,
+                'wind_speed_10m': 5.0,
+                'cloud_cover': 10,
+                'is_day': 1,
+              },
+            }),
+            200,
+          ),
+        ),
+      );
+      final skyCubit = SkyCubit(
+        storage: storage,
+        themeCubit: themeCubit,
+        locationService: locationService,
+        weatherService: weatherService,
+      );
+
+      await skyCubit.loadOnAppLaunch();
+      await skyCubit.loadOnAppLaunch();
+      expect(locationService.callCount, equals(1));
+
+      await skyCubit.loadLiveSky(
+        requestPermission: true,
+        forceWeatherRefresh: true,
+      );
+      expect(locationService.callCount, equals(2));
+    });
+
+    test(
+      'SkyCubit fetches location once on launch and refetches only on explicit Sync',
+      () async {
+        final storage = InMemoryLocalStorageService(autoSolarTheme: false);
+        final themeCubit = ThemeCubit(storage);
+        final locationService = _CountingLocationService();
+        final weatherService = WeatherService(
+          storage,
+          client: MockClient(
+            (_) async => http.Response(
+              jsonEncode({
+                'current': {
+                  'temperature_2m': 24.0,
+                  'weather_code': 0,
+                  'wind_speed_10m': 5.0,
+                  'cloud_cover': 10,
+                  'is_day': 1,
+                },
+              }),
+              200,
+            ),
+          ),
+        );
+        final skyCubit = SkyCubit(
+          storage: storage,
+          themeCubit: themeCubit,
+          locationService: locationService,
+          weatherService: weatherService,
+        );
+
+        await skyCubit.loadOnAppLaunch();
+        await skyCubit.loadOnAppLaunch();
+        expect(locationService.callCount, equals(1));
+
+        await skyCubit.loadLiveSky(
+          requestPermission: true,
+          forceWeatherRefresh: true,
+        );
+        expect(locationService.callCount, equals(2));
+      },
+    );
   });
 }

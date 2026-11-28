@@ -212,7 +212,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Lands inside AdaptiveScaffold
-        expect(find.text('Cotsworth 13-Month Calendar'), findsOneWidget);
+        expect(find.text('Cotsworth 13-Months Calendar'), findsOneWidget);
 
         // Open endDrawer & inspect signed-in profile + sign out dialog
         await tester.tap(find.byKey(const Key('drawer_menu_button')));
@@ -264,7 +264,7 @@ void main() {
         await tester.tap(find.byKey(const Key('login_submit')));
         await tester.pumpAndSettle();
 
-        expect(find.text('Cotsworth 13-Month Calendar'), findsOneWidget);
+        expect(find.text('Cotsworth 13-Months Calendar'), findsOneWidget);
         expect(find.byKey(const Key('verified_account_tick')), findsOneWidget);
 
         // Open Profile Page from compact badge dialog

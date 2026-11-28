@@ -71,7 +71,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
             },
             icon: const Icon(Icons.arrow_back_rounded),
           ),
-          title: const CotsworthLogo(size: 30, showWordmark: true),
+          title: const CotsworthLogo(
+            size: 30,
+            showWordmark: true,
+            animate: false,
+          ),
           actions: [
             IconButton(
               tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
@@ -109,7 +113,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                const Center(child: CotsworthLogo(size: 60)),
+                                const Center(
+                                  child: CotsworthLogo(
+                                    size: 60,
+                                    animate: false,
+                                  ),
+                                ),
                                 const SizedBox(height: 16),
                                 Semantics(
                                   header: true,

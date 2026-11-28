@@ -260,14 +260,24 @@ class AuthRepository {
       return;
     }
     try {
-      if (currentPassword != null &&
-          currentPassword.isNotEmpty &&
-          fbUser.email != null) {
+      final hasPassword =
+          currentPassword != null && currentPassword.trim().isNotEmpty;
+
+      if (hasPassword && fbUser.email != null) {
         final cred = fb.EmailAuthProvider.credential(
           email: fbUser.email!,
-          password: currentPassword,
+          password: currentPassword.trim(),
         );
         await fbUser.reauthenticateWithCredential(cred);
+      } else {
+        final lastSignIn = fbUser.metadata.lastSignInTime;
+        if (lastSignIn != null &&
+            DateTime.now().toUtc().difference(lastSignIn.toUtc()) >
+                const Duration(minutes: 4)) {
+          throw const AuthException(
+            'Please enter your current password to confirm account deletion.',
+          );
+        }
       }
 
       final db = _firestore;
@@ -276,9 +286,10 @@ class AuthRepository {
           await db
               .collection(AppEnv.firestoreUsersCollection)
               .doc(fbUser.uid)
-              .delete();
+              .delete()
+              .timeout(const Duration(seconds: 4));
         } catch (_) {
-          // Best-effort cleanup if rules or offline state reject.
+          // Best-effort cleanup if offline, timed out, or rules reject.
         }
       }
 
@@ -288,6 +299,13 @@ class AuthRepository {
       if (e.code == 'requires-recent-login') {
         throw const AuthException(
           'Please enter your current password to confirm account deletion.',
+        );
+      }
+      if (e.code == 'wrong-password' ||
+          e.code == 'invalid-credential' ||
+          e.code == 'invalid-login-credentials') {
+        throw const AuthException(
+          'Incorrect current password. Please try again.',
         );
       }
       throw AuthException(_mapFirebaseError(e.code, e.message));
