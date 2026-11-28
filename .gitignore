@@ -50,7 +50,6 @@ app.*.map.json
 # Secrets, Firebase configs, signing keys & environment files (public repo protection)
 .env
 .env.*
-!.env.example
 .firebase/
 .firebaserc
 firebase.json
