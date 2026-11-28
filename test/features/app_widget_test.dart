@@ -365,18 +365,18 @@ void main() {
     );
 
     testWidgets(
-      'Mobile/Tablet Home uses SliverAppBar with animated 13-months Calendar logo while Drawer has no logo and Convert/Desktop use static AppBar logo',
+      'Mobile/Tablet Home uses SliverAppBar with animated 13-Months Calendar logo while Drawer has no logo and Convert/Desktop use static AppBar logo',
       (tester) async {
-        // Mobile Home -> SliverAppBar with animated logo, title '13-months Calendar', Drawer without logo
+        // Mobile Home -> SliverAppBar with animated logo, title '13-Months Calendar', Drawer without logo
         await pumpApp(tester, loggedIn: true, size: const Size(390, 844));
         expect(find.byKey(const Key('home_sliver_appbar')), findsOneWidget);
-        expect(find.text('13-months Calendar'), findsOneWidget);
+        expect(find.text('13-Months Calendar'), findsOneWidget);
         final mobileHomeLogo = tester.widget<CotsworthLogo>(
           find.byType(CotsworthLogo).first,
         );
         expect(mobileHomeLogo.animate, isTrue);
 
-        // Open mobile Drawer -> no CotsworthLogo or '13-months Calendar' title inside Drawer
+        // Open mobile Drawer -> no CotsworthLogo or '13-Months Calendar' title inside Drawer
         await tester.tap(find.byKey(const Key('drawer_menu_button')));
         await tester.pumpAndSettle();
         expect(
@@ -389,7 +389,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byType(Drawer),
-            matching: find.text('13-months Calendar'),
+            matching: find.text('13-Months Calendar'),
           ),
           findsNothing,
         );
@@ -423,7 +423,7 @@ void main() {
           ),
         );
         expect(desktopAppBarLogo.animate, isFalse);
-        expect(find.text('13-months Calendar'), findsOneWidget);
+        expect(find.text('13-Months Calendar'), findsOneWidget);
       },
     );
   });
