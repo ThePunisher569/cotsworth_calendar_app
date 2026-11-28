@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/motion_cubit.dart';
 
-/// Smoothly animated lunar cycle logo for the Cotsworth 13-Month Calendar.
+/// Smoothly animated lunar cycle logo for the Cotsworth 13-Months Calendar.
 ///
 /// Renders a glowing moon morphing continuously across its synodic cycle
 /// (`0.0 -> 1.0`) encircled by a 13-month orbital dot ring (highlighting Sol).
@@ -17,11 +17,13 @@ class CotsworthLogo extends StatefulWidget {
     this.size = 40,
     this.showWordmark = false,
     this.animate = true,
+    this.title = '13-Months Calendar',
   });
 
   final double size;
   final bool showWordmark;
   final bool animate;
+  final String title;
 
   @override
   State<CotsworthLogo> createState() => _CotsworthLogoState();
@@ -109,7 +111,7 @@ class _CotsworthLogoState extends State<CotsworthLogo>
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Cotsworth',
+                widget.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleMedium?.copyWith(

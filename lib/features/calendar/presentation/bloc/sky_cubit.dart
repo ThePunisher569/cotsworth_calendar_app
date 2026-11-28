@@ -88,6 +88,7 @@ class SkyCubit extends Cubit<SkyState> {
   final LocationPermissionService _locationService;
   final WeatherService _weatherService;
   final DateTime Function() _clock;
+  bool _hasLaunchedLocationFetch = false;
 
   static SkyState _initialState(
     LocalStorageService storage,
@@ -106,6 +107,14 @@ class SkyCubit extends Cubit<SkyState> {
       autoSolarTheme: storage.autoSolarTheme,
       usingLiveLocation: saved != null,
     );
+  }
+
+  /// Fetches live location & sky data once at app launch. Subsequent tab
+  /// switches skip auto-fetching; use [loadLiveSky] from the Sync action.
+  Future<void> loadOnAppLaunch() async {
+    if (_hasLaunchedLocationFetch) return;
+    _hasLaunchedLocationFetch = true;
+    await loadLiveSky(requestPermission: true);
   }
 
   /// Resolves live GPS/coarse coordinates, recomputes local moon/sun state,

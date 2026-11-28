@@ -33,6 +33,63 @@ class AdaptiveScaffold extends StatelessWidget {
     (icon: Icons.grid_view_rounded, label: 'Year View'),
   ];
 
+  static List<Widget> buildAppBarActions(
+    BuildContext context, {
+    required ScreenSizeClass screen,
+  }) {
+    final isDark = context.select<ThemeCubit, bool>((c) => c.isDarkMode);
+    final user = context.select<AuthCubit, AuthUser?>((cubit) {
+      final s = cubit.state;
+      return s is AuthAuthenticated ? s.user : null;
+    });
+
+    if (screen == ScreenSizeClass.mobile) {
+      return [
+        IconButton(
+          key: const Key('theme_toggle_button'),
+          tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+          onPressed: () => context.read<ThemeCubit>().toggleTheme(),
+          icon: Icon(
+            isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+          ),
+        ),
+        Builder(
+          builder: (ctx) => IconButton(
+            key: const Key('drawer_menu_button'),
+            tooltip: 'Navigation Menu',
+            onPressed: () => Scaffold.of(ctx).openEndDrawer(),
+            icon: const Icon(Icons.menu_rounded),
+          ),
+        ),
+        const SizedBox(width: 4),
+      ];
+    }
+
+    return [
+      IconButton(
+        key: const Key('theme_toggle_button'),
+        tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+        onPressed: () => context.read<ThemeCubit>().toggleTheme(),
+        icon: Icon(
+          isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),
+        child: GuestAccountBadge(
+          key: const Key('account_badge_compact'),
+          username: user?.username ?? 'Guest',
+          email: user?.email,
+          isGuest: user?.isGuest ?? true,
+          emailVerified: user?.emailVerified ?? false,
+          compact: true,
+          onTap: () => AccountSignOutDialog.show(context),
+        ),
+      ),
+      const SizedBox(width: 8),
+    ];
+  }
+
   void _openProfile(BuildContext context) {
     context.read<AuthCubit>().clearMessages();
     final reduce = MotionCubit.shouldReduceMotion(context, listen: false);
@@ -62,33 +119,23 @@ class AdaptiveScaffold extends StatelessWidget {
     });
 
     final body = SmoothViewSwitcher(child: _buildBody(selectedIndex));
+    final usesHomeSliverAppBar =
+        screen != ScreenSizeClass.desktop && selectedIndex == 0;
 
     if (screen == ScreenSizeClass.mobile) {
       return Scaffold(
-        appBar: AppBar(
-          automaticallyImplyLeading: false,
-          titleSpacing: 16,
-          title: const CotsworthLogo(size: 30, showWordmark: true),
-          actions: [
-            IconButton(
-              key: const Key('theme_toggle_button'),
-              tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
-              onPressed: () => context.read<ThemeCubit>().toggleTheme(),
-              icon: Icon(
-                isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+        appBar: usesHomeSliverAppBar
+            ? null
+            : AppBar(
+                automaticallyImplyLeading: false,
+                titleSpacing: 16,
+                title: const CotsworthLogo(
+                  size: 30,
+                  showWordmark: true,
+                  animate: false,
+                ),
+                actions: buildAppBarActions(context, screen: screen),
               ),
-            ),
-            Builder(
-              builder: (ctx) => IconButton(
-                key: const Key('drawer_menu_button'),
-                tooltip: 'Navigation Menu',
-                onPressed: () => Scaffold.of(ctx).openEndDrawer(),
-                icon: const Icon(Icons.menu_rounded),
-              ),
-            ),
-            const SizedBox(width: 4),
-          ],
-        ),
         endDrawer: _buildEndDrawer(
           context,
           selectedIndex: selectedIndex,
@@ -96,7 +143,7 @@ class AdaptiveScaffold extends StatelessWidget {
           reduceMotion: reduceMotion,
           user: user,
         ),
-        body: SafeArea(top: false, child: body),
+        body: SafeArea(top: !usesHomeSliverAppBar, child: body),
         bottomNavigationBar: NavigationBar(
           selectedIndex: selectedIndex,
           onDestinationSelected: (i) =>
@@ -114,34 +161,18 @@ class AdaptiveScaffold extends StatelessWidget {
     final isExtended = screen == ScreenSizeClass.desktop;
 
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        titleSpacing: 16,
-        title: const CotsworthLogo(size: 32, showWordmark: true),
-        actions: [
-          IconButton(
-            key: const Key('theme_toggle_button'),
-            tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
-            onPressed: () => context.read<ThemeCubit>().toggleTheme(),
-            icon: Icon(
-              isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+      appBar: usesHomeSliverAppBar
+          ? null
+          : AppBar(
+              automaticallyImplyLeading: false,
+              titleSpacing: 16,
+              title: const CotsworthLogo(
+                size: 32,
+                showWordmark: true,
+                animate: false,
+              ),
+              actions: buildAppBarActions(context, screen: screen),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),
-            child: GuestAccountBadge(
-              key: const Key('account_badge_compact'),
-              username: user?.username ?? 'Guest',
-              email: user?.email,
-              isGuest: user?.isGuest ?? true,
-              emailVerified: user?.emailVerified ?? false,
-              compact: true,
-              onTap: () => AccountSignOutDialog.show(context),
-            ),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
       body: Row(
         children: [
           NavigationRail(
@@ -249,11 +280,7 @@ class AdaptiveScaffold extends StatelessWidget {
       child: SafeArea(
         child: Column(
           children: [
-            const Padding(
-              padding: EdgeInsetsDirectional.all(16),
-              child: CotsworthLogo(size: 36, showWordmark: true),
-            ),
-            const Divider(),
+            const SizedBox(height: 8),
             ...List.generate(_destinations.length, (i) {
               final d = _destinations[i];
               return ListTile(

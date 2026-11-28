@@ -13,7 +13,8 @@
 - [x] Redesigned `lib/core/theme/app_theme.dart` with soothing iOS-calendar-inspired Dark (`#0B0C0E` / `#14161A` / `#EF4444` & `#FF453A`) and Light palettes (`#F4F5F7` / `#FFFFFF`)
 - [x] Applied Google Fonts `IBM Plex Sans` hierarchy across headlines, body copy, tabular numbers, and micro-labels
 - [x] Added rounded pill styling for sliders (`SliderThemeData`) and progress indicators (`ProgressIndicatorThemeData`)
-- [x] Moved mobile drawer trigger to trailing right (`Scaffold.endDrawer`) so the animated brand logo sits cleanly on the left (`AdaptiveScaffold`)
+- [x] Moved mobile drawer trigger to trailing right (`Scaffold.endDrawer`) and removed app logo/title from the mobile drawer (`AdaptiveScaffold`)
+- [x] Added static `CotsworthLogo(animate: false)` with `'13-month Calendar'` title in standard AppBars (Desktop, Login/Register, and non-Home tabs), plus an animated `CotsworthLogo` inside a pinned `SliverAppBar` (`home_sliver_appbar`) exclusively on Mobile & Tablet Home while preserving Desktop split layout
 - [x] Styled `NavigationRail` bottom action buttons (`Motion On/Off`, `Dark/Light Mode`, `Sign Out`) into cohesive themed pill buttons
 - [x] Standardized Copy Both clipboard template via `lib/core/utils/date_clipboard_formatter.dart`:
   ```text
@@ -32,21 +33,21 @@
 - [x] Created pure-Dart `AstronomyService` (`lib/core/astronomy/astronomy_service.dart`) computing real-time lunar phase (0–1 cycle, illumination %, age in days) and local solar elevation / daylight window
 - [x] Created `LocationPermissionService` (`lib/core/permissions/location_permission_service.dart`) + Android (`AndroidManifest.xml`) and iOS (`Info.plist`) location permissions
 - [x] Created Open-Meteo `WeatherService` (`lib/core/network/weather_service.dart`) with 30-minute in-memory caching for live temperature, wind, cloud cover, and seasonal/sky conditions (Sun, Clouds, Rain, Autumn, Moon)
-- [x] Created `SkyCubit` (`lib/features/calendar/presentation/bloc/sky_cubit.dart`) with automatic daylight/night Light & Dark theme synchronization
+- [x] Created `SkyCubit` (`lib/features/calendar/presentation/bloc/sky_cubit.dart`) with automatic daylight/night Light & Dark theme synchronization and single launch-time location resolution (`loadOnAppLaunch`), restricting subsequent GPS/location refreshes to manual **Sync** button taps (`sync_sky_button`)
 - [x] Built `SkyHeroCard` (`lib/features/calendar/presentation/widgets/sky_hero_card.dart`) displaying animated Lottie sky illustrations (`assets/animations/*.json`) directly above the 13-month grid on Home
 
 ### Phase 4: Firebase Auth, Profile Page & Public-Repo Security Hardening
 - [x] Configured environment-driven `AppEnv` (`lib/core/config/app_env.dart`) and `DefaultFirebaseOptions` (`lib/firebase_options.dart`) using `--dart-define-from-file=.env` locally and GitHub Secrets in CI (zero keys in source)
-- [x] Hardened `.gitignore` to exclude `.env`, `.env.*` (keeping `.env.example`), `.firebaserc`, `firebase.json`, `google-services.json`, `GoogleService-Info.plist`, `key.properties`, keystores (`*.jks`, `*.keystore`, `*.p12`), and service-account JSONs
+- [x] Hardened `.gitignore` to exclude `.env`, `.env.*` (keeping `.env.example`), `.firebaserc`, `firebase.json`, `google-services.json`, `GoogleService-Info.plist`, `key.properties`, keystores (`*.jks`, `*.keystore`, `*.p12`), service-account JSONs, and auto-generated `GeneratedPluginRegistrant` / `generated_plugins.cmake` files (untracked via `git rm --cached` to prevent OS/CRLF commit conflicts)
 - [x] Configured `android/app/build.gradle.kts` to apply `com.google.gms.google-services` only when local `google-services.json` is present
 - [x] Hardened `firestore.rules` with per-user owner-only access (`isOwner(uid)`), explicit allowed-key schema validation, field type/length bounds, and default deny (`/{document=**}`)
 - [x] Built `LoginScreen` (`lib/features/auth/presentation/screens/login_screen.dart`), `RegisterScreen` (`lib/features/auth/presentation/screens/register_screen.dart`), `AccountSignOutDialog`, and Temp `Guest / guest` fallback mode
 - [x] Built `ProfileScreen` (`lib/features/profile/profile_screen.dart`) with:
   - Identity header & vibrant green `#00E676` (`AppTheme.verifiedGreen`) verified account tick
   - Editable **Display Name** (`Update Profile`) & disabled **Account Email** field (`enabled: false`, `readOnly: true`)
-  - **Sign Out** & **Delete Account Permanently** (with re-authentication prompt when required)
+  - **Sign Out** & **Delete Account Permanently** (with re-authentication prompt when required, bounded Firestore cleanup timeout, and accurate credential error mapping)
   - Removed the `Security & Verification` section from Profile view
-- [x] Fixed `AuthRepository` (`userChanges()`, best-effort `reload()`, non-blocking Firestore profile updates without overwriting `createdAt`, comprehensive Firebase error code mapping) and `AuthCubit` stream suppression during registration/profile updates
+- [x] Fixed `AuthRepository` (`userChanges()`, best-effort `reload()`, non-blocking Firestore profile updates without overwriting `createdAt`, comprehensive Firebase error code mapping) and `AuthCubit` stream suppression during registration, profile updates, and account deletion
 - [x] Implemented `AuthFeedbackBanner` + 4-second auto-hide timer in `AuthCubit` (`emit` / `close`) + dismiss button + `hideCurrentSnackBar()` on clipboard SnackBars so status/toast messages disappear cleanly
 
 ### Phase 5: Automated Testing & CI/CD Verification

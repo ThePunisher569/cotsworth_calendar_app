@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/calendar_engine/cotsworth_date.dart';
 import '../../core/calendar_engine/cotsworth_extensions.dart';
 import '../../core/utils/responsive_layout.dart';
+import '../../shared/widgets/adaptive_scaffold.dart';
 import '../../shared/widgets/cotsworth_logo.dart';
 import '../../shared/widgets/smooth_page_transitions.dart';
 import 'presentation/bloc/calendar_bloc.dart';
@@ -50,137 +51,177 @@ class CalendarScreen extends StatelessWidget {
       ScreenSizeClass.desktop => 16.0,
     };
 
-    final calendarBody = Focus(
-      autofocus: true,
-      onKeyEvent: (node, event) {
-        if (event is! KeyDownEvent) return KeyEventResult.ignored;
-        final bloc = context.read<CalendarBloc>();
-        if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
-          bloc.add(const CalendarPreviousMonth());
-          return KeyEventResult.handled;
-        }
-        if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
-          bloc.add(const CalendarNextMonth());
-          return KeyEventResult.handled;
-        }
-        if (event.logicalKey == LogicalKeyboardKey.keyT) {
-          bloc.add(const CalendarJumpToToday());
-          return KeyEventResult.handled;
-        }
-        return KeyEventResult.ignored;
-      },
-      child: SingleChildScrollView(
-        padding: const EdgeInsetsDirectional.only(bottom: 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Home H1 Heading + Animated Lunar Logo + 28-Day Cycle Subtitle
-            StaggeredEntrance(
-              index: 0,
-              child: Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  horizontalInset + 4,
-                  14,
-                  horizontalInset + 4,
-                  8,
-                ),
-                child: Row(
+    final List<Widget> scrollableSections = [
+      // Home H1 Heading (+ Animated Lunar Logo on Desktop only; Mobile/Tablet use SliverAppBar)
+      StaggeredEntrance(
+        index: 0,
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            horizontalInset + 4,
+            14,
+            horizontalInset + 4,
+            8,
+          ),
+          child: Row(
+            children: [
+              if (isDesktop) ...[
+                const CotsworthLogo(size: 44, animate: true),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const CotsworthLogo(size: 44),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              'Cotsworth 13-Month Calendar',
-                              style: theme.textTheme.headlineLarge?.copyWith(
-                                fontSize: isDesktop ? 26 : 20,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '12 Months + Sol · 28-Day Lunar & Menstrual Cycle Aligned',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        'Cotsworth 13-Months Calendar',
+                        style: theme.textTheme.headlineLarge?.copyWith(
+                          fontSize: isDesktop ? 26 : 20,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '12 Months + Sol · 28-Day Lunar & Menstrual Cycle Aligned',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+      // Live Location Moon / Daylight Weather Sky Hero
+      StaggeredEntrance(
+        index: 1,
+        child: SkyHeroCard(autoFetchOnMount: enableAutoSkyFetch),
+      ),
+      // Floating iOS-style calendar widget card isolated in RepaintBoundary
+      StaggeredEntrance(
+        index: 2,
+        child: RepaintBoundary(
+          child: Card(
+            margin: EdgeInsetsDirectional.symmetric(
+              horizontal: horizontalInset,
+              vertical: 4,
             ),
-            // Live Location Moon / Daylight Weather Sky Hero
-            StaggeredEntrance(
-              index: 1,
-              child: SkyHeroCard(autoFetchOnMount: enableAutoSkyFetch),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(4, 10, 4, 14),
+              child: Column(
+                children: [
+                  const MonthHeader(),
+                  const SizedBox(height: 4),
+                  CotsworthGrid(
+                    onDayTapped: isDesktop
+                        ? null
+                        : () => _openDetailsBottomSheet(context),
+                  ),
+                ],
+              ),
             ),
-            // Floating iOS-style calendar widget card isolated in RepaintBoundary
-            StaggeredEntrance(
-              index: 2,
-              child: RepaintBoundary(
-                child: Card(
-                  margin: EdgeInsetsDirectional.symmetric(
-                    horizontal: horizontalInset,
-                    vertical: 4,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(4, 10, 4, 14),
-                    child: Column(
-                      children: [
-                        const MonthHeader(),
-                        const SizedBox(height: 4),
-                        CotsworthGrid(
-                          onDayTapped: isDesktop
-                              ? null
-                              : () => _openDetailsBottomSheet(context),
-                        ),
-                      ],
-                    ),
-                  ),
+          ),
+        ),
+      ),
+      StaggeredEntrance(
+        index: 3,
+        child: IntercalaryBanner(
+          onBannerTapped: isDesktop
+              ? null
+              : () => _openDetailsBottomSheet(context),
+        ),
+      ),
+    ];
+
+    KeyEventResult handleKeyEvent(FocusNode node, KeyEvent event) {
+      if (event is! KeyDownEvent) return KeyEventResult.ignored;
+      final bloc = context.read<CalendarBloc>();
+      if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
+        bloc.add(const CalendarPreviousMonth());
+        return KeyEventResult.handled;
+      }
+      if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
+        bloc.add(const CalendarNextMonth());
+        return KeyEventResult.handled;
+      }
+      if (event.logicalKey == LogicalKeyboardKey.keyT) {
+        bloc.add(const CalendarJumpToToday());
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    }
+
+    if (isDesktop) {
+      return Focus(
+        autofocus: true,
+        onKeyEvent: handleKeyEvent,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 3,
+              child: SingleChildScrollView(
+                padding: const EdgeInsetsDirectional.only(bottom: 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: scrollableSections,
                 ),
               ),
             ),
-            StaggeredEntrance(
-              index: 3,
-              child: IntercalaryBanner(
-                onBannerTapped: isDesktop
-                    ? null
-                    : () => _openDetailsBottomSheet(context),
+            const VerticalDivider(width: 1),
+            const Expanded(
+              flex: 2,
+              child: SingleChildScrollView(
+                child: RepaintBoundary(child: DayDetailSheet()),
               ),
             ),
           ],
         ),
-      ),
-    );
-
-    if (isDesktop) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(flex: 3, child: calendarBody),
-          const VerticalDivider(width: 1),
-          const Expanded(
-            flex: 2,
-            child: SingleChildScrollView(
-              child: RepaintBoundary(child: DayDetailSheet()),
-            ),
-          ),
-        ],
       );
     }
 
-    // Mobile & Tablet: Selected-date summary bar at bottom that expands into modal sheet
-    return Column(
-      children: [
-        Expanded(child: calendarBody),
-        _MobileSummaryBar(onTap: () => _openDetailsBottomSheet(context)),
-      ],
+    // Mobile & Tablet: Animated logo in pinned SliverAppBar + scrollable content + summary bar
+    return Focus(
+      autofocus: true,
+      onKeyEvent: handleKeyEvent,
+      child: Column(
+        children: [
+          Expanded(
+            child: CustomScrollView(
+              slivers: [
+                SliverAppBar(
+                  key: const Key('home_sliver_appbar'),
+                  pinned: true,
+                  automaticallyImplyLeading: false,
+                  titleSpacing: 16,
+                  title: CotsworthLogo(
+                    size: screen == ScreenSizeClass.mobile ? 30 : 32,
+                    showWordmark: true,
+                    animate: true,
+                  ),
+                  actions: AdaptiveScaffold.buildAppBarActions(
+                    context,
+                    screen: screen,
+                  ),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsetsDirectional.only(bottom: 24),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: scrollableSections,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _MobileSummaryBar(onTap: () => _openDetailsBottomSheet(context)),
+        ],
+      ),
     );
   }
 }
