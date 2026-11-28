@@ -90,7 +90,7 @@ In **GitHub → Settings → Pages**:
 - Set **Source** to **GitHub Actions**.
 
 ### 3. Verify Firebase Console & API Key Restrictions
-In **Firebase Console** (`cotsworth-calendar-app`):
+In **Firebase Console** (`your-firebase-project-id`):
 1. **Authentication → Sign-in method**: Ensure **Email/Password** provider is **Enabled**.
 2. **Authentication → Settings → Authorized domains**: Ensure `thepunisher569.github.io` and `localhost` are both present.
 3. **Firestore Database → Rules**: Publish the updated [`firestore.rules`](firestore.rules) (`firebase deploy --only firestore:rules` or paste into Console).
