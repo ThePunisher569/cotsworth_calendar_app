@@ -35,6 +35,8 @@ class AccountSignOutDialog extends StatelessWidget {
         if (user == null) return const SizedBox.shrink();
 
         final isLoading = authState is AuthAuthenticated && authState.isLoading;
+        final isVerifyingEmail =
+            authState is AuthAuthenticated && authState.isVerifyingEmail;
         final info = authState is AuthAuthenticated
             ? authState.infoMessage
             : null;
@@ -101,38 +103,80 @@ class AccountSignOutDialog extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
+              AnimatedContainer(
+                key: const Key('dialog_verification_card'),
+                duration: const Duration(milliseconds: 240),
                 padding: const EdgeInsetsDirectional.all(12),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHigh,
+                  color: !user.isGuest && user.emailVerified
+                      ? AppTheme.verifiedGreen(context).withAlpha(24)
+                      : isVerifyingEmail
+                      ? theme.colorScheme.primary.withAlpha(18)
+                      : theme.colorScheme.surfaceContainerHigh,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: theme.colorScheme.outlineVariant),
+                  border: Border.all(
+                    color: !user.isGuest && user.emailVerified
+                        ? AppTheme.verifiedGreen(context).withAlpha(120)
+                        : isVerifyingEmail
+                        ? theme.colorScheme.primary.withAlpha(90)
+                        : theme.colorScheme.outlineVariant,
+                  ),
                 ),
-                child: Row(
-                  children: [
-                    Icon(
-                      user.isGuest
-                          ? Icons.offline_bolt_outlined
-                          : user.emailVerified
-                          ? Icons.verified_rounded
-                          : Icons.mark_email_unread_outlined,
-                      size: 18,
-                      color: user.emailVerified
-                          ? AppTheme.verifiedGreen(context)
-                          : theme.colorScheme.primary,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 240),
+                  child: Row(
+                    key: ValueKey(
+                      '${user.isGuest}_${user.emailVerified}_$isVerifyingEmail',
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        user.isGuest
-                            ? 'Local Temp Guest session'
-                            : user.emailVerified
-                            ? 'Verified Firebase Email Account'
-                            : 'Email not yet verified',
-                        style: theme.textTheme.bodySmall,
+                    children: [
+                      if (!user.isGuest &&
+                          !user.emailVerified &&
+                          isVerifyingEmail)
+                        SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: theme.colorScheme.primary,
+                          ),
+                        )
+                      else
+                        Icon(
+                          user.isGuest
+                              ? Icons.offline_bolt_outlined
+                              : user.emailVerified
+                              ? Icons.verified_rounded
+                              : Icons.mark_email_unread_outlined,
+                          key: user.emailVerified
+                              ? const Key('dialog_verified_icon')
+                              : null,
+                          size: 18,
+                          color: user.emailVerified
+                              ? AppTheme.verifiedGreen(context)
+                              : theme.colorScheme.primary,
+                        ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          user.isGuest
+                              ? 'Local Temp Guest session'
+                              : user.emailVerified
+                              ? 'Verified Firebase Email Account'
+                              : isVerifyingEmail
+                              ? 'Waiting for email verification confirmation...'
+                              : 'Email not yet verified',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontWeight: user.emailVerified
+                                ? FontWeight.w600
+                                : null,
+                            color: user.emailVerified
+                                ? AppTheme.verifiedGreen(context)
+                                : null,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
@@ -156,16 +200,28 @@ class AccountSignOutDialog extends StatelessWidget {
                 icon: const Icon(Icons.manage_accounts_outlined, size: 18),
                 label: const Text('Profile & Account Settings'),
               ),
-              if (!user.isGuest && !user.emailVerified) ...[
-                const SizedBox(height: 6),
-                TextButton.icon(
-                  onPressed: isLoading
-                      ? null
-                      : () => context.read<AuthCubit>().sendVerificationEmail(),
-                  icon: const Icon(Icons.send_outlined, size: 16),
-                  label: const Text('Resend Verification Email'),
-                ),
-              ],
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                child: (!user.isGuest && !user.emailVerified)
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: TextButton.icon(
+                          key: const Key('dialog_send_verification_button'),
+                          onPressed: isLoading
+                              ? null
+                              : () => context
+                                    .read<AuthCubit>()
+                                    .sendVerificationEmail(),
+                          icon: const Icon(Icons.send_outlined, size: 16),
+                          label: Text(
+                            isVerifyingEmail
+                                ? 'Resend Verification Email'
+                                : 'Send Verification Email',
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
               if (error != null) ...[
                 const SizedBox(height: 8),
                 Text(

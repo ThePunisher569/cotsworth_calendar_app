@@ -9,6 +9,7 @@ import '../../core/utils/responsive_layout.dart';
 import '../../shared/widgets/adaptive_scaffold.dart';
 import '../../shared/widgets/cotsworth_logo.dart';
 import '../../shared/widgets/smooth_page_transitions.dart';
+import '../settings/presentation/cubit/settings_cubit.dart';
 import 'presentation/bloc/calendar_bloc.dart';
 import 'presentation/bloc/calendar_event.dart';
 import 'presentation/bloc/calendar_state.dart';
@@ -155,6 +156,8 @@ class CalendarScreen extends StatelessWidget {
     }
 
     if (isDesktop) {
+      final showSideInspector = SettingsCubit.of(context)
+          .enableSideInspectorPanel;
       return Focus(
         autofocus: true,
         onKeyEvent: handleKeyEvent,
@@ -171,13 +174,15 @@ class CalendarScreen extends StatelessWidget {
                 ),
               ),
             ),
-            const VerticalDivider(width: 1),
-            const Expanded(
-              flex: 2,
-              child: SingleChildScrollView(
-                child: RepaintBoundary(child: DayDetailSheet()),
+            if (showSideInspector) ...[
+              const VerticalDivider(width: 1),
+              const Expanded(
+                flex: 2,
+                child: SingleChildScrollView(
+                  child: RepaintBoundary(child: DayDetailSheet()),
+                ),
               ),
-            ),
+            ],
           ],
         ),
       );

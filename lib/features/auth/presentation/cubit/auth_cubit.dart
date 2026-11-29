@@ -10,14 +10,21 @@ class AuthCubit extends Cubit<AuthState> {
   AuthCubit(
     this._repo, {
     this.messageAutoHideDuration = const Duration(seconds: 4),
+    this.verificationPollInterval = const Duration(seconds: 4),
+    this.maxVerificationPolls = 75,
   }) : super(_initialState(_repo)) {
     _authSub = _repo.authStateChanges().listen(_onFirebaseAuthChanged);
   }
 
   final AuthRepository _repo;
   final Duration messageAutoHideDuration;
+  final Duration verificationPollInterval;
+  final int maxVerificationPolls;
   late final StreamSubscription<AuthUser?> _authSub;
   Timer? _messageTimer;
+  Timer? _verificationPollTimer;
+  int _verificationPollCount = 0;
+  bool _checkingVerification = false;
   bool _suppressAuthStream = false;
 
   @override
@@ -59,6 +66,7 @@ class AuthCubit extends Cubit<AuthState> {
     // Keep active local Temp Guest session intact when Firebase emits null.
     final current = state;
     if (current is AuthAuthenticated && !current.user.isGuest) {
+      _stopVerificationListener();
       emit(const AuthUnauthenticated());
     }
   }
@@ -68,7 +76,13 @@ class AuthCubit extends Cubit<AuthState> {
     if (current is AuthUnauthenticated) {
       emit(AuthUnauthenticated(isLoading: current.isLoading));
     } else if (current is AuthAuthenticated) {
-      emit(AuthAuthenticated(current.user, isLoading: current.isLoading));
+      emit(
+        AuthAuthenticated(
+          current.user,
+          isLoading: current.isLoading,
+          isVerifyingEmail: current.isVerifyingEmail,
+        ),
+      );
     }
   }
 
@@ -165,24 +179,124 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> sendVerificationEmail() async {
     final current = state;
     if (current is! AuthAuthenticated || current.user.isGuest) return;
-    emit(AuthAuthenticated(current.user, isLoading: true));
+    emit(
+      AuthAuthenticated(
+        current.user,
+        isLoading: true,
+        isVerifyingEmail: current.isVerifyingEmail,
+      ),
+    );
     try {
       await _repo.sendEmailVerification();
+      if (isClosed) return;
+      final latest = state;
+      final activeUser = latest is AuthAuthenticated
+          ? latest.user
+          : current.user;
+      emit(
+        AuthAuthenticated(
+          activeUser,
+          isVerifyingEmail: !activeUser.emailVerified,
+          infoMessage: activeUser.emailVerified
+              ? 'Email is already verified.'
+              : 'Verification email sent to ${activeUser.email}. Listening for confirmation...',
+        ),
+      );
+      if (!activeUser.emailVerified) {
+        _startVerificationListener();
+      }
+    } on AuthException catch (e) {
       emit(
         AuthAuthenticated(
           current.user,
-          infoMessage: 'Verification email sent to ${current.user.email}.',
+          isVerifyingEmail: current.isVerifyingEmail,
+          errorMessage: e.message,
         ),
       );
-    } on AuthException catch (e) {
-      emit(AuthAuthenticated(current.user, errorMessage: e.message));
     } catch (_) {
       emit(
         AuthAuthenticated(
           current.user,
+          isVerifyingEmail: current.isVerifyingEmail,
           errorMessage: 'Could not send verification email.',
         ),
       );
+    }
+  }
+
+  void _startVerificationListener() {
+    _verificationPollTimer?.cancel();
+    _verificationPollCount = 0;
+    if (verificationPollInterval <= Duration.zero) return;
+    _verificationPollTimer = Timer.periodic(
+      verificationPollInterval,
+      (_) => checkEmailVerificationNow(),
+    );
+  }
+
+  void _stopVerificationListener() {
+    _verificationPollTimer?.cancel();
+    _verificationPollTimer = null;
+    _verificationPollCount = 0;
+  }
+
+  /// Checks Firebase in the background for email verification confirmation and
+  /// updates state + stops the listener once verified.
+  Future<void> checkEmailVerificationNow() async {
+    if (isClosed || _checkingVerification) return;
+    final current = state;
+    if (current is! AuthAuthenticated ||
+        current.user.isGuest ||
+        current.user.emailVerified) {
+      _stopVerificationListener();
+      return;
+    }
+
+    _checkingVerification = true;
+    _verificationPollCount++;
+    try {
+      final refreshed = await _repo.reloadUser();
+      if (isClosed) return;
+      final latest = state;
+      if (latest is! AuthAuthenticated || latest.user.isGuest) {
+        _stopVerificationListener();
+        return;
+      }
+
+      if (refreshed == null) {
+        _stopVerificationListener();
+        emit(const AuthUnauthenticated());
+        return;
+      }
+
+      if (refreshed.emailVerified) {
+        _stopVerificationListener();
+        emit(
+          AuthAuthenticated(
+            refreshed,
+            isVerifyingEmail: false,
+            infoMessage: 'Email verified! Your account status is now Verified.',
+          ),
+        );
+        return;
+      }
+
+      if (_verificationPollCount >= maxVerificationPolls) {
+        _stopVerificationListener();
+        if (latest.isVerifyingEmail) {
+          emit(
+            AuthAuthenticated(
+              latest.user,
+              isLoading: latest.isLoading,
+              isVerifyingEmail: false,
+            ),
+          );
+        }
+      }
+    } catch (_) {
+      // Transient offline / network errors should not break background polling.
+    } finally {
+      _checkingVerification = false;
     }
   }
 
@@ -273,6 +387,7 @@ class AuthCubit extends Cubit<AuthState> {
   Future<bool> deleteAccount({String? currentPassword}) async {
     final current = state;
     if (current is! AuthAuthenticated) return false;
+    _stopVerificationListener();
     emit(AuthAuthenticated(current.user, isLoading: true));
     _suppressAuthStream = true;
     try {
@@ -307,12 +422,14 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<void> logout() async {
+    _stopVerificationListener();
     await _repo.signOut();
     emit(const AuthUnauthenticated());
   }
 
   @override
   Future<void> close() async {
+    _stopVerificationListener();
     _messageTimer?.cancel();
     await _authSub.cancel();
     return super.close();

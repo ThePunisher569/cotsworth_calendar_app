@@ -27,15 +27,23 @@ final class AuthAuthenticated extends AuthState {
   const AuthAuthenticated(
     this.user, {
     this.isLoading = false,
+    this.isVerifyingEmail = false,
     this.infoMessage,
     this.errorMessage,
   });
 
   final AuthUser user;
   final bool isLoading;
+  final bool isVerifyingEmail;
   final String? infoMessage;
   final String? errorMessage;
 
   @override
-  List<Object?> get props => [user, isLoading, infoMessage, errorMessage];
+  List<Object?> get props => [
+    user,
+    isLoading,
+    isVerifyingEmail,
+    infoMessage,
+    errorMessage,
+  ];
 }

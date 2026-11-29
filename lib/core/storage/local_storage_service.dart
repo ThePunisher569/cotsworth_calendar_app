@@ -19,6 +19,10 @@ abstract interface class LocalStorageService {
   Future<void> saveLastKnownLocation(double lat, double lon);
   Map<String, dynamic>? getCachedWeather(String gridKey);
   Future<void> saveCachedWeather(String gridKey, Map<String, dynamic> data);
+  String? getSettingsJson(String key);
+  Future<void> saveSettingsJson(String key, String json);
+  int get cachedEntryCount;
+  Future<void> clearLocalCaches();
 }
 
 class AppLocalStorageService implements LocalStorageService {
@@ -125,6 +129,22 @@ class AppLocalStorageService implements LocalStorageService {
   @override
   Future<void> saveCachedWeather(String gridKey, Map<String, dynamic> data) =>
       _calendarBox.put('weather_$gridKey', data);
+
+  @override
+  String? getSettingsJson(String key) => _prefs.getString(key);
+
+  @override
+  Future<void> saveSettingsJson(String key, String json) =>
+      _prefs.setString(key, json);
+
+  @override
+  int get cachedEntryCount => _calendarBox.length + _converterBox.length;
+
+  @override
+  Future<void> clearLocalCaches() async {
+    await _calendarBox.clear();
+    await _converterBox.clear();
+  }
 }
 
 /// In-memory implementation for tests.
@@ -147,6 +167,7 @@ class InMemoryLocalStorageService implements LocalStorageService {
   ({double lat, double lon})? _lastLocation;
   List<Map<String, dynamic>> _history = [];
   final Map<String, Map<String, dynamic>> _weatherCache = {};
+  final Map<String, String> _settingsJson = {};
 
   @override
   bool get isDarkMode => _dark;
@@ -187,4 +208,22 @@ class InMemoryLocalStorageService implements LocalStorageService {
     String gridKey,
     Map<String, dynamic> data,
   ) async => _weatherCache[gridKey] = Map<String, dynamic>.from(data);
+  @override
+  String? getSettingsJson(String key) => _settingsJson[key];
+  @override
+  Future<void> saveSettingsJson(String key, String json) async =>
+      _settingsJson[key] = json;
+  @override
+  int get cachedEntryCount =>
+      (_lastMonth != null ? 1 : 0) +
+      (_lastLocation != null ? 1 : 0) +
+      _history.length +
+      _weatherCache.length;
+  @override
+  Future<void> clearLocalCaches() async {
+    _lastMonth = null;
+    _lastLocation = null;
+    _history = [];
+    _weatherCache.clear();
+  }
 }

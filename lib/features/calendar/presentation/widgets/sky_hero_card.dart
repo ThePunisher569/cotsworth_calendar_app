@@ -11,6 +11,7 @@ import '../../../../core/permissions/location_permission_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/motion_cubit.dart';
 import '../../../../core/utils/responsive_layout.dart';
+import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../bloc/sky_cubit.dart';
 
 /// Dynamic location-aware celestial & live weather hero displayed above the
@@ -33,7 +34,8 @@ class SkyHeroCard extends StatefulWidget {
 
 class _SkyHeroCardState extends State<SkyHeroCard>
     with SingleTickerProviderStateMixin {
-  static final DateFormat _timeFmt = DateFormat('h:mm a');
+  static final DateFormat _timeFmt12 = DateFormat('h:mm a');
+  static final DateFormat _timeFmt24 = DateFormat('HH:mm');
 
   late final AnimationController _moonGlowController;
 
@@ -82,6 +84,8 @@ class _SkyHeroCardState extends State<SkyHeroCard>
       ScreenSizeClass.desktop => 16.0,
     };
     final reduceMotion = MotionCubit.shouldReduceMotion(context);
+    final settings = SettingsCubit.of(context);
+    final timeFmt = settings.use24HourFormat ? _timeFmt24 : _timeFmt12;
 
     return BlocBuilder<SkyCubit, SkyState>(
       builder: (context, sky) {
@@ -127,10 +131,10 @@ class _SkyHeroCardState extends State<SkyHeroCard>
         final String solarTimingLabel;
         if (isDay && solar.sunsetUtc != null) {
           solarTimingLabel =
-              'Sunset ${_timeFmt.format(solar.sunsetUtc!.toLocal())}';
+              'Sunset ${timeFmt.format(solar.sunsetUtc!.toLocal())}';
         } else if (!isDay && solar.sunriseUtc != null) {
           solarTimingLabel =
-              'Sunrise ${_timeFmt.format(solar.sunriseUtc!.toLocal())}';
+              'Sunrise ${timeFmt.format(solar.sunriseUtc!.toLocal())}';
         } else {
           solarTimingLabel = 'Alt ${lunar.altitudeDeg.toStringAsFixed(0)}°';
         }
@@ -212,7 +216,9 @@ class _SkyHeroCardState extends State<SkyHeroCard>
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: Text(
-                                  '${weather.temperatureC.round()}°C',
+                                  settings.formatTemperature(
+                                    weather.temperatureC,
+                                  ),
                                   style: AppTheme.tabular(
                                     theme.textTheme.labelMedium?.copyWith(
                                       fontWeight: FontWeight.w700,

@@ -11,8 +11,10 @@ import '../../features/auth/presentation/widgets/account_sign_out_dialog.dart';
 import '../../features/calendar/calendar_screen.dart';
 import '../../features/converter/converter_screen.dart';
 import '../../features/profile/profile_screen.dart';
+import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/year_overview/year_overview_screen.dart';
 import '../navigation/navigation_cubit.dart';
+import 'app_footer.dart';
 import 'cotsworth_logo.dart';
 import 'guest_account_badge.dart';
 import 'smooth_page_transitions.dart';
@@ -31,6 +33,7 @@ class AdaptiveScaffold extends StatelessWidget {
     (icon: Icons.calendar_month_rounded, label: 'Home'),
     (icon: Icons.swap_horiz_rounded, label: 'Convert'),
     (icon: Icons.grid_view_rounded, label: 'Year View'),
+    (icon: Icons.settings_rounded, label: 'Settings'),
   ];
 
   static List<Widget> buildAppBarActions(
@@ -173,82 +176,93 @@ class AdaptiveScaffold extends StatelessWidget {
               ),
               actions: buildAppBarActions(context, screen: screen),
             ),
-      body: Row(
+      body: Column(
         children: [
-          NavigationRail(
-            selectedIndex: selectedIndex,
-            onDestinationSelected: (i) =>
-                context.read<NavigationCubit>().selectIndex(i),
-            extended: isExtended,
-            labelType: screen == ScreenSizeClass.tablet
-                ? NavigationRailLabelType.selected
-                : NavigationRailLabelType.none,
-            destinations: _destinations
-                .map(
-                  (d) => NavigationRailDestination(
-                    icon: Icon(d.icon),
-                    label: Text(d.label),
-                  ),
-                )
-                .toList(),
-            trailing: Expanded(
-              child: Align(
-                alignment: AlignmentDirectional.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(bottom: 16),
-                  child: SizedBox(
-                    width: isExtended ? 228 : 64,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: isExtended
-                          ? CrossAxisAlignment.stretch
-                          : CrossAxisAlignment.center,
-                      children: [
-                        const Divider(indent: 14, endIndent: 14),
-                        const SizedBox(height: 8),
-                        _RailActionButton(
-                          extended: isExtended,
-                          icon: reduceMotion
-                              ? Icons.motion_photos_off_outlined
-                              : Icons.animation_rounded,
-                          label: reduceMotion ? 'Motion Off' : 'Motion On',
-                          tooltip: reduceMotion
-                              ? 'Enable Animations'
-                              : 'Reduce Motion',
-                          active: !reduceMotion,
-                          onTap: () => context.read<MotionCubit>().toggle(),
+          Expanded(
+            child: Row(
+              children: [
+                NavigationRail(
+                  selectedIndex: selectedIndex,
+                  onDestinationSelected: (i) =>
+                      context.read<NavigationCubit>().selectIndex(i),
+                  extended: isExtended,
+                  labelType: screen == ScreenSizeClass.tablet
+                      ? NavigationRailLabelType.selected
+                      : NavigationRailLabelType.none,
+                  destinations: _destinations
+                      .map(
+                        (d) => NavigationRailDestination(
+                          icon: Icon(d.icon),
+                          label: Text(d.label),
                         ),
-                        const SizedBox(height: 6),
-                        _RailActionButton(
-                          extended: isExtended,
-                          icon: isDark
-                              ? Icons.light_mode_outlined
-                              : Icons.dark_mode_outlined,
-                          label: isDark ? 'Light Mode' : 'Dark Mode',
-                          tooltip: isDark
-                              ? 'Switch to Light Mode'
-                              : 'Switch to Dark Mode',
-                          onTap: () => context.read<ThemeCubit>().toggleTheme(),
+                      )
+                      .toList(),
+                  trailing: Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.bottomCenter,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(bottom: 16),
+                        child: SizedBox(
+                          width: isExtended ? 228 : 64,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: isExtended
+                                ? CrossAxisAlignment.stretch
+                                : CrossAxisAlignment.center,
+                            children: [
+                              const Divider(indent: 14, endIndent: 14),
+                              const SizedBox(height: 8),
+                              _RailActionButton(
+                                extended: isExtended,
+                                icon: reduceMotion
+                                    ? Icons.motion_photos_off_outlined
+                                    : Icons.animation_rounded,
+                                label: reduceMotion
+                                    ? 'Motion Off'
+                                    : 'Motion On',
+                                tooltip: reduceMotion
+                                    ? 'Enable Animations'
+                                    : 'Reduce Motion',
+                                active: !reduceMotion,
+                                onTap: () =>
+                                    context.read<MotionCubit>().toggle(),
+                              ),
+                              const SizedBox(height: 6),
+                              _RailActionButton(
+                                extended: isExtended,
+                                icon: isDark
+                                    ? Icons.light_mode_outlined
+                                    : Icons.dark_mode_outlined,
+                                label: isDark ? 'Light Mode' : 'Dark Mode',
+                                tooltip: isDark
+                                    ? 'Switch to Light Mode'
+                                    : 'Switch to Dark Mode',
+                                onTap: () =>
+                                    context.read<ThemeCubit>().toggleTheme(),
+                              ),
+                              const SizedBox(height: 6),
+                              _RailActionButton(
+                                key: const Key('rail_sign_out_button'),
+                                extended: isExtended,
+                                icon: Icons.logout_rounded,
+                                label: 'Sign Out',
+                                tooltip: 'Sign Out',
+                                destructive: true,
+                                onTap: () => AccountSignOutDialog.show(context),
+                              ),
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: 6),
-                        _RailActionButton(
-                          key: const Key('rail_sign_out_button'),
-                          extended: isExtended,
-                          icon: Icons.logout_rounded,
-                          label: 'Sign Out',
-                          tooltip: 'Sign Out',
-                          destructive: true,
-                          onTap: () => AccountSignOutDialog.show(context),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
+                const VerticalDivider(width: 1),
+                Expanded(child: body),
+              ],
             ),
           ),
-          const VerticalDivider(width: 1),
-          Expanded(child: body),
+          if (isExtended) const AppFooter(),
         ],
       ),
     );
@@ -262,6 +276,7 @@ class AdaptiveScaffold extends StatelessWidget {
       ),
       1 => const ConverterScreen(key: ValueKey('converter')),
       2 => const YearOverviewScreen(key: ValueKey('year_overview')),
+      3 => const SettingsPage(key: ValueKey('settings')),
       _ => CalendarScreen(
         key: const ValueKey('calendar'),
         enableAutoSkyFetch: enableAutoSkyFetch,
@@ -278,72 +293,86 @@ class AdaptiveScaffold extends StatelessWidget {
   }) {
     return Drawer(
       child: SafeArea(
-        child: Column(
-          children: [
-            const SizedBox(height: 8),
-            ...List.generate(_destinations.length, (i) {
-              final d = _destinations[i];
-              return ListTile(
-                leading: Icon(d.icon),
-                title: Text(d.label),
-                selected: selectedIndex == i,
-                onTap: () {
-                  context.read<NavigationCubit>().selectIndex(i);
-                  Navigator.of(context).pop();
-                },
-              );
-            }),
-            ListTile(
-              key: const Key('drawer_profile_tile'),
-              leading: const Icon(Icons.manage_accounts_outlined),
-              title: const Text('Profile & Account'),
-              onTap: () {
-                Navigator.of(context).pop();
-                _openProfile(context);
-              },
+        child: CustomScrollView(
+          slivers: [
+            SliverList(
+              delegate: SliverChildListDelegate([
+                const SizedBox(height: 8),
+                ...List.generate(_destinations.length, (i) {
+                  final d = _destinations[i];
+                  return ListTile(
+                    leading: Icon(d.icon),
+                    title: Text(d.label),
+                    selected: selectedIndex == i,
+                    onTap: () {
+                      context.read<NavigationCubit>().selectIndex(i);
+                      Navigator.of(context).pop();
+                    },
+                  );
+                }),
+                ListTile(
+                  key: const Key('drawer_profile_tile'),
+                  leading: const Icon(Icons.manage_accounts_outlined),
+                  title: const Text('Profile & Account'),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    _openProfile(context);
+                  },
+                ),
+              ]),
             ),
-            const Spacer(),
-            const Divider(),
-            Padding(
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: 12,
-                vertical: 8,
-              ),
-              child: GuestAccountBadge(
-                username: user?.username ?? 'Guest',
-                email: user?.email,
-                isGuest: user?.isGuest ?? true,
-                emailVerified: user?.emailVerified ?? false,
-                onTap: () {
-                  Navigator.of(context).pop();
-                  AccountSignOutDialog.show(context);
-                },
-                onLogout: () {
-                  Navigator.of(context).pop();
-                  context.read<AuthCubit>().logout();
-                },
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  const Divider(),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    child: GuestAccountBadge(
+                      username: user?.username ?? 'Guest',
+                      email: user?.email,
+                      isGuest: user?.isGuest ?? true,
+                      emailVerified: user?.emailVerified ?? false,
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        AccountSignOutDialog.show(context);
+                      },
+                      onLogout: () {
+                        Navigator.of(context).pop();
+                        context.read<AuthCubit>().logout();
+                      },
+                    ),
+                  ),
+                  SwitchListTile.adaptive(
+                    secondary: Icon(
+                      reduceMotion
+                          ? Icons.motion_photos_off_outlined
+                          : Icons.animation_rounded,
+                    ),
+                    title: const Text('Reduce Motion'),
+                    value: reduceMotion,
+                    onChanged: (v) =>
+                        context.read<MotionCubit>().setReduceMotion(v),
+                  ),
+                  ListTile(
+                    leading: Icon(
+                      isDark
+                          ? Icons.light_mode_outlined
+                          : Icons.dark_mode_outlined,
+                    ),
+                    title: Text(
+                      isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+                    ),
+                    onTap: () => context.read<ThemeCubit>().toggleTheme(),
+                  ),
+                  const AppFooter(compact: true),
+                ],
               ),
             ),
-            SwitchListTile.adaptive(
-              secondary: Icon(
-                reduceMotion
-                    ? Icons.motion_photos_off_outlined
-                    : Icons.animation_rounded,
-              ),
-              title: const Text('Reduce Motion'),
-              value: reduceMotion,
-              onChanged: (v) => context.read<MotionCubit>().setReduceMotion(v),
-            ),
-            ListTile(
-              leading: Icon(
-                isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-              ),
-              title: Text(
-                isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
-              ),
-              onTap: () => context.read<ThemeCubit>().toggleTheme(),
-            ),
-            const SizedBox(height: 8),
           ],
         ),
       ),

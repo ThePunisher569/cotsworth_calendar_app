@@ -3,7 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 enum AppDestination {
   home(0, 'Home', 'Home'),
   convert(1, 'Convert', 'Convert'),
-  yearView(2, 'Year View', 'Year View');
+  yearView(2, 'Year View', 'Year View'),
+  settings(3, 'Settings', 'Settings');
 
   const AppDestination(this.tabIndex, this.label, this.tooltip);
   final int tabIndex;

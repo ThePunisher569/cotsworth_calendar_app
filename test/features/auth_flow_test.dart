@@ -13,6 +13,7 @@ import 'package:cotsworth_calendar_app/features/auth/domain/auth_user.dart';
 import 'package:cotsworth_calendar_app/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:cotsworth_calendar_app/features/auth/presentation/cubit/auth_state.dart';
 import 'package:cotsworth_calendar_app/features/auth/presentation/screens/login_screen.dart';
+import 'package:cotsworth_calendar_app/features/auth/presentation/widgets/account_sign_out_dialog.dart';
 import 'package:cotsworth_calendar_app/features/calendar/data/calendar_cache_repository.dart';
 import 'package:cotsworth_calendar_app/features/calendar/presentation/bloc/calendar_bloc.dart';
 import 'package:cotsworth_calendar_app/features/calendar/presentation/bloc/sky_cubit.dart';
@@ -30,6 +31,9 @@ class _FakeFirebaseAuthRepository extends AuthRepository {
   String? lastResetEmail;
   bool deleted = false;
   bool failNextUpdate = false;
+  bool sentVerificationEmail = false;
+  int reloadCalls = 0;
+  int verifyAfterReloads = 0;
 
   @override
   bool get isFirebaseAvailable => true;
@@ -105,6 +109,28 @@ class _FakeFirebaseAuthRepository extends AuthRepository {
   @override
   Future<void> sendPasswordResetEmail(String email) async {
     lastResetEmail = email.trim();
+  }
+
+  @override
+  Future<void> sendEmailVerification() async {
+    sentVerificationEmail = true;
+  }
+
+  @override
+  Future<AuthUser?> reloadUser() async {
+    reloadCalls++;
+    final current = _activeUser;
+    if (current == null) return null;
+    if (verifyAfterReloads > 0 && reloadCalls >= verifyAfterReloads) {
+      _activeUser = AuthUser(
+        uid: current.uid,
+        username: current.username,
+        email: current.email,
+        isGuest: current.isGuest,
+        emailVerified: true,
+      );
+    }
+    return _activeUser;
   }
 
   @override
@@ -349,5 +375,113 @@ void main() {
 
       await cubit.close();
     });
+
+    test('AuthCubit polls in background after sendVerificationEmail and updates status once confirmed', () async {
+      final storage = InMemoryLocalStorageService();
+      final repo = _FakeFirebaseAuthRepository(storage);
+      repo.verifyAfterReloads = 2;
+      await repo.registerWithEmail(
+        displayName: 'Aatif Khan',
+        email: 'verify@example.com',
+        password: 'Password123',
+      );
+
+      final cubit = AuthCubit(
+        repo,
+        messageAutoHideDuration: const Duration(milliseconds: 30),
+        verificationPollInterval: const Duration(milliseconds: 40),
+      );
+
+      expect((cubit.state as AuthAuthenticated).user.emailVerified, isFalse);
+      await cubit.sendVerificationEmail();
+      expect(repo.sentVerificationEmail, isTrue);
+      expect((cubit.state as AuthAuthenticated).isVerifyingEmail, isTrue);
+
+      // Wait for polling to confirm verification on 2nd reload call
+      await Future<void>.delayed(const Duration(milliseconds: 140));
+      final verifiedState = cubit.state as AuthAuthenticated;
+      expect(verifiedState.user.emailVerified, isTrue);
+      expect(verifiedState.isVerifyingEmail, isFalse);
+
+      // Listener stops after verification succeeds
+      final callsAfterVerified = repo.reloadCalls;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(repo.reloadCalls, equals(callsAfterVerified));
+
+      await cubit.close();
+    });
+
+    testWidgets(
+      'AccountSignOutDialog card transitions dynamically to Verified once background listener confirms',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final storage = InMemoryLocalStorageService(darkMode: true);
+        final repo = _FakeFirebaseAuthRepository(storage);
+        repo.verifyAfterReloads = 2;
+        await repo.registerWithEmail(
+          displayName: 'Aatif Khan',
+          email: 'dialogverify@example.com',
+          password: 'Password123',
+        );
+
+        final authCubit = AuthCubit(
+          repo,
+          messageAutoHideDuration: Duration.zero,
+          verificationPollInterval: const Duration(milliseconds: 40),
+        );
+        addTearDown(authCubit.close);
+
+        await tester.pumpWidget(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<AuthCubit>.value(value: authCubit),
+              BlocProvider(create: (_) => ThemeCubit(storage)),
+              BlocProvider(create: (_) => MotionCubit(storage)),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.light(),
+              darkTheme: AppTheme.dark(),
+              themeMode: ThemeMode.dark,
+              home: Scaffold(
+                body: Builder(
+                  builder: (ctx) => ElevatedButton(
+                    onPressed: () => AccountSignOutDialog.show(ctx),
+                    child: const Text('Open Account Dialog'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Open Account Dialog'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Email not yet verified'), findsOneWidget);
+        await tester.tap(
+          find.byKey(const Key('dialog_send_verification_button')),
+        );
+        await tester.pump();
+        expect(
+          find.text('Waiting for email verification confirmation...'),
+          findsOneWidget,
+        );
+
+        await tester.pump(const Duration(milliseconds: 120));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Verified Firebase Email Account'), findsOneWidget);
+        expect(find.byKey(const Key('dialog_verified_icon')), findsOneWidget);
+        expect(
+          find.byKey(const Key('dialog_send_verification_button')),
+          findsNothing,
+        );
+      },
+    );
   });
 }

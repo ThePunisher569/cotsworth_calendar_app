@@ -14,6 +14,13 @@ import 'features/calendar/presentation/bloc/calendar_bloc.dart';
 import 'features/calendar/presentation/bloc/sky_cubit.dart';
 import 'features/converter/data/converter_history_repository.dart';
 import 'features/converter/presentation/bloc/converter_cubit.dart';
+import 'features/settings/data/datasources/local_settings_datasource.dart';
+import 'features/settings/data/datasources/remote_settings_datasource.dart';
+import 'features/settings/data/repositories/settings_repository_impl.dart';
+import 'features/settings/domain/entities/app_settings.dart';
+import 'features/settings/domain/repositories/settings_repository.dart';
+import 'features/settings/presentation/cubit/settings_cubit.dart';
+import 'features/settings/presentation/cubit/settings_state.dart';
 import 'features/splash/splash_screen.dart';
 import 'shared/navigation/navigation_cubit.dart';
 import 'shared/widgets/adaptive_scaffold.dart';
@@ -40,6 +47,7 @@ class _CotsworthAppState extends State<CotsworthApp> {
   late final AuthRepository _authRepo;
   late final CalendarCacheRepository _calendarCache;
   late final ConverterHistoryRepository _converterHistory;
+  late final SettingsRepository _settingsRepository;
 
   @override
   void initState() {
@@ -48,6 +56,10 @@ class _CotsworthAppState extends State<CotsworthApp> {
     _authRepo = AuthRepository(widget.storage);
     _calendarCache = CalendarCacheRepository(widget.storage);
     _converterHistory = ConverterHistoryRepository(widget.storage);
+    _settingsRepository = SettingsRepositoryImpl(
+      local: LocalSettingsDataSource(widget.storage),
+      remote: RemoteSettingsDataSource(),
+    );
   }
 
   @override
@@ -62,6 +74,9 @@ class _CotsworthAppState extends State<CotsworthApp> {
         RepositoryProvider<ConverterHistoryRepository>.value(
           value: _converterHistory,
         ),
+        RepositoryProvider<SettingsRepository>.value(
+          value: _settingsRepository,
+        ),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -73,44 +88,141 @@ class _CotsworthAppState extends State<CotsworthApp> {
               themeCubit: ctx.read<ThemeCubit>(),
             ),
           ),
+          BlocProvider(
+            create: (ctx) => SettingsCubit(
+              repository: _settingsRepository,
+              themeCubit: ctx.read<ThemeCubit>(),
+              motionCubit: ctx.read<MotionCubit>(),
+              skyCubit: ctx.read<SkyCubit>(),
+            ),
+          ),
           BlocProvider(create: (_) => AuthCubit(_authRepo)),
           BlocProvider(create: (_) => NavigationCubit()),
           BlocProvider(create: (_) => CalendarBloc(_calendarCache)),
           BlocProvider(create: (_) => ConverterCubit(_converterHistory)),
         ],
-        child: BlocSelector<ThemeCubit, ThemeMode, ThemeMode>(
-          selector: (mode) => mode,
-          builder: (context, themeMode) {
-            return MaterialApp(
-              title: 'Cotsworth Calendar',
-              debugShowCheckedModeBanner: false,
-              theme: AppTheme.light(),
-              darkTheme: AppTheme.dark(),
-              themeMode: themeMode,
-              home: !_splashComplete
-                  ? SplashScreen(
-                      onCompleted: () {
-                        if (mounted) {
-                          setState(() => _splashComplete = true);
-                        }
-                      },
-                    )
-                  : BlocBuilder<AuthCubit, AuthState>(
-                      builder: (context, authState) {
-                        return SmoothViewSwitcher(
-                          child: authState is AuthAuthenticated
-                              ? AdaptiveScaffold(
-                                  key: const ValueKey('shell'),
-                                  enableAutoSkyFetch: widget.enableAutoSkyFetch,
-                                )
-                              : const LoginScreen(key: ValueKey('login')),
-                        );
-                      },
-                    ),
-            );
-          },
+        child: _VerificationLifecycleWatcher(
+          child: BlocListener<AuthCubit, AuthState>(
+            listener: (context, authState) {
+              if (authState is AuthAuthenticated) {
+                context.read<SettingsCubit>().syncAuthUser(
+                  uid: authState.user.uid,
+                  isGuest: authState.user.isGuest,
+                );
+              } else {
+                context.read<SettingsCubit>().syncAuthUser(
+                  uid: null,
+                  isGuest: true,
+                );
+              }
+            },
+            child: BlocSelector<ThemeCubit, ThemeMode, ThemeMode>(
+              selector: (mode) => mode,
+              builder: (context, themeMode) {
+                return BlocSelector<
+                  SettingsCubit,
+                  SettingsState,
+                  ({
+                    AppPalettePreset preset,
+                    AppThemePreference pref,
+                    AppLocaleCode locale,
+                  })
+                >(
+                  selector: (s) => (
+                    preset: s.settings.palettePreset,
+                    pref: s.settings.themeModePref,
+                    locale: s.settings.localeCode,
+                  ),
+                  builder: (context, settingsSlice) {
+                    final effectiveThemeMode =
+                        settingsSlice.pref == AppThemePreference.system
+                        ? ThemeMode.system
+                        : themeMode;
+
+                    return MaterialApp(
+                      title: 'Cotsworth Calendar',
+                      debugShowCheckedModeBanner: false,
+                      theme: AppTheme.light(preset: settingsSlice.preset),
+                      darkTheme: AppTheme.dark(preset: settingsSlice.preset),
+                      themeMode: effectiveThemeMode,
+                      builder: (context, child) => Directionality(
+                        textDirection: settingsSlice.locale.isRtl
+                            ? TextDirection.rtl
+                            : TextDirection.ltr,
+                        child: child ?? const SizedBox.shrink(),
+                      ),
+                      home: !_splashComplete
+                          ? SplashScreen(
+                              onCompleted: () {
+                                if (mounted) {
+                                  setState(() => _splashComplete = true);
+                                }
+                              },
+                            )
+                          : BlocBuilder<AuthCubit, AuthState>(
+                              builder: (context, authState) {
+                                return SmoothViewSwitcher(
+                                  child: authState is AuthAuthenticated
+                                      ? AdaptiveScaffold(
+                                          key: const ValueKey('shell'),
+                                          enableAutoSkyFetch:
+                                              widget.enableAutoSkyFetch,
+                                        )
+                                      : const LoginScreen(
+                                          key: ValueKey('login'),
+                                        ),
+                                );
+                              },
+                            ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
         ),
       ),
     );
   }
+}
+
+/// Immediately re-checks Firebase email verification when the user returns to
+/// the app after clicking a verification link in an email client or browser.
+class _VerificationLifecycleWatcher extends StatefulWidget {
+  const _VerificationLifecycleWatcher({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_VerificationLifecycleWatcher> createState() =>
+      _VerificationLifecycleWatcherState();
+}
+
+class _VerificationLifecycleWatcherState
+    extends State<_VerificationLifecycleWatcher> {
+  late final AppLifecycleListener _lifecycleListener;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycleListener = AppLifecycleListener(
+      onResume: () {
+        if (!mounted) return;
+        final cubit = context.read<AuthCubit>();
+        final state = cubit.state;
+        if (state is AuthAuthenticated && state.isVerifyingEmail) {
+          cubit.checkEmailVerificationNow();
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

@@ -184,49 +184,137 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                       const SizedBox(height: 6),
-                                      Container(
-                                        padding:
-                                            const EdgeInsetsDirectional.symmetric(
-                                              horizontal: 8,
-                                              vertical: 3,
-                                            ),
-                                        decoration: BoxDecoration(
-                                          color: user.emailVerified
-                                              ? AppTheme.verifiedGreen(context)
-                                                    .withAlpha(28)
-                                              : theme
-                                                    .colorScheme
-                                                    .surfaceContainerHigh,
-                                          borderRadius: BorderRadius.circular(
-                                            999,
-                                          ),
-                                          border: Border.all(
-                                            color: user.emailVerified
-                                                ? AppTheme.verifiedGreen(
-                                                    context,
-                                                  ).withAlpha(110)
-                                                : theme
-                                                      .colorScheme
-                                                      .outlineVariant,
-                                          ),
+                                      AnimatedSwitcher(
+                                        duration: const Duration(
+                                          milliseconds: 240,
                                         ),
-                                        child: Text(
-                                          user.isGuest
-                                              ? 'Guest Session'
-                                              : user.emailVerified
-                                              ? 'Verified Firebase Account'
-                                              : 'Verification Pending',
-                                          style: theme.textTheme.labelSmall
-                                              ?.copyWith(
-                                                fontSize: 10.5,
+                                        child: Wrap(
+                                          key: ValueKey(
+                                            '${user.isGuest}_${user.emailVerified}_${state.isVerifyingEmail}',
+                                          ),
+                                          spacing: 8,
+                                          runSpacing: 6,
+                                          crossAxisAlignment:
+                                              WrapCrossAlignment.center,
+                                          children: [
+                                            Container(
+                                              key: const Key(
+                                                'profile_verification_status_pill',
+                                              ),
+                                              padding:
+                                                  const EdgeInsetsDirectional.symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 3,
+                                                  ),
+                                              decoration: BoxDecoration(
                                                 color: user.emailVerified
                                                     ? AppTheme.verifiedGreen(
                                                         context,
-                                                      )
+                                                      ).withAlpha(28)
+                                                    : state.isVerifyingEmail
+                                                    ? theme.colorScheme.primary
+                                                          .withAlpha(20)
                                                     : theme
                                                           .colorScheme
-                                                          .onSurfaceVariant,
+                                                          .surfaceContainerHigh,
+                                                borderRadius:
+                                                    BorderRadius.circular(999),
+                                                border: Border.all(
+                                                  color: user.emailVerified
+                                                      ? AppTheme.verifiedGreen(
+                                                          context,
+                                                        ).withAlpha(110)
+                                                      : state.isVerifyingEmail
+                                                      ? theme
+                                                            .colorScheme
+                                                            .primary
+                                                            .withAlpha(90)
+                                                      : theme
+                                                            .colorScheme
+                                                            .outlineVariant,
+                                                ),
                                               ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  if (!user.isGuest &&
+                                                      !user.emailVerified &&
+                                                      state
+                                                          .isVerifyingEmail) ...[
+                                                    SizedBox(
+                                                      width: 10,
+                                                      height: 10,
+                                                      child:
+                                                          CircularProgressIndicator(
+                                                            strokeWidth: 1.6,
+                                                            color: theme
+                                                                .colorScheme
+                                                                .primary,
+                                                          ),
+                                                    ),
+                                                    const SizedBox(width: 5),
+                                                  ],
+                                                  Text(
+                                                    user.isGuest
+                                                        ? 'Guest Session'
+                                                        : user.emailVerified
+                                                        ? 'Verified Firebase Account'
+                                                        : state.isVerifyingEmail
+                                                        ? 'Waiting for confirmation...'
+                                                        : 'Verification Pending',
+                                                    style: theme
+                                                        .textTheme
+                                                        .labelSmall
+                                                        ?.copyWith(
+                                                          fontSize: 10.5,
+                                                          color:
+                                                              user.emailVerified
+                                                              ? AppTheme.verifiedGreen(
+                                                                  context,
+                                                                )
+                                                              : state
+                                                                    .isVerifyingEmail
+                                                              ? theme
+                                                                    .colorScheme
+                                                                    .primary
+                                                              : theme
+                                                                    .colorScheme
+                                                                    .onSurfaceVariant,
+                                                        ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            if (!user.isGuest &&
+                                                !user.emailVerified)
+                                              ActionChip(
+                                                key: const Key(
+                                                  'profile_send_verification_button',
+                                                ),
+                                                avatar: const Icon(
+                                                  Icons.send_outlined,
+                                                  size: 14,
+                                                ),
+                                                label: Text(
+                                                  state.isVerifyingEmail
+                                                      ? 'Resend Email'
+                                                      : 'Send Verification Email',
+                                                  style: theme
+                                                      .textTheme
+                                                      .labelSmall
+                                                      ?.copyWith(
+                                                        fontSize: 10.5,
+                                                      ),
+                                                ),
+                                                visualDensity:
+                                                    VisualDensity.compact,
+                                                onPressed: isLoading
+                                                    ? null
+                                                    : () => context
+                                                          .read<AuthCubit>()
+                                                          .sendVerificationEmail(),
+                                              ),
+                                          ],
                                         ),
                                       ),
                                     ],

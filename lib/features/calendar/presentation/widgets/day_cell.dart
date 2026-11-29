@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/calendar_engine/cotsworth_date.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/motion_cubit.dart';
+import '../../../settings/domain/entities/app_settings.dart';
+import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../bloc/calendar_bloc.dart';
 import '../bloc/calendar_event.dart';
 
@@ -42,12 +44,18 @@ class _DayCellState extends State<DayCell> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final reduceMotion = MotionCubit.shouldReduceMotion(context);
+    final settings = SettingsCubit.of(context);
     final isSol = widget.cotsworth.month.isSol;
     final isWeekend =
         widget.cotsworth.weekdayIndex == 0 ||
         widget.cotsworth.weekdayIndex == 6;
-    final gregLabel = _shortGregFmt.format(widget.gregorian);
+    final gregLabel = settings.formatDigits(
+      _shortGregFmt.format(widget.gregorian),
+    );
     final fullGregLabel = _fullGregFmt.format(widget.gregorian);
+    final dayLabel = settings.formatDigits('${widget.cotsworth.day}');
+    final allowHover = settings.enableWebHoverPreviews;
+    final isSpacious = settings.gridDensity == CalendarGridDensity.spacious;
 
     // Gregorian month transition occurs on the 1st of a Gregorian month.
     final isMonthBoundary =
@@ -101,7 +109,8 @@ class _DayCellState extends State<DayCell> {
         onEnter: (_) => setState(() => _isHovered = true),
         onExit: (_) => setState(() => _isHovered = false),
         child: AnimatedScale(
-          scale: (!reduceMotion && _isHovered && !widget.isSelected)
+          scale:
+              (!reduceMotion && allowHover && _isHovered && !widget.isSelected)
               ? 1.05
               : 1.0,
           duration: animDuration,
@@ -127,8 +136,8 @@ class _DayCellState extends State<DayCell> {
                       : null,
                 ),
                 child: Padding(
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    vertical: 3,
+                  padding: EdgeInsetsDirectional.symmetric(
+                    vertical: isSpacious ? 6 : 3,
                     horizontal: 2,
                   ),
                   child: FittedBox(
@@ -163,7 +172,7 @@ class _DayCellState extends State<DayCell> {
                             height: 30,
                             child: Center(
                               child: Text(
-                                '${widget.cotsworth.day}',
+                                dayLabel,
                                 style: AppTheme.tabular(
                                   theme.textTheme.titleMedium?.copyWith(
                                     fontWeight:
@@ -178,22 +187,24 @@ class _DayCellState extends State<DayCell> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          gregLabel,
-                          style: AppTheme.tabular(
-                            theme.textTheme.labelSmall?.copyWith(
-                              fontSize: 9.5,
-                              fontWeight: widget.isToday
-                                  ? FontWeight.w600
-                                  : FontWeight.w500,
-                              letterSpacing: 0.1,
-                              color: gregColor,
+                        if (settings.showGregorianSubtitles) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            gregLabel,
+                            style: AppTheme.tabular(
+                              theme.textTheme.labelSmall?.copyWith(
+                                fontSize: 9.5,
+                                fontWeight: widget.isToday
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                                letterSpacing: 0.1,
+                                color: gregColor,
+                              ),
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        ],
                       ],
                     ),
                   ),

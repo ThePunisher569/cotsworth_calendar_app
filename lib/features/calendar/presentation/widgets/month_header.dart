@@ -6,6 +6,7 @@ import '../../../../core/calendar_engine/cotsworth_converter.dart';
 import '../../../../core/calendar_engine/cotsworth_date.dart';
 import '../../../../core/calendar_engine/cotsworth_month.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../bloc/calendar_bloc.dart';
 import '../bloc/calendar_event.dart';
 import '../bloc/calendar_state.dart';
@@ -46,6 +47,10 @@ class MonthHeader extends StatelessWidget {
             ? '${_spanFmt.format(span.start)} – ${_spanFmt.format(span.end)}'
             : 'Gregorian: ${_spanFmt.format(span.start)} – ${_spanFmt.format(span.end)}, ${slice.focusedYear}';
         final isSol = slice.focusedMonth.isSol;
+        final settings = SettingsCubit.of(context);
+        final monthDisplayName = isSol
+            ? settings.resolvedSolLabel
+            : slice.focusedMonth.fullName;
         final isCurrentMonth =
             slice.focusedYear == slice.today.year &&
             slice.focusedMonth == _monthOf(slice.today);
@@ -87,7 +92,7 @@ class MonthHeader extends StatelessWidget {
                           children: [
                             Flexible(
                               child: Text(
-                                '${slice.focusedMonth.fullName} ${slice.focusedYear}',
+                                '$monthDisplayName ${slice.focusedYear}',
                                 textAlign: TextAlign.center,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTheme.tabular(

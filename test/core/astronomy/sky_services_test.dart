@@ -210,46 +210,43 @@ void main() {
       expect(locationService.callCount, equals(2));
     });
 
-    test(
-      'SkyCubit fetches location once on launch and refetches only on explicit Sync',
-      () async {
-        final storage = InMemoryLocalStorageService(autoSolarTheme: false);
-        final themeCubit = ThemeCubit(storage);
-        final locationService = _CountingLocationService();
-        final weatherService = WeatherService(
-          storage,
-          client: MockClient(
-            (_) async => http.Response(
-              jsonEncode({
-                'current': {
-                  'temperature_2m': 24.0,
-                  'weather_code': 0,
-                  'wind_speed_10m': 5.0,
-                  'cloud_cover': 10,
-                  'is_day': 1,
-                },
-              }),
-              200,
-            ),
+    test('SkyCubit fetches location once on launch and refetches only on explicit Sync', () async {
+      final storage = InMemoryLocalStorageService(autoSolarTheme: false);
+      final themeCubit = ThemeCubit(storage);
+      final locationService = _CountingLocationService();
+      final weatherService = WeatherService(
+        storage,
+        client: MockClient(
+          (_) async => http.Response(
+            jsonEncode({
+              'current': {
+                'temperature_2m': 24.0,
+                'weather_code': 0,
+                'wind_speed_10m': 5.0,
+                'cloud_cover': 10,
+                'is_day': 1,
+              },
+            }),
+            200,
           ),
-        );
-        final skyCubit = SkyCubit(
-          storage: storage,
-          themeCubit: themeCubit,
-          locationService: locationService,
-          weatherService: weatherService,
-        );
+        ),
+      );
+      final skyCubit = SkyCubit(
+        storage: storage,
+        themeCubit: themeCubit,
+        locationService: locationService,
+        weatherService: weatherService,
+      );
 
-        await skyCubit.loadOnAppLaunch();
-        await skyCubit.loadOnAppLaunch();
-        expect(locationService.callCount, equals(1));
+      await skyCubit.loadOnAppLaunch();
+      await skyCubit.loadOnAppLaunch();
+      expect(locationService.callCount, equals(1));
 
-        await skyCubit.loadLiveSky(
-          requestPermission: true,
-          forceWeatherRefresh: true,
-        );
-        expect(locationService.callCount, equals(2));
-      },
-    );
+      await skyCubit.loadLiveSky(
+        requestPermission: true,
+        forceWeatherRefresh: true,
+      );
+      expect(locationService.callCount, equals(2));
+    });
   });
 }
