@@ -1191,4 +1191,64 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get introBenefit4Desc =>
       'موبائل، ٹیبلیٹ اور ڈیسک ٹاپ کے لیے موزوں لے آؤٹ، کی بورڈ شارٹ کٹس اور کم حرکت موڈ۔';
+
+  @override
+  String get settingsImportData => 'ڈیٹا امپورٹ کریں';
+
+  @override
+  String get settingsImportDialogTitle =>
+      'ترتیبات اور ہسٹری امپورٹ کریں (.json)';
+
+  @override
+  String get settingsImportJsonLabel => 'ایکسپورٹ شدہ JSON بیک اپ پیسٹ کریں';
+
+  @override
+  String get settingsImportPasteClipboard => 'کلپ بورڈ پیسٹ';
+
+  @override
+  String get settingsImportApply => 'امپورٹ اور لاگو کریں';
+
+  @override
+  String get settingsImportInvalidError =>
+      'غلط JSON بیک اپ۔ پہلے ترتیبات سے ایکسپورٹ کریں اور مکمل ڈیٹا پیسٹ کریں۔';
+
+  @override
+  String get settingsImportSuccess =>
+      'ترتیبات اور کنورٹر ہسٹری کامیابی سے امپورٹ ہو گئیں۔';
+
+  @override
+  String get settingsLocationSuggestionsTitle => 'ملتے جلتے مقامات';
+
+  @override
+  String settingsLocationApplied(String city) {
+    return 'آسمانی مقام $city پر اپڈیٹ ہو گیا';
+  }
+
+  @override
+  String get specialFullMoonEyebrow => 'چاند رات · پورنیما';
+
+  @override
+  String get specialFullMoonHeadline => 'پورا روشن چاند';
+
+  @override
+  String specialFullMoonDescription(String percent) {
+    return 'پورنیما پر چاند مکمل شمسی انعکاس کے ساتھ $percent% روشن ہوتا ہے اور ۲۸ روزہ قدرتی دور کے عروج کو ظاہر کرتا ہے۔';
+  }
+
+  @override
+  String get specialMoonAgeLabel => 'عروجِ ماہ';
+
+  @override
+  String get specialIntercalaryEyebrow => 'عالمی انٹرکیلری تعطیل';
+
+  @override
+  String get specialYearDayDescription =>
+      'ایئر ڈے ہر سال ۲۸ دسمبر کے بعد آتا ہے۔ ہفتے کے ۷ دنوں سے الگ رہ کر یہ یقینی بناتا ہے کہ ہر یکم جنوری ہمیشہ اتوار کو آئے۔';
+
+  @override
+  String get specialLeapDayDescription =>
+      'لیپ ڈے ہر لیپ سال میں ۲۸ جون کے بعد آتا ہے۔ ہفتے سے باہر رہ کر یہ سول اور باقی مہینوں کو اتوار تا ہفتہ برقرار رکھتا ہے۔';
+
+  @override
+  String get specialOutOfWeekLabel => 'ہفتے کے ۷ دنوں سے باہر';
 }

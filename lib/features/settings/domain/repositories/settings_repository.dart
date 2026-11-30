@@ -17,6 +17,13 @@ abstract interface class SettingsRepository {
   /// Exports settings + cached history snapshot into a portable JSON/ICS bundle.
   String buildExportJson(AppSettings settings);
 
+  /// Validates and imports settings + optional calendar/converter snapshot JSON.
+  Future<AppSettings> importExportJson(
+    String rawJson, {
+    String? uid,
+    bool isGuest = true,
+  });
+
   /// Returns the number of cached local records/entries.
   int get cachedEntryCount;
 

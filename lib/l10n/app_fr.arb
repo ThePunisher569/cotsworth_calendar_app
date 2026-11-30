@@ -405,5 +405,24 @@
   "introBenefit3Title": "Invité hors ligne + Sync Cloud",
   "introBenefit3Desc": "Utilisez le mode invité local ou connectez-vous via Firebase pour synchroniser vos réglages.",
   "introBenefit4Title": "Fluidité 60 FPS & Accessibilité",
-  "introBenefit4Desc": "Interface responsive mobile, tablette et bureau avec raccourcis clavier et mouvement réduit."
+  "introBenefit4Desc": "Interface responsive mobile, tablette et bureau avec raccourcis clavier et mouvement réduit.",
+
+  "settingsImportData": "Importer",
+  "settingsImportDialogTitle": "Importer réglages & historique (.json)",
+  "settingsImportJsonLabel": "Collez la sauvegarde JSON exportée",
+  "settingsImportPasteClipboard": "Coller",
+  "settingsImportApply": "Importer & Appliquer",
+  "settingsImportInvalidError": "JSON invalide. Exportez d'abord depuis Réglages puis collez l'ensemble.",
+  "settingsImportSuccess": "Réglages et historique importés avec succès.",
+  "settingsLocationSuggestionsTitle": "Lieux correspondants",
+  "settingsLocationApplied": "Ciel mis à jour pour {city}",
+
+  "specialFullMoonEyebrow": "PLEINE LUNE CÉLESTE · PURNIMA",
+  "specialFullMoonHeadline": "Illumination Lunaire Maximale",
+  "specialFullMoonDescription": "À la Pleine Lune, le disque lunaire reflète la lumière solaire à son apogée ({percent}% illuminé) au cœur du cycle naturel de 28 jours.",
+  "specialMoonAgeLabel": "Apogée Lunaire",
+  "specialIntercalaryEyebrow": "JOUR FÉRIÉ INTERCALAIRE MONDIAL",
+  "specialYearDayDescription": "Le Jour de l'an suit le 28 décembre à la fin de chaque année Cotsworth, hors semaine de 7 jours afin que le 1er janvier soit toujours dimanche.",
+  "specialLeapDayDescription": "Le Jour bissextile suit le 28 juin lors des années bissextiles, préservant l'alignement perpétuel dimanche–samedi pour Sol et les mois suivants.",
+  "specialOutOfWeekLabel": "Hors Semaine de 7 Jours"
 }

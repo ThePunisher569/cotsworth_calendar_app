@@ -1213,4 +1213,64 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get introBenefit4Desc =>
       'Interface responsive mobile, tablette et bureau avec raccourcis clavier et mouvement réduit.';
+
+  @override
+  String get settingsImportData => 'Importer';
+
+  @override
+  String get settingsImportDialogTitle =>
+      'Importer réglages & historique (.json)';
+
+  @override
+  String get settingsImportJsonLabel => 'Collez la sauvegarde JSON exportée';
+
+  @override
+  String get settingsImportPasteClipboard => 'Coller';
+
+  @override
+  String get settingsImportApply => 'Importer & Appliquer';
+
+  @override
+  String get settingsImportInvalidError =>
+      'JSON invalide. Exportez d\'abord depuis Réglages puis collez l\'ensemble.';
+
+  @override
+  String get settingsImportSuccess =>
+      'Réglages et historique importés avec succès.';
+
+  @override
+  String get settingsLocationSuggestionsTitle => 'Lieux correspondants';
+
+  @override
+  String settingsLocationApplied(String city) {
+    return 'Ciel mis à jour pour $city';
+  }
+
+  @override
+  String get specialFullMoonEyebrow => 'PLEINE LUNE CÉLESTE · PURNIMA';
+
+  @override
+  String get specialFullMoonHeadline => 'Illumination Lunaire Maximale';
+
+  @override
+  String specialFullMoonDescription(String percent) {
+    return 'À la Pleine Lune, le disque lunaire reflète la lumière solaire à son apogée ($percent% illuminé) au cœur du cycle naturel de 28 jours.';
+  }
+
+  @override
+  String get specialMoonAgeLabel => 'Apogée Lunaire';
+
+  @override
+  String get specialIntercalaryEyebrow => 'JOUR FÉRIÉ INTERCALAIRE MONDIAL';
+
+  @override
+  String get specialYearDayDescription =>
+      'Le Jour de l\'an suit le 28 décembre à la fin de chaque année Cotsworth, hors semaine de 7 jours afin que le 1er janvier soit toujours dimanche.';
+
+  @override
+  String get specialLeapDayDescription =>
+      'Le Jour bissextile suit le 28 juin lors des années bissextiles, préservant l\'alignement perpétuel dimanche–samedi pour Sol et les mois suivants.';
+
+  @override
+  String get specialOutOfWeekLabel => 'Hors Semaine de 7 Jours';
 }

@@ -18,6 +18,7 @@ import 'presentation/widgets/day_detail_sheet.dart';
 import 'presentation/widgets/intercalary_banner.dart';
 import 'presentation/widgets/month_header.dart';
 import 'presentation/widgets/sky_hero_card.dart';
+import 'presentation/widgets/special_day_sheet.dart';
 
 class CalendarScreen extends StatelessWidget {
   const CalendarScreen({super.key, this.enableAutoSkyFetch = true});
@@ -121,6 +122,11 @@ class CalendarScreen extends StatelessWidget {
                     onDayTapped: isDesktop
                         ? null
                         : () => _openDetailsBottomSheet(context),
+                    onFullMoonTapped: (date, _) => SpecialDaySheet.show(
+                      context,
+                      date: date,
+                      isFullMoon: true,
+                    ),
                   ),
                 ],
               ),
@@ -131,9 +137,8 @@ class CalendarScreen extends StatelessWidget {
       StaggeredEntrance(
         index: 3,
         child: IntercalaryBanner(
-          onBannerTapped: isDesktop
-              ? null
-              : () => _openDetailsBottomSheet(context),
+          onBannerTapped: (date) =>
+              SpecialDaySheet.show(context, date: date, isFullMoon: false),
         ),
       ),
     ];

@@ -58,6 +58,41 @@ class LocalSettingsDataSource {
     return const JsonEncoder.withIndent('  ').convert(payload);
   }
 
+  Future<AppSettingsModel> importSnapshotJson(String rawJson) async {
+    final decoded = jsonDecode(rawJson.trim());
+    if (decoded is! Map) {
+      throw const FormatException('Expected a JSON object.');
+    }
+    final root = Map<String, dynamic>.from(decoded);
+    final rawSettings = root['settings'];
+    if (rawSettings is! Map) {
+      throw const FormatException('Missing "settings" object in backup JSON.');
+    }
+    final settingsMap = Map<String, dynamic>.from(rawSettings);
+    final importedModel = AppSettingsModel.fromMaps(local: settingsMap);
+    await save(importedModel);
+
+    final lastMonth = root['lastViewedMonth'];
+    if (lastMonth is Map) {
+      final y = lastMonth['year'];
+      final m = lastMonth['monthNumber'];
+      if (y is int && m is int && m >= 1 && m <= 13) {
+        await _storage.saveLastViewedMonth(y, m);
+      }
+    }
+
+    final history = root['converterHistory'];
+    if (history is List) {
+      final sanitized = history
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+      await _storage.saveConverterHistory(sanitized);
+    }
+
+    return importedModel;
+  }
+
   int get cachedEntryCount => _storage.cachedEntryCount;
 
   Future<void> clearCaches() => _storage.clearLocalCaches();

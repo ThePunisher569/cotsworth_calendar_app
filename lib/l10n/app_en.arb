@@ -476,5 +476,34 @@
   "introBenefit3Title": "Offline Guest + Cloud Sync",
   "introBenefit3Desc": "Start privately in local Guest Mode or sign in with Firebase to sync preferences safely.",
   "introBenefit4Title": "Smooth 60 FPS & Accessible",
-  "introBenefit4Desc": "Adaptive mobile, tablet, and desktop views with keyboard navigation and reduced-motion support."
+  "introBenefit4Desc": "Adaptive mobile, tablet, and desktop views with keyboard navigation and reduced-motion support.",
+
+  "settingsImportData": "Import Data",
+  "settingsImportDialogTitle": "Import Settings & History (.json)",
+  "settingsImportJsonLabel": "Paste exported JSON backup",
+  "settingsImportPasteClipboard": "Paste Clipboard",
+  "settingsImportApply": "Import & Apply",
+  "settingsImportInvalidError": "Invalid backup JSON. Export from Settings first and paste the full bundle.",
+  "settingsImportSuccess": "Settings and converter history imported successfully.",
+  "settingsLocationSuggestionsTitle": "Matching Locations",
+  "settingsLocationApplied": "Sky location updated to {city}",
+  "@settingsLocationApplied": {
+    "placeholders": {
+      "city": {"type": "String"}
+    }
+  },
+
+  "specialFullMoonEyebrow": "CELESTIAL FULL MOON · PURNIMA",
+  "specialFullMoonHeadline": "Peak Lunar Illumination",
+  "specialFullMoonDescription": "At Full Moon, the lunar disc faces Earth at peak solar reflection ({percent}% illuminated), marking the brightest milestone of the 28-day natural cycle.",
+  "@specialFullMoonDescription": {
+    "placeholders": {
+      "percent": {"type": "String"}
+    }
+  },
+  "specialMoonAgeLabel": "Full Moon Peak",
+  "specialIntercalaryEyebrow": "GLOBAL INTERCALARY HOLIDAY",
+  "specialYearDayDescription": "Year Day follows December 28 at the close of every Cotsworth year. Sitting outside the 7-day week guarantees every January 1 always starts on Sunday forever.",
+  "specialLeapDayDescription": "Leap Day follows June 28 once every Gregorian leap year. Resting outside the 7-day week keeps Sol and every remaining month locked on Sunday–Saturday forever.",
+  "specialOutOfWeekLabel": "Outside 7-Day Week"
 }

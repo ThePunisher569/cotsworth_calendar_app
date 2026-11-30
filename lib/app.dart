@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -147,6 +149,7 @@ class _CotsworthAppState extends State<CotsworthApp> {
                         : themeMode;
 
                     return MaterialApp(
+                      scrollBehavior: const _AppScrollBehavior(),
                       onGenerateTitle: (context) =>
                           AppLocalizations.of(context).appTitle,
                       debugShowCheckedModeBanner: false,
@@ -252,4 +255,19 @@ class _VerificationLifecycleWatcherState
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// Enables horizontal swipe and drag gestures across touch, mouse, trackpad,
+/// and stylus input devices (fixing Flutter Web desktop/responsive swipe tests).
+class _AppScrollBehavior extends MaterialScrollBehavior {
+  const _AppScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.unknown,
+  };
 }

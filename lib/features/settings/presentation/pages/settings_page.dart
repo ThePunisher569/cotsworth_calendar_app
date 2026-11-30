@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/numeral_formatter.dart';
+import '../../../../core/network/location_geocoding_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/motion_cubit.dart';
 import '../../../../core/utils/responsive_layout.dart';
@@ -40,6 +43,10 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   late final TextEditingController _solLabelCtrl;
   late final TextEditingController _manualCityCtrl;
+  final LocationGeocodingService _geocodingService = LocationGeocodingService();
+  Timer? _cityDebounce;
+  List<CityLocationOption> _citySuggestions = const [];
+  bool _showCitySuggestions = false;
 
   @override
   void initState() {
@@ -51,9 +58,67 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   void dispose() {
+    _cityDebounce?.cancel();
     _solLabelCtrl.dispose();
     _manualCityCtrl.dispose();
     super.dispose();
+  }
+
+  void _onManualCityTyped(String value, SettingsCubit cubit) {
+    cubit.updateSettings((x) => x.copyWith(manualCity: value));
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) {
+      _cityDebounce?.cancel();
+      setState(() {
+        _citySuggestions = const [];
+        _showCitySuggestions = false;
+      });
+      return;
+    }
+
+    final instantMatches = _geocodingService.matchOffline(trimmed);
+    setState(() {
+      _citySuggestions = instantMatches;
+      _showCitySuggestions = true;
+    });
+
+    _cityDebounce?.cancel();
+    _cityDebounce = Timer(const Duration(milliseconds: 300), () async {
+      final liveMatches = await _geocodingService.search(trimmed);
+      if (!mounted) return;
+      if (_manualCityCtrl.text.trim() == trimmed) {
+        setState(() {
+          _citySuggestions = liveMatches;
+          _showCitySuggestions = liveMatches.isNotEmpty;
+        });
+      }
+    });
+  }
+
+  Future<void> _selectCitySuggestion(
+    BuildContext context,
+    CityLocationOption option,
+    SettingsCubit cubit,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    _manualCityCtrl.text = option.displayName;
+    setState(() {
+      _citySuggestions = const [];
+      _showCitySuggestions = false;
+    });
+    await cubit.updateSettings(
+      (x) => x.copyWith(manualCity: option.displayName),
+      statusMessage: l10n.settingsLocationApplied(option.displayName),
+    );
+    if (!context.mounted) return;
+    try {
+      await context.read<SkyCubit>().applyManualLocation(
+        latitude: option.latitude,
+        longitude: option.longitude,
+      );
+    } catch (_) {
+      // SkyCubit may not be mounted in standalone widget tests.
+    }
   }
 
   void _openProfile(BuildContext context) {
@@ -105,6 +170,20 @@ class _SettingsPageState extends State<SettingsPage> {
             child: const Text('Close'),
           ),
         ],
+      ),
+    );
+  }
+
+  void _showImportDialog(BuildContext context, SettingsCubit cubit) {
+    showDialog<void>(
+      context: context,
+      builder: (_) => _ImportDataDialog(
+        cubit: cubit,
+        onImported: () {
+          if (!mounted) return;
+          _solLabelCtrl.text = cubit.current.customSolLabel;
+          _manualCityCtrl.text = cubit.current.manualCity;
+        },
       ),
     );
   }
@@ -477,6 +556,12 @@ class _SettingsPageState extends State<SettingsPage> {
               label: Text(l10n.settingsExportData),
             ),
             OutlinedButton.icon(
+              key: const Key('settings_import_data_button'),
+              onPressed: () => _showImportDialog(context, cubit),
+              icon: const Icon(Icons.upload_outlined, size: 17),
+              label: Text(l10n.settingsImportData),
+            ),
+            OutlinedButton.icon(
               key: const Key('settings_sign_out_button'),
               onPressed: () => context.read<AuthCubit>().logout(),
               icon: const Icon(Icons.logout_rounded, size: 17),
@@ -629,15 +714,79 @@ class _SettingsPageState extends State<SettingsPage> {
         if (s.locationMode == SkyLocationMode.manualCity) ...[
           const SizedBox(height: 10),
           TextField(
+            key: const Key('settings_manual_city_field'),
             controller: _manualCityCtrl,
             decoration: InputDecoration(
               labelText: l10n.settingsManualCityLabel,
               hintText: l10n.settingsManualCityHint,
               prefixIcon: const Icon(Icons.location_city_outlined),
+              suffixIcon: _manualCityCtrl.text.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.clear_rounded, size: 18),
+                      onPressed: () {
+                        _manualCityCtrl.clear();
+                        _onManualCityTyped('', cubit);
+                      },
+                    )
+                  : null,
             ),
-            onChanged: (val) =>
-                cubit.updateSettings((x) => x.copyWith(manualCity: val)),
+            onTap: () {
+              final matches = _geocodingService.matchOffline(
+                _manualCityCtrl.text,
+              );
+              setState(() {
+                _citySuggestions = matches;
+                _showCitySuggestions = matches.isNotEmpty;
+              });
+            },
+            onChanged: (val) => _onManualCityTyped(val, cubit),
           ),
+          if (_showCitySuggestions && _citySuggestions.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Material(
+              key: const Key('manual_location_suggestions'),
+              color: Theme.of(context).colorScheme.surfaceContainerHigh,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 220),
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  padding: const EdgeInsetsDirectional.symmetric(vertical: 4),
+                  itemCount: _citySuggestions.length,
+                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final option = _citySuggestions[index];
+                    return ListTile(
+                      dense: true,
+                      leading: Icon(
+                        Icons.place_outlined,
+                        size: 18,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      title: Text(
+                        option.displayName,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        option.coordsLabel,
+                        style: AppTheme.tabular(
+                          Theme.of(context).textTheme.labelSmall,
+                        ),
+                      ),
+                      onTap: () =>
+                          _selectCitySuggestion(context, option, cubit),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
         ],
         const SizedBox(height: 12),
         Column(
@@ -1008,6 +1157,94 @@ class _SettingsPageState extends State<SettingsPage> {
             context,
             initialTab: LegalDocumentTab.license,
           ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ImportDataDialog extends StatefulWidget {
+  const _ImportDataDialog({required this.cubit, required this.onImported});
+
+  final SettingsCubit cubit;
+  final VoidCallback onImported;
+
+  @override
+  State<_ImportDataDialog> createState() => _ImportDataDialogState();
+}
+
+class _ImportDataDialogState extends State<_ImportDataDialog> {
+  final TextEditingController _importCtrl = TextEditingController();
+  String? _errorMsg;
+
+  @override
+  void dispose() {
+    _importCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.settingsImportDialogTitle),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              key: const Key('settings_import_json_field'),
+              controller: _importCtrl,
+              maxLines: 7,
+              decoration: InputDecoration(
+                labelText: l10n.settingsImportJsonLabel,
+                alignLabelWithHint: true,
+                errorText: _errorMsg,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton.icon(
+                onPressed: () async {
+                  final data = await Clipboard.getData('text/plain');
+                  final txt = data?.text ?? '';
+                  if (txt.isNotEmpty && mounted) {
+                    _importCtrl.text = txt;
+                    setState(() => _errorMsg = null);
+                  }
+                },
+                icon: const Icon(Icons.paste_rounded, size: 17),
+                label: Text(l10n.settingsImportPasteClipboard),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.actionCancel),
+        ),
+        FilledButton.icon(
+          key: const Key('settings_import_apply_button'),
+          onPressed: () async {
+            final ok = await widget.cubit.importSettingsAndHistoryJson(
+              _importCtrl.text,
+              successMessage: l10n.settingsImportSuccess,
+            );
+            if (!context.mounted) return;
+            if (ok) {
+              widget.onImported();
+              Navigator.of(context).pop();
+            } else {
+              setState(() => _errorMsg = l10n.settingsImportInvalidError);
+            }
+          },
+          icon: const Icon(Icons.file_upload_outlined, size: 17),
+          label: Text(l10n.settingsImportApply),
         ),
       ],
     );

@@ -178,6 +178,34 @@ class SkyCubit extends Cubit<SkyState> {
     }
   }
 
+  /// Persists and applies a manually chosen city's coordinates and fetches
+  /// live astronomy and weather for that location.
+  Future<void> applyManualLocation({
+    required double latitude,
+    required double longitude,
+  }) async {
+    await _storage.saveLastKnownLocation(latitude, longitude);
+    final astronomy = AstronomyService.snapshot(
+      instantUtc: _clock().toUtc(),
+      latitude: latitude,
+      longitude: longitude,
+    );
+    final weather = await _weatherService.fetchWeather(
+      latitude: latitude,
+      longitude: longitude,
+      forceRefresh: true,
+    );
+    final nextState = state.copyWith(
+      astronomy: astronomy,
+      weather: weather ?? state.weather,
+      usingLiveLocation: true,
+    );
+    emit(nextState);
+    if (nextState.autoSolarTheme) {
+      await _themes.applySolarTheme(isDaylight: nextState.isDaylight);
+    }
+  }
+
   /// Applies a deterministic snapshot in tests or preview modes.
   Future<void> applyManualSnapshot({
     required double latitude,

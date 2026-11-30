@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +14,7 @@ import '../../../../shared/widgets/smooth_page_transitions.dart';
 import '../../../settings/domain/entities/app_settings.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../bloc/calendar_bloc.dart';
+import '../bloc/calendar_event.dart';
 import '../bloc/calendar_state.dart';
 import 'day_cell.dart';
 
@@ -21,9 +23,11 @@ import 'day_cell.dart';
 /// Memoizes the 28 paired month days by `(year, month)` and wraps the grid
 /// in a [RepaintBoundary] so nearby animations never invalidate day tiles.
 class CotsworthGrid extends StatefulWidget {
-  const CotsworthGrid({super.key, this.onDayTapped});
+  const CotsworthGrid({super.key, this.onDayTapped, this.onFullMoonTapped});
 
   final VoidCallback? onDayTapped;
+  final void Function(RegularCotsworthDate date, DateTime gregorian)?
+  onFullMoonTapped;
 
   @override
   State<CotsworthGrid> createState() => _CotsworthGridState();
@@ -33,6 +37,7 @@ class _CotsworthGridState extends State<CotsworthGrid> {
   int? _cachedYear;
   CotsworthMonth? _cachedMonth;
   late List<({RegularCotsworthDate cotsworth, DateTime gregorian})> _cachedDays;
+  double _dragDeltaX = 0.0;
 
   List<({RegularCotsworthDate cotsworth, DateTime gregorian})> _getMonthDays(
     int year,
@@ -128,6 +133,12 @@ class _CotsworthGridState extends State<CotsworthGrid> {
                         isToday: isToday,
                         isSelected: isSelected,
                         onTap: widget.onDayTapped,
+                        onFullMoonTapped: widget.onFullMoonTapped == null
+                            ? null
+                            : () => widget.onFullMoonTapped!(
+                                entry.cotsworth,
+                                entry.gregorian,
+                              ),
                       );
                     },
                   ),
@@ -137,7 +148,7 @@ class _CotsworthGridState extends State<CotsworthGrid> {
           ],
         );
 
-        return RepaintBoundary(
+        final switcherChild = RepaintBoundary(
           child: reduceMotion
               ? gridContent
               : AnimatedSwitcher(
@@ -146,6 +157,48 @@ class _CotsworthGridState extends State<CotsworthGrid> {
                   switchOutCurve: Curves.easeInCubic,
                   child: gridContent,
                 ),
+        );
+
+        return GestureDetector(
+          key: const Key('cotsworth_grid_swipe_area'),
+          behavior: HitTestBehavior.translucent,
+          onHorizontalDragStart: (_) => _dragDeltaX = 0.0,
+          onHorizontalDragUpdate: (details) {
+            _dragDeltaX += details.primaryDelta ?? 0.0;
+          },
+          onHorizontalDragEnd: (details) {
+            final sensitivity = settings.swipeSensitivity.clamp(0.5, 2.0);
+            final minDistance = 40.0 / sensitivity;
+            final minVelocity = 220.0 / sensitivity;
+            final velocity = details.primaryVelocity ?? 0.0;
+
+            final bool triggered;
+            final bool swipedRightToLeft;
+            if (velocity.abs() >= minVelocity) {
+              triggered = true;
+              swipedRightToLeft = velocity < 0;
+            } else if (_dragDeltaX.abs() >= minDistance) {
+              triggered = true;
+              swipedRightToLeft = _dragDeltaX < 0;
+            } else {
+              triggered = false;
+              swipedRightToLeft = false;
+            }
+            _dragDeltaX = 0.0;
+            if (!triggered) return;
+
+            final isRtl = Directionality.of(context) == TextDirection.rtl;
+            final goNext = isRtl ? !swipedRightToLeft : swipedRightToLeft;
+            if (settings.hapticsEnabled) {
+              HapticFeedback.selectionClick();
+            }
+            context.read<CalendarBloc>().add(
+              goNext
+                  ? const CalendarNextMonth()
+                  : const CalendarPreviousMonth(),
+            );
+          },
+          child: switcherChild,
         );
       },
     );

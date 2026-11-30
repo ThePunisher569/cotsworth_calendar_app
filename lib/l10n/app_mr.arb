@@ -405,5 +405,24 @@
   "introBenefit3Title": "ऑफलाइन अतिथी + क्लाउड सिंक",
   "introBenefit3Desc": "गेस्ट मोडमध्ये त्वरित ऑफलाइन वापरा किंवा Firebase द्वारे प्राधान्ये सुरक्षित सिंक करा.",
   "introBenefit4Title": "६० FPS वेगवान आणि सुलभ रचना",
-  "introBenefit4Desc": "मोबाईल, टॅबलेट आणि डेस्कटॉपसाठी प्रतिसादात्मक रचना, कीबोर्ड शॉर्टकट्स आणि रिड्यूस्ड मोशन सुविधा."
+  "introBenefit4Desc": "मोबाईल, टॅबलेट आणि डेस्कटॉपसाठी प्रतिसादात्मक रचना, कीबोर्ड शॉर्टकट्स आणि रिड्यूस्ड मोशन सुविधा.",
+
+  "settingsImportData": "डेटा आयात करा",
+  "settingsImportDialogTitle": "सेटिंग्ज आणि इतिहास आयात करा (.json)",
+  "settingsImportJsonLabel": "निर्यात केलेला JSON बॅकअप पेस्ट करा",
+  "settingsImportPasteClipboard": "क्लिपबोर्ड पेस्ट",
+  "settingsImportApply": "आयात व लागू करा",
+  "settingsImportInvalidError": "अवैध JSON बॅकअप. कृपया प्रथम सेटिंग्जमधून निर्यात करून पूर्ण मजकूर पेस्ट करा.",
+  "settingsImportSuccess": "सेटिंग्ज आणि रूपांतरण इतिहास यशस्वीरित्या आयात केले.",
+  "settingsLocationSuggestionsTitle": "जुळणारी ठिकाणे",
+  "settingsLocationApplied": "आकाशाचे स्थान {city} येथे अद्यतनित केले",
+
+  "specialFullMoonEyebrow": "पौर्णिमा · पूर्ण चंद्र",
+  "specialFullMoonHeadline": "कमाल चंद्रप्रकाश",
+  "specialFullMoonDescription": "पौर्णिमेला चंद्रबिंब सर्वाधिक सूर्यप्रकाश परावर्तित करते ({percent}% प्रकाशित), जे २८-दिवसांच्या नैसर्गिक चक्राचा सर्वोच्च टप्पा दर्शवते.",
+  "specialMoonAgeLabel": "पौर्णिमा शिखर",
+  "specialIntercalaryEyebrow": "जागतिक अतिरिक्त सुट्टी",
+  "specialYearDayDescription": "इयर डे प्रत्येक कॉट्सवर्थ वर्षाच्या शेवटी २८ डिसेंबरनंतर येतो. ७-दिवसांच्या आठवड्याबाहेर असल्याने १ जानेवारी कायम रविवारी येतो.",
+  "specialLeapDayDescription": "लीप डे प्रत्येक लीप वर्षात २८ जूननंतर येतो. आठवड्याबाहेर राहिल्यामुळे सोल व उर्वरित महिने रविवार–शनिवार क्रमाने अबाधित राहतात.",
+  "specialOutOfWeekLabel": "७-दिवसांच्या आठवड्याबाहेर"
 }

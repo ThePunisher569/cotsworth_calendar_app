@@ -14,7 +14,7 @@ import '../bloc/calendar_state.dart';
 class IntercalaryBanner extends StatelessWidget {
   const IntercalaryBanner({super.key, this.onBannerTapped});
 
-  final VoidCallback? onBannerTapped;
+  final void Function(CotsworthDate date)? onBannerTapped;
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +98,7 @@ class IntercalaryBanner extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           onTap: () {
             context.read<CalendarBloc>().add(CalendarDateSelected(date));
-            onBannerTapped?.call();
+            onBannerTapped?.call(date);
           },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),

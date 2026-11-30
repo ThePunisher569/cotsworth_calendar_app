@@ -189,6 +189,38 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   String exportSettingsAndHistoryJson() => _repo.buildExportJson(current);
 
+  Future<bool> importSettingsAndHistoryJson(
+    String rawJson, {
+    String? successMessage,
+  }) async {
+    try {
+      final prev = current;
+      final imported = await _repo.importExportJson(
+        rawJson,
+        uid: _activeUid,
+        isGuest: _isGuest,
+      );
+      if (isClosed) return false;
+      await _applySideEffects(prev, imported);
+      if (isClosed) return false;
+      _emitWithAutoClear(
+        state.copyWith(
+          settings: imported,
+          cachedEntryCount: _repo.cachedEntryCount,
+          isCloudSynced: !_isGuest && _activeUid != null,
+          lastSyncedUtc: (!_isGuest && _activeUid != null)
+              ? DateTime.now().toUtc()
+              : state.lastSyncedUtc,
+          statusMessage:
+              successMessage ?? 'Settings and history imported successfully.',
+        ),
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   @override
   Future<void> close() {
     _statusTimer?.cancel();

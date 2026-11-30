@@ -1204,4 +1204,64 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get introBenefit4Desc =>
       'Layout responsivo para celular, tablet e desktop com atalhos de teclado e redução de movimento.';
+
+  @override
+  String get settingsImportData => 'Importar Dados';
+
+  @override
+  String get settingsImportDialogTitle =>
+      'Importar Configurações e Histórico (.json)';
+
+  @override
+  String get settingsImportJsonLabel => 'Cole o backup JSON exportado';
+
+  @override
+  String get settingsImportPasteClipboard => 'Colar';
+
+  @override
+  String get settingsImportApply => 'Importar e Aplicar';
+
+  @override
+  String get settingsImportInvalidError =>
+      'JSON inválido. Exporte pelas Configurações primeiro e cole o pacote completo.';
+
+  @override
+  String get settingsImportSuccess =>
+      'Configurações e histórico importados com sucesso.';
+
+  @override
+  String get settingsLocationSuggestionsTitle => 'Locais Correspondentes';
+
+  @override
+  String settingsLocationApplied(String city) {
+    return 'Localização do céu atualizada para $city';
+  }
+
+  @override
+  String get specialFullMoonEyebrow => 'LUA CHEIA CELESTIAL · PURNIMA';
+
+  @override
+  String get specialFullMoonHeadline => 'Iluminação Lunar Máxima';
+
+  @override
+  String specialFullMoonDescription(String percent) {
+    return 'Na Lua Cheia, o disco lunar reflete o Sol no auge ($percent% iluminado), marcando o ponto mais luminoso do ciclo de 28 dias.';
+  }
+
+  @override
+  String get specialMoonAgeLabel => 'Pico Lunar';
+
+  @override
+  String get specialIntercalaryEyebrow => 'FERIADO INTERCALAR GLOBAL';
+
+  @override
+  String get specialYearDayDescription =>
+      'O Dia do Ano segue 28 de dezembro no encerramento de todo ano Cotsworth, fora da semana de 7 dias para que 1º de janeiro seja sempre domingo.';
+
+  @override
+  String get specialLeapDayDescription =>
+      'O Dia Bissexto segue 28 de junho nos anos bissextos, mantendo Sol e todos os meses seguintes alinhados de domingo a sábado para sempre.';
+
+  @override
+  String get specialOutOfWeekLabel => 'Fora da Semana de 7 Dias';
 }

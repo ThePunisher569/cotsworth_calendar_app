@@ -25,6 +25,7 @@ class DayCell extends StatefulWidget {
     required this.isToday,
     required this.isSelected,
     this.onTap,
+    this.onFullMoonTapped,
   });
 
   final RegularCotsworthDate cotsworth;
@@ -32,6 +33,7 @@ class DayCell extends StatefulWidget {
   final bool isToday;
   final bool isSelected;
   final VoidCallback? onTap;
+  final VoidCallback? onFullMoonTapped;
 
   @override
   State<DayCell> createState() => _DayCellState();
@@ -151,7 +153,11 @@ class _DayCellState extends State<DayCell> {
                 context.read<CalendarBloc>().add(
                   CalendarDateSelected(widget.cotsworth),
                 );
-                widget.onTap?.call();
+                if (isFullMoon && widget.onFullMoonTapped != null) {
+                  widget.onFullMoonTapped!();
+                } else {
+                  widget.onTap?.call();
+                }
               },
               child: AnimatedContainer(
                 duration: animDuration,

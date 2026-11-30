@@ -128,5 +128,58 @@ void main() {
       expect(find.text('Install Web App (PWA)'), findsOneWidget);
       expect(find.byKey(const Key('footer_github_button')), findsOneWidget);
     });
+
+    testWidgets(
+      'supports Import Data JSON restore and shows manual location suggestions',
+      (tester) async {
+        await pumpSettingsPage(
+          tester,
+          size: const Size(1280, 900),
+          isWeb: true,
+          platform: TargetPlatform.linux,
+        );
+
+        // Export & Import JSON backup round-trip
+        final BuildContext ctx = tester.element(find.byType(SettingsPage));
+        final cubit = ctx.read<SettingsCubit>();
+        final exportedJson = cubit.exportSettingsAndHistoryJson();
+
+        await tester.tap(find.byKey(const Key('settings_import_data_button')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('settings_import_json_field')),
+          exportedJson.replaceAll(
+            '"customSolLabel": ""',
+            '"customSolLabel": "MidSun"',
+          ),
+        );
+        await tester.tap(find.byKey(const Key('settings_import_apply_button')));
+        await tester.pumpAndSettle();
+        expect(cubit.current.customSolLabel, equals('MidSun'));
+
+        // Switch Location Source to Manual City and type "London"
+        await tester.ensureVisible(find.text('Manual City'));
+        await tester.tap(find.text('Manual City'));
+        await tester.pumpAndSettle();
+
+        final cityField = find.byKey(const Key('settings_manual_city_field'));
+        await tester.ensureVisible(cityField);
+        await tester.enterText(cityField, 'London');
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(
+          find.byKey(const Key('manual_location_suggestions')),
+          findsOneWidget,
+        );
+        expect(find.textContaining('London'), findsAtLeastNWidgets(2));
+
+        final suggestionTile = find.textContaining('United Kingdom').first;
+        await tester.ensureVisible(suggestionTile);
+        await tester.pumpAndSettle();
+        await tester.tap(suggestionTile);
+        await tester.pumpAndSettle();
+        expect(cubit.current.manualCity, contains('United Kingdom'));
+      },
+    );
   });
 }

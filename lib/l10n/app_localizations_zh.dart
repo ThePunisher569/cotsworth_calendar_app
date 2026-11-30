@@ -1146,4 +1146,61 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get introBenefit4Desc => '全面适配手机、平板与桌面宽屏，支持键盘快捷键与减弱动画模式。';
+
+  @override
+  String get settingsImportData => '导入数据';
+
+  @override
+  String get settingsImportDialogTitle => '导入设置与历史记录 (.json)';
+
+  @override
+  String get settingsImportJsonLabel => '粘贴导出的 JSON 备份';
+
+  @override
+  String get settingsImportPasteClipboard => '从剪贴板粘贴';
+
+  @override
+  String get settingsImportApply => '导入并应用';
+
+  @override
+  String get settingsImportInvalidError => 'JSON 备份无效。请先从设置导出并粘贴完整内容。';
+
+  @override
+  String get settingsImportSuccess => '设置与转换历史已成功导入。';
+
+  @override
+  String get settingsLocationSuggestionsTitle => '匹配城市列表';
+
+  @override
+  String settingsLocationApplied(String city) {
+    return '天象位置已更新为 $city';
+  }
+
+  @override
+  String get specialFullMoonEyebrow => '天文满月 · PURNIMA';
+
+  @override
+  String get specialFullMoonHeadline => '满月光照峰值';
+
+  @override
+  String specialFullMoonDescription(String percent) {
+    return '满月时月球正面迎来太阳光反射峰值（照度 $percent%），标志着 28 天自然周期中最明亮的时刻。';
+  }
+
+  @override
+  String get specialMoonAgeLabel => '满月峰值';
+
+  @override
+  String get specialIntercalaryEyebrow => '全球闰余假日';
+
+  @override
+  String get specialYearDayDescription =>
+      '年日紧随每年 12 月 28 日之后。它独立于七天星期之外，从而保证每年 1 月 1 日永远是星期日。';
+
+  @override
+  String get specialLeapDayDescription =>
+      '闰日每逢公历闰年出现在 6 月 28 日之后，不计入星期循环，使 Sol 月及后续月份永久保持周日至周六对齐。';
+
+  @override
+  String get specialOutOfWeekLabel => '独立于七日星期之外';
 }

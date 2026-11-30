@@ -405,5 +405,24 @@
   "introBenefit3Title": "Modo Convidado Offline + Nuvem",
   "introBenefit3Desc": "Comece localmente com privacidade ou entre com Firebase para sincronizar suas preferências.",
   "introBenefit4Title": "Fluidez de 60 FPS e Acessibilidade",
-  "introBenefit4Desc": "Layout responsivo para celular, tablet e desktop com atalhos de teclado e redução de movimento."
+  "introBenefit4Desc": "Layout responsivo para celular, tablet e desktop com atalhos de teclado e redução de movimento.",
+
+  "settingsImportData": "Importar Dados",
+  "settingsImportDialogTitle": "Importar Configurações e Histórico (.json)",
+  "settingsImportJsonLabel": "Cole o backup JSON exportado",
+  "settingsImportPasteClipboard": "Colar",
+  "settingsImportApply": "Importar e Aplicar",
+  "settingsImportInvalidError": "JSON inválido. Exporte pelas Configurações primeiro e cole o pacote completo.",
+  "settingsImportSuccess": "Configurações e histórico importados com sucesso.",
+  "settingsLocationSuggestionsTitle": "Locais Correspondentes",
+  "settingsLocationApplied": "Localização do céu atualizada para {city}",
+
+  "specialFullMoonEyebrow": "LUA CHEIA CELESTIAL · PURNIMA",
+  "specialFullMoonHeadline": "Iluminação Lunar Máxima",
+  "specialFullMoonDescription": "Na Lua Cheia, o disco lunar reflete o Sol no auge ({percent}% iluminado), marcando o ponto mais luminoso do ciclo de 28 dias.",
+  "specialMoonAgeLabel": "Pico Lunar",
+  "specialIntercalaryEyebrow": "FERIADO INTERCALAR GLOBAL",
+  "specialYearDayDescription": "O Dia do Ano segue 28 de dezembro no encerramento de todo ano Cotsworth, fora da semana de 7 dias para que 1º de janeiro seja sempre domingo.",
+  "specialLeapDayDescription": "O Dia Bissexto segue 28 de junho nos anos bissextos, mantendo Sol e todos os meses seguintes alinhados de domingo a sábado para sempre.",
+  "specialOutOfWeekLabel": "Fora da Semana de 7 Dias"
 }

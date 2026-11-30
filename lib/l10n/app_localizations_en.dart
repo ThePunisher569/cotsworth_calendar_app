@@ -1205,4 +1205,63 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get introBenefit4Desc =>
       'Adaptive mobile, tablet, and desktop views with keyboard navigation and reduced-motion support.';
+
+  @override
+  String get settingsImportData => 'Import Data';
+
+  @override
+  String get settingsImportDialogTitle => 'Import Settings & History (.json)';
+
+  @override
+  String get settingsImportJsonLabel => 'Paste exported JSON backup';
+
+  @override
+  String get settingsImportPasteClipboard => 'Paste Clipboard';
+
+  @override
+  String get settingsImportApply => 'Import & Apply';
+
+  @override
+  String get settingsImportInvalidError =>
+      'Invalid backup JSON. Export from Settings first and paste the full bundle.';
+
+  @override
+  String get settingsImportSuccess =>
+      'Settings and converter history imported successfully.';
+
+  @override
+  String get settingsLocationSuggestionsTitle => 'Matching Locations';
+
+  @override
+  String settingsLocationApplied(String city) {
+    return 'Sky location updated to $city';
+  }
+
+  @override
+  String get specialFullMoonEyebrow => 'CELESTIAL FULL MOON · PURNIMA';
+
+  @override
+  String get specialFullMoonHeadline => 'Peak Lunar Illumination';
+
+  @override
+  String specialFullMoonDescription(String percent) {
+    return 'At Full Moon, the lunar disc faces Earth at peak solar reflection ($percent% illuminated), marking the brightest milestone of the 28-day natural cycle.';
+  }
+
+  @override
+  String get specialMoonAgeLabel => 'Full Moon Peak';
+
+  @override
+  String get specialIntercalaryEyebrow => 'GLOBAL INTERCALARY HOLIDAY';
+
+  @override
+  String get specialYearDayDescription =>
+      'Year Day follows December 28 at the close of every Cotsworth year. Sitting outside the 7-day week guarantees every January 1 always starts on Sunday forever.';
+
+  @override
+  String get specialLeapDayDescription =>
+      'Leap Day follows June 28 once every Gregorian leap year. Resting outside the 7-day week keeps Sol and every remaining month locked on Sunday–Saturday forever.';
+
+  @override
+  String get specialOutOfWeekLabel => 'Outside 7-Day Week';
 }

@@ -405,5 +405,24 @@
   "introBenefit3Title": "وضع ضيف محلي + مزامنة سحابية",
   "introBenefit3Desc": "ابدأ فورًا بدون اتصال أو سجّل الدخول عبر Firebase لمزامنة تفضيلاتك.",
   "introBenefit4Title": "أداء سلس ٦٠ إطارًا وتوافق شامل",
-  "introBenefit4Desc": "واجهات متجاوبة للهاتف واللوحي وسطح المكتب مع اختصارات لوحة المفاتيح وتقليل الحركة."
+  "introBenefit4Desc": "واجهات متجاوبة للهاتف واللوحي وسطح المكتب مع اختصارات لوحة المفاتيح وتقليل الحركة.",
+
+  "settingsImportData": "استيراد البيانات",
+  "settingsImportDialogTitle": "استيراد الإعدادات والسجل (.json)",
+  "settingsImportJsonLabel": "الصق نسخة JSON الاحتياطية",
+  "settingsImportPasteClipboard": "لصق من الحافظة",
+  "settingsImportApply": "استيراد وتطبيق",
+  "settingsImportInvalidError": "ملف JSON غير صالح. صدّر النسخة من الإعدادات أولاً ثم الصقها كاملة.",
+  "settingsImportSuccess": "تم استيراد الإعدادات وسجل التحويل بنجاح.",
+  "settingsLocationSuggestionsTitle": "المواقع المطابقة",
+  "settingsLocationApplied": "تم تحديث موقع السماء إلى {city}",
+
+  "specialFullMoonEyebrow": "بدر سماوي · اكتمال القمر",
+  "specialFullMoonHeadline": "ذروة إضاءة البدر",
+  "specialFullMoonDescription": "عند اكتمال البدر يبلغ سطوع القمر ذروته ({percent}% إضاءة)، مما يمثل ألمع محطة في الدورة الطبيعية ذات الـ ٢٨ يومًا.",
+  "specialMoonAgeLabel": "ذروة البدر",
+  "specialIntercalaryEyebrow": "عطلة كبيسة عالمية",
+  "specialYearDayDescription": "يأتي يوم السنة بعد ٢٨ ديسمبر في نهاية كل عام كوتسورث، ويقع خارج أيام الأسبوع السبعة ليبدأ كل ١ يناير يوم الأحد دائمًا.",
+  "specialLeapDayDescription": "يأتي يوم الكبيس بعد ٢٨ يونيو في السنوات الكبيسة، ويظل خارج الأسبوع ليحافظ على استقرار الشهور والأيام للأبد.",
+  "specialOutOfWeekLabel": "خارج الأسبوع (٧ أيام)"
 }

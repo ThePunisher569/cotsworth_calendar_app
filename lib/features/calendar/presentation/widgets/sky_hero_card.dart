@@ -109,16 +109,20 @@ class _SkyHeroCardState extends State<SkyHeroCard>
         final isDay = sky.isDaylight;
         final showMoonHero = !isDay || !isViewingToday;
         final selectedGregorian = selectedDate.toGregorian();
+        final localRef = sky.astronomy.instantUtc.toLocal();
+        final selectedInstantUtc = isViewingToday
+            ? sky.astronomy.instantUtc
+            : DateTime(
+                selectedGregorian.year,
+                selectedGregorian.month,
+                selectedGregorian.day,
+                21,
+                localRef.minute,
+              ).toUtc();
         final displayedAstronomy = isViewingToday
             ? sky.astronomy
             : AstronomyService.snapshot(
-                instantUtc: DateTime.utc(
-                  selectedGregorian.year,
-                  selectedGregorian.month,
-                  selectedGregorian.day,
-                  sky.astronomy.instantUtc.hour,
-                  sky.astronomy.instantUtc.minute,
-                ),
+                instantUtc: selectedInstantUtc,
                 latitude: sky.astronomy.latitude,
                 longitude: sky.astronomy.longitude,
               );

@@ -405,5 +405,24 @@
   "introBenefit3Title": "آف لائن مہمان + کلاؤڈ سنک",
   "introBenefit3Desc": "مقامی گیسٹ موڈ میں فوراً شروع کریں یا فائر بیس کے ذریعے ترجیحات محفوظ رکھیں۔",
   "introBenefit4Title": "تیز ۶۰ FPS اور رسائی",
-  "introBenefit4Desc": "موبائل، ٹیبلیٹ اور ڈیسک ٹاپ کے لیے موزوں لے آؤٹ، کی بورڈ شارٹ کٹس اور کم حرکت موڈ۔"
+  "introBenefit4Desc": "موبائل، ٹیبلیٹ اور ڈیسک ٹاپ کے لیے موزوں لے آؤٹ، کی بورڈ شارٹ کٹس اور کم حرکت موڈ۔",
+
+  "settingsImportData": "ڈیٹا امپورٹ کریں",
+  "settingsImportDialogTitle": "ترتیبات اور ہسٹری امپورٹ کریں (.json)",
+  "settingsImportJsonLabel": "ایکسپورٹ شدہ JSON بیک اپ پیسٹ کریں",
+  "settingsImportPasteClipboard": "کلپ بورڈ پیسٹ",
+  "settingsImportApply": "امپورٹ اور لاگو کریں",
+  "settingsImportInvalidError": "غلط JSON بیک اپ۔ پہلے ترتیبات سے ایکسپورٹ کریں اور مکمل ڈیٹا پیسٹ کریں۔",
+  "settingsImportSuccess": "ترتیبات اور کنورٹر ہسٹری کامیابی سے امپورٹ ہو گئیں۔",
+  "settingsLocationSuggestionsTitle": "ملتے جلتے مقامات",
+  "settingsLocationApplied": "آسمانی مقام {city} پر اپڈیٹ ہو گیا",
+
+  "specialFullMoonEyebrow": "چاند رات · پورنیما",
+  "specialFullMoonHeadline": "پورا روشن چاند",
+  "specialFullMoonDescription": "پورنیما پر چاند مکمل شمسی انعکاس کے ساتھ {percent}% روشن ہوتا ہے اور ۲۸ روزہ قدرتی دور کے عروج کو ظاہر کرتا ہے۔",
+  "specialMoonAgeLabel": "عروجِ ماہ",
+  "specialIntercalaryEyebrow": "عالمی انٹرکیلری تعطیل",
+  "specialYearDayDescription": "ایئر ڈے ہر سال ۲۸ دسمبر کے بعد آتا ہے۔ ہفتے کے ۷ دنوں سے الگ رہ کر یہ یقینی بناتا ہے کہ ہر یکم جنوری ہمیشہ اتوار کو آئے۔",
+  "specialLeapDayDescription": "لیپ ڈے ہر لیپ سال میں ۲۸ جون کے بعد آتا ہے۔ ہفتے سے باہر رہ کر یہ سول اور باقی مہینوں کو اتوار تا ہفتہ برقرار رکھتا ہے۔",
+  "specialOutOfWeekLabel": "ہفتے کے ۷ دنوں سے باہر"
 }

@@ -2303,6 +2303,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Adaptive mobile, tablet, and desktop views with keyboard navigation and reduced-motion support.'**
   String get introBenefit4Desc;
+
+  /// No description provided for @settingsImportData.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Data'**
+  String get settingsImportData;
+
+  /// No description provided for @settingsImportDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Settings & History (.json)'**
+  String get settingsImportDialogTitle;
+
+  /// No description provided for @settingsImportJsonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste exported JSON backup'**
+  String get settingsImportJsonLabel;
+
+  /// No description provided for @settingsImportPasteClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste Clipboard'**
+  String get settingsImportPasteClipboard;
+
+  /// No description provided for @settingsImportApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Import & Apply'**
+  String get settingsImportApply;
+
+  /// No description provided for @settingsImportInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid backup JSON. Export from Settings first and paste the full bundle.'**
+  String get settingsImportInvalidError;
+
+  /// No description provided for @settingsImportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings and converter history imported successfully.'**
+  String get settingsImportSuccess;
+
+  /// No description provided for @settingsLocationSuggestionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Matching Locations'**
+  String get settingsLocationSuggestionsTitle;
+
+  /// No description provided for @settingsLocationApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Sky location updated to {city}'**
+  String settingsLocationApplied(String city);
+
+  /// No description provided for @specialFullMoonEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'CELESTIAL FULL MOON · PURNIMA'**
+  String get specialFullMoonEyebrow;
+
+  /// No description provided for @specialFullMoonHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak Lunar Illumination'**
+  String get specialFullMoonHeadline;
+
+  /// No description provided for @specialFullMoonDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'At Full Moon, the lunar disc faces Earth at peak solar reflection ({percent}% illuminated), marking the brightest milestone of the 28-day natural cycle.'**
+  String specialFullMoonDescription(String percent);
+
+  /// No description provided for @specialMoonAgeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Moon Peak'**
+  String get specialMoonAgeLabel;
+
+  /// No description provided for @specialIntercalaryEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'GLOBAL INTERCALARY HOLIDAY'**
+  String get specialIntercalaryEyebrow;
+
+  /// No description provided for @specialYearDayDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Year Day follows December 28 at the close of every Cotsworth year. Sitting outside the 7-day week guarantees every January 1 always starts on Sunday forever.'**
+  String get specialYearDayDescription;
+
+  /// No description provided for @specialLeapDayDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Leap Day follows June 28 once every Gregorian leap year. Resting outside the 7-day week keeps Sol and every remaining month locked on Sunday–Saturday forever.'**
+  String get specialLeapDayDescription;
+
+  /// No description provided for @specialOutOfWeekLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside 7-Day Week'**
+  String get specialOutOfWeekLabel;
 }
 
 class _AppLocalizationsDelegate

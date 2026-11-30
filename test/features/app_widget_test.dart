@@ -470,9 +470,16 @@ void main() {
         // Month grid highlights the Full Moon cell badge.
         expect(find.byKey(const Key('full_moon_cell_badge')), findsOneWidget);
 
-        // Select the Full Moon day -> Moon illustration updates + Purnima detail card animates in.
+        // Select the Full Moon day -> Special Full Moon sheet opens + Moon illustration updates.
         await tester.tap(find.text('${fullMoonEntry.cotsworth.day}'));
         await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('special_full_moon_sheet')),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const Key('special_sheet_close_button')));
+        await tester.pumpAndSettle();
+
         expect(find.byKey(const Key('sky_moon_illustration')), findsOneWidget);
         expect(find.byKey(const Key('full_moon_detail_card')), findsOneWidget);
         final fullMoonPaintKey = tester
@@ -501,6 +508,63 @@ void main() {
             )
             .key;
         expect(otherDayPaintKey, isNot(equals(fullMoonPaintKey)));
+      },
+    );
+
+    testWidgets(
+      'tapping IntercalaryBanner opens Special Intercalary Sheet and horizontal swipe switches months on Mobile/Tablet',
+      (tester) async {
+        final storage = InMemoryLocalStorageService(
+          guestLoggedIn: true,
+          reduceMotion: true,
+        );
+        await storage.saveLastViewedMonth(2024, CotsworthMonth.june.number);
+
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          CotsworthApp(
+            key: UniqueKey(),
+            storage: storage,
+            showSplash: false,
+            enableAutoSkyFetch: false,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('June 2024'), findsOneWidget);
+
+        // Tap Leap Day intercalary banner -> Special Intercalary Sheet opens.
+        await tester.ensureVisible(find.text('Leap Day'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Leap Day'));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('special_intercalary_sheet')),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const Key('special_sheet_close_button')));
+        await tester.pumpAndSettle();
+
+        // Swipe left across calendar grid -> moves forward to Sol 2024.
+        await tester.fling(
+          find.byKey(const Key('cotsworth_grid_swipe_area')),
+          const Offset(-280, 0),
+          600,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Sol 2024'), findsOneWidget);
+
+        // Swipe right across calendar grid -> moves back to June 2024.
+        await tester.fling(
+          find.byKey(const Key('cotsworth_grid_swipe_area')),
+          const Offset(280, 0),
+          600,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('June 2024'), findsOneWidget);
       },
     );
 

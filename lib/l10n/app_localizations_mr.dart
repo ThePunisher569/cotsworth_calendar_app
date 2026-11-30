@@ -1196,4 +1196,64 @@ class AppLocalizationsMr extends AppLocalizations {
   @override
   String get introBenefit4Desc =>
       'मोबाईल, टॅबलेट आणि डेस्कटॉपसाठी प्रतिसादात्मक रचना, कीबोर्ड शॉर्टकट्स आणि रिड्यूस्ड मोशन सुविधा.';
+
+  @override
+  String get settingsImportData => 'डेटा आयात करा';
+
+  @override
+  String get settingsImportDialogTitle =>
+      'सेटिंग्ज आणि इतिहास आयात करा (.json)';
+
+  @override
+  String get settingsImportJsonLabel => 'निर्यात केलेला JSON बॅकअप पेस्ट करा';
+
+  @override
+  String get settingsImportPasteClipboard => 'क्लिपबोर्ड पेस्ट';
+
+  @override
+  String get settingsImportApply => 'आयात व लागू करा';
+
+  @override
+  String get settingsImportInvalidError =>
+      'अवैध JSON बॅकअप. कृपया प्रथम सेटिंग्जमधून निर्यात करून पूर्ण मजकूर पेस्ट करा.';
+
+  @override
+  String get settingsImportSuccess =>
+      'सेटिंग्ज आणि रूपांतरण इतिहास यशस्वीरित्या आयात केले.';
+
+  @override
+  String get settingsLocationSuggestionsTitle => 'जुळणारी ठिकाणे';
+
+  @override
+  String settingsLocationApplied(String city) {
+    return 'आकाशाचे स्थान $city येथे अद्यतनित केले';
+  }
+
+  @override
+  String get specialFullMoonEyebrow => 'पौर्णिमा · पूर्ण चंद्र';
+
+  @override
+  String get specialFullMoonHeadline => 'कमाल चंद्रप्रकाश';
+
+  @override
+  String specialFullMoonDescription(String percent) {
+    return 'पौर्णिमेला चंद्रबिंब सर्वाधिक सूर्यप्रकाश परावर्तित करते ($percent% प्रकाशित), जे २८-दिवसांच्या नैसर्गिक चक्राचा सर्वोच्च टप्पा दर्शवते.';
+  }
+
+  @override
+  String get specialMoonAgeLabel => 'पौर्णिमा शिखर';
+
+  @override
+  String get specialIntercalaryEyebrow => 'जागतिक अतिरिक्त सुट्टी';
+
+  @override
+  String get specialYearDayDescription =>
+      'इयर डे प्रत्येक कॉट्सवर्थ वर्षाच्या शेवटी २८ डिसेंबरनंतर येतो. ७-दिवसांच्या आठवड्याबाहेर असल्याने १ जानेवारी कायम रविवारी येतो.';
+
+  @override
+  String get specialLeapDayDescription =>
+      'लीप डे प्रत्येक लीप वर्षात २८ जूननंतर येतो. आठवड्याबाहेर राहिल्यामुळे सोल व उर्वरित महिने रविवार–शनिवार क्रमाने अबाधित राहतात.';
+
+  @override
+  String get specialOutOfWeekLabel => '७-दिवसांच्या आठवड्याबाहेर';
 }

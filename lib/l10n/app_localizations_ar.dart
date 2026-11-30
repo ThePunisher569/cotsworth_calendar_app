@@ -1190,4 +1190,63 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get introBenefit4Desc =>
       'واجهات متجاوبة للهاتف واللوحي وسطح المكتب مع اختصارات لوحة المفاتيح وتقليل الحركة.';
+
+  @override
+  String get settingsImportData => 'استيراد البيانات';
+
+  @override
+  String get settingsImportDialogTitle => 'استيراد الإعدادات والسجل (.json)';
+
+  @override
+  String get settingsImportJsonLabel => 'الصق نسخة JSON الاحتياطية';
+
+  @override
+  String get settingsImportPasteClipboard => 'لصق من الحافظة';
+
+  @override
+  String get settingsImportApply => 'استيراد وتطبيق';
+
+  @override
+  String get settingsImportInvalidError =>
+      'ملف JSON غير صالح. صدّر النسخة من الإعدادات أولاً ثم الصقها كاملة.';
+
+  @override
+  String get settingsImportSuccess =>
+      'تم استيراد الإعدادات وسجل التحويل بنجاح.';
+
+  @override
+  String get settingsLocationSuggestionsTitle => 'المواقع المطابقة';
+
+  @override
+  String settingsLocationApplied(String city) {
+    return 'تم تحديث موقع السماء إلى $city';
+  }
+
+  @override
+  String get specialFullMoonEyebrow => 'بدر سماوي · اكتمال القمر';
+
+  @override
+  String get specialFullMoonHeadline => 'ذروة إضاءة البدر';
+
+  @override
+  String specialFullMoonDescription(String percent) {
+    return 'عند اكتمال البدر يبلغ سطوع القمر ذروته ($percent% إضاءة)، مما يمثل ألمع محطة في الدورة الطبيعية ذات الـ ٢٨ يومًا.';
+  }
+
+  @override
+  String get specialMoonAgeLabel => 'ذروة البدر';
+
+  @override
+  String get specialIntercalaryEyebrow => 'عطلة كبيسة عالمية';
+
+  @override
+  String get specialYearDayDescription =>
+      'يأتي يوم السنة بعد ٢٨ ديسمبر في نهاية كل عام كوتسورث، ويقع خارج أيام الأسبوع السبعة ليبدأ كل ١ يناير يوم الأحد دائمًا.';
+
+  @override
+  String get specialLeapDayDescription =>
+      'يأتي يوم الكبيس بعد ٢٨ يونيو في السنوات الكبيسة، ويظل خارج الأسبوع ليحافظ على استقرار الشهور والأيام للأبد.';
+
+  @override
+  String get specialOutOfWeekLabel => 'خارج الأسبوع (٧ أيام)';
 }
