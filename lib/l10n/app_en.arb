@@ -1,0 +1,480 @@
+{
+  "@@locale": "en",
+  "appTitle": "13-Months Calendar",
+  "appSubtitleShort": "13 × 28 Cycle",
+  "homeHeading": "Cotsworth 13-Months Calendar",
+  "homeSubheading": "12 Months + Sol · 28-Day Lunar & Menstrual Cycle Aligned",
+
+  "monthJan": "January",
+  "monthFeb": "February",
+  "monthMar": "March",
+  "monthApr": "April",
+  "monthMay": "May",
+  "monthJun": "June",
+  "monthSol": "Sol",
+  "monthJul": "July",
+  "monthAug": "August",
+  "monthSep": "September",
+  "monthOct": "October",
+  "monthNov": "November",
+  "monthDec": "December",
+
+  "monthJanShort": "Jan",
+  "monthFebShort": "Feb",
+  "monthMarShort": "Mar",
+  "monthAprShort": "Apr",
+  "monthMayShort": "May",
+  "monthJunShort": "Jun",
+  "monthSolShort": "Sol",
+  "monthJulShort": "Jul",
+  "monthAugShort": "Aug",
+  "monthSepShort": "Sep",
+  "monthOctShort": "Oct",
+  "monthNovShort": "Nov",
+  "monthDecShort": "Dec",
+
+  "yearDay": "Year Day",
+  "leapDay": "Leap Day",
+  "intercalaryNoWeekday": "Intercalary Day • Outside 7-day week",
+  "blankDay": "Blank Day",
+
+  "weekdaySunShort": "Sun",
+  "weekdayMonShort": "Mon",
+  "weekdayTueShort": "Tue",
+  "weekdayWedShort": "Wed",
+  "weekdayThuShort": "Thu",
+  "weekdayFriShort": "Fri",
+  "weekdaySatShort": "Sat",
+
+  "weekdaySunFull": "Sunday",
+  "weekdayMonFull": "Monday",
+  "weekdayTueFull": "Tuesday",
+  "weekdayWedFull": "Wednesday",
+  "weekdayThuFull": "Thursday",
+  "weekdayFriFull": "Friday",
+  "weekdaySatFull": "Saturday",
+
+  "weekdaySunInitial": "S",
+  "weekdayMonInitial": "M",
+  "weekdayTueInitial": "T",
+  "weekdayWedInitial": "W",
+  "weekdayThuInitial": "T",
+  "weekdayFriInitial": "F",
+  "weekdaySatInitial": "S",
+
+  "navCalendar": "Calendar",
+  "navConverter": "Converter",
+  "navYearOverview": "Year Overview",
+  "navSettings": "Settings",
+
+  "actionToday": "Today",
+  "actionClose": "Close",
+  "actionCancel": "Cancel",
+  "actionDismiss": "Dismiss",
+
+  "themeSwitchToLight": "Switch to Light Mode",
+  "themeSwitchToDark": "Switch to Dark Mode",
+  "themeLightLabel": "Light Mode",
+  "themeDarkLabel": "Dark Mode",
+  "motionOnLabel": "Motion On",
+  "motionOffLabel": "Motion Off",
+  "motionReduceLabel": "Reduce Motion",
+  "motionEnableTooltip": "Enable Animations",
+  "navMenuTooltip": "Navigation Menu",
+  "profileAndAccount": "Profile & Account",
+
+  "monthNumberOf13": "Month {number} of 13",
+  "@monthNumberOf13": {
+    "placeholders": {
+      "number": {"type": "String"}
+    }
+  },
+  "gregorianLabel": "Gregorian",
+  "pickCotsworthMonth": "Select Cotsworth Month",
+  "prevMonthTooltip": "Previous month",
+  "nextMonthTooltip": "Next month",
+  "prevYearTooltip": "Previous year",
+  "nextYearTooltip": "Next year",
+  "leapYearBadge": "Leap Year",
+
+  "dayDetailsTitle": "Date & 28-Day Cycle Details",
+  "cotsworthDateLabel": "Cotsworth Date",
+  "gregorianEquivalentLabel": "Gregorian Equivalent",
+  "yearProgressLabel": "YEAR PROGRESS",
+  "dayOfYearLabel": "Day {day} of {total}",
+  "@dayOfYearLabel": {
+    "placeholders": {
+      "day": {"type": "String"},
+      "total": {"type": "String"}
+    }
+  },
+  "copyBothButton": "Copy Both",
+  "copiedBothDatesSnack": "Copied both dates",
+  "copiedToClipboardSnack": "Copied to clipboard",
+  "openInConverter": "Open in Converter",
+  "actualCalendarDateHeader": "Actual Calendar Date",
+  "fixedCalendarDateHeader": "13-Months Calendar Date",
+
+  "fullMoonBadge": "Full Moon · Purnima",
+  "fullMoonHighlightSubtitle": "Illuminated {percent}% · Peak Lunar Cycle",
+  "@fullMoonHighlightSubtitle": {
+    "placeholders": {
+      "percent": {"type": "String"}
+    }
+  },
+
+  "cycleWeek1Title": "New Moon · Renewal",
+  "cycleWeek2Title": "Waxing · Rising",
+  "cycleWeek3Title": "Full Moon · Peak",
+  "cycleWeek4Title": "Waning · Reflection",
+  "cycleIntercalaryLabel": "Outside 28-day cycle · Global holiday",
+
+  "liveLocalSkyNight": "LIVE LOCAL SKY · NIGHT",
+  "selectedDayLunarTitle": "SELECTED DAY LUNAR CYCLE",
+  "illuminationPct": "{percent}% illuminated",
+  "@illuminationPct": {
+    "placeholders": {
+      "percent": {"type": "String"}
+    }
+  },
+  "pctLit": "{percent}% lit",
+  "@pctLit": {
+    "placeholders": {
+      "percent": {"type": "String"}
+    }
+  },
+  "sunsetAt": "Sunset {time}",
+  "@sunsetAt": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "sunriseAt": "Sunrise {time}",
+  "@sunriseAt": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "moonAltDeg": "Alt {deg}°",
+  "@moonAltDeg": {
+    "placeholders": {
+      "deg": {"type": "String"}
+    }
+  },
+  "defaultSkyHint": "Default Sky · Tap to enable GPS",
+  "syncingLabel": "Syncing...",
+  "enableLocationLabel": "Enable Location",
+  "refreshSkyLabel": "Refresh Sky",
+  "autoSolarOn": "Auto Solar: On",
+  "autoSolarOff": "Auto Solar: Off",
+
+  "converterTitle": "Gregorian ↔ Cotsworth Converter",
+  "converterSubtitle": "Instant bidirectional conversion with leap-year validation",
+  "dirGregToCots": "Gregorian → Cotsworth",
+  "dirCotsToGreg": "Cotsworth → Gregorian",
+  "swapDirectionTooltip": "Swap direction",
+  "gregorianDateFieldLabel": "Gregorian Date (YYYY-MM-DD)",
+  "chooseDateTooltip": "Pick from calendar",
+  "cotsworthInputHeading": "COTSWORTH DATE INPUT",
+  "yearLabel": "Year",
+  "dayTypeRegular": "Regular",
+  "dayTypeLeapDayNote": "Leap Day only exists on Gregorian leap years.",
+  "monthLabel": "Month",
+  "day1To28Label": "Day (1–28)",
+  "convertedResultHeader": "CONVERTED RESULT",
+  "copyResultButton": "Copy Result",
+  "viewOnCalendarButton": "View on Calendar",
+  "recentConversions": "Recent Conversions",
+  "clearHistory": "Clear",
+  "errEnterGregDate": "Enter a Gregorian date in YYYY-MM-DD format.",
+  "errInvalidCalendarDate": "Invalid calendar date (e.g. Feb 29 in a non-leap year).",
+  "errDateYearRange": "Date year must be between 1900 and 2100.",
+  "errNotLeapYear": "Year {year} is not a leap year (Leap Day does not exist).",
+  "@errNotLeapYear": {
+    "placeholders": {
+      "year": {"type": "String"}
+    }
+  },
+  "errInvalidCotsworthDate": "Invalid Cotsworth date selection.",
+
+  "splashPromo": "13 MONTHS · 28 DAYS · PERPETUAL PRECISION",
+  "splashTagline": "Natural Lunar & Cycle Synchronized",
+  "splashLoading": "Preparing celestial & 13-month engine...",
+
+  "authSignInTitle": "Cotsworth Calendar",
+  "authSignInSubtitle": "13 Months · 28 Days · Natural Cycle Aligned",
+  "authEmailLabel": "Email",
+  "authEmailHint": "you@example.com or Guest",
+  "authPasswordLabel": "Password",
+  "authPasswordHint": "Password or guest",
+  "authForgotPassword": "Forgot Password?",
+  "authSignInButton": "Sign In",
+  "authSigningInButton": "Signing In...",
+  "authCreateAccountButton": "Create Account",
+  "authOrDivider": "OR",
+  "authAutoFill": "Auto-fill",
+  "authContinueGuest": "Continue as Temp Guest",
+  "authResetPasswordTitle": "Reset Password",
+  "authResetPasswordDesc": "Enter your registered email address and Firebase will send a reset link.",
+  "authSendLinkButton": "Send Link",
+  "authRequired": "Required",
+  "authInvalidEmail": "Enter a valid email address",
+  "authRegisterSubtitle": "Sync your 13-month Cotsworth schedule across devices",
+  "authFullNameLabel": "Full Name",
+  "authEmailAddressLabel": "Email Address",
+  "authConfirmPasswordLabel": "Confirm Password",
+  "authPasswordsDoNotMatch": "Passwords do not match",
+  "authAlreadyHaveAccount": "Already have an account?",
+  "authCreatingAccount": "Creating Account...",
+  "authSignOutButton": "Sign Out",
+
+  "dialogLocalGuestStatus": "Local Temp Guest session",
+  "dialogVerifiedAccount": "Verified Firebase Email Account",
+  "dialogWaitingVerification": "Waiting for email verification confirmation...",
+  "dialogEmailNotVerified": "Email not yet verified",
+  "dialogProfileSettingsButton": "Profile & Account Settings",
+  "dialogSendVerificationEmail": "Send Verification Email",
+  "dialogResendVerificationEmail": "Resend Verification Email",
+
+  "profileTitle": "Profile & Account",
+  "profileVerifiedBadge": "Verified Firebase Account",
+  "profileVerificationPending": "Verification Pending",
+  "profileWaitingConfirmation": "Waiting for confirmation...",
+  "profileGuestSession": "Guest Session",
+  "profileResendShort": "Resend Email",
+  "profileEditSection": "EDIT PROFILE",
+  "profileDisplayNameLabel": "Display Name",
+  "profileAccountEmailLabel": "Account Email",
+  "profileEmailLockedHelper": "Account email cannot be edited.",
+  "profileGuestEditNotice": "Sign out and register an email account to customize your cloud profile.",
+  "profileUpdateButton": "Update Profile",
+  "profileSavingButton": "Saving...",
+  "profileActionsSection": "ACCOUNT ACTIONS",
+  "profileClearGuestButton": "Clear Guest Session",
+  "profileDeleteAccountButton": "Delete Account Permanently",
+  "profileDeleteDialogTitle": "Delete Account Permanently?",
+  "profileClearGuestDialogTitle": "Clear Guest Session?",
+  "profileDeleteGuestBody": "This ends your current temporary Guest session and returns to Sign In.",
+  "profileDeleteFirebaseBody": "This permanently deletes your Firebase account and cloud profile. Enter your current password if re-authentication is required.",
+  "profileDeleteCurrentPasswordLabel": "Current Password (optional unless prompted)",
+  "profileClearSessionConfirm": "Clear Session",
+  "profileDeleteForeverConfirm": "Delete Forever",
+
+  "settingsPageTitle": "Settings",
+  "settingsPageSubtitle": "Customize calendar display, lunar sync, localization, and platform preferences.",
+  "settingsAccountSection": "Account & Cloud Sync",
+  "settingsAccountSynced": "Synced to cloud profile preferences",
+  "settingsAccountLocal": "Saved locally on device (Guest / Offline)",
+  "settingsGuestBanner": "Temporary Guest Mode is active. Sign out and create a Firebase account to enable cross-device sync.",
+  "settingsClearCacheCount": "Clear Local Cache ({count})",
+  "@settingsClearCacheCount": {
+    "placeholders": {
+      "count": {"type": "String"}
+    }
+  },
+  "settingsExportData": "Export Data",
+  "settingsManageAccount": "Profile & Delete Account",
+
+  "settingsDisplaySection": "Calendar & Date Display",
+  "settingsDisplaySubtitle": "13×28 cell metadata, Sol naming, festivals & share format",
+  "settingsGregorianSubtitles": "Gregorian Dual-Date Subtitles",
+  "settingsGregorianSubtitlesDesc": "Display Gregorian month & day inside 7×4 tiles",
+  "settings24Hour": "24-Hour Clock",
+  "settings24HourDesc": "Use 24h time for sunrise, sunset & reminders",
+  "settingsFestivalsPurnima": "Indian Festivals & Purnima Markers",
+  "settingsFestivalsPurnimaDesc": "Highlight Full Moon & festival days",
+  "settingsIntercalaryCelebrate": "Year Day & Leap Day Celebrations",
+  "settingsIntercalaryCelebrateDesc": "Enable special intercalary banners & badges",
+  "settingsCopyShareFormat": "Copy / Share Date Format",
+  "settingsCustomSolInput": "Custom Month 7 (Sol) Display Name",
+
+  "settingsSkySection": "Sky, Lunar & Weather Header",
+  "settingsSkySubtitle": "Auto solar day/night switching, units & hemisphere",
+  "settingsAutoDaylight": "Auto Daylight Theme",
+  "settingsAutoDaylightDesc": "Switch between Light by day and Dark by night automatically",
+  "settingsLocationSource": "Location Source",
+  "settingsManualCityLabel": "Manual City Name",
+  "settingsManualCityHint": "e.g., Pune, London, Tokyo",
+  "settingsTemperatureUnit": "Temperature Unit",
+  "settingsLunarHemisphere": "Lunar Hemisphere Orientation",
+
+  "settingsAppearanceSection": "Appearance & Performance",
+  "settingsAppearanceSubtitle": "Theme strategy, color palettes, grid density & 60 FPS motion",
+  "settingsThemeMode": "Theme Mode",
+  "settingsColorPalette": "Color Palette Preset",
+  "settingsGridDensity": "Calendar Grid Density",
+  "settingsReducedMotion": "Reduced Motion / 60 FPS Mode",
+  "settingsReducedMotionDesc": "Minimize continuous Lottie/shader effects for smooth battery life",
+
+  "settingsLanguageSection": "Language & Localization",
+  "settingsLanguageSubtitle": "Supports LTR & automatic RTL mirroring (Urdu, Arabic)",
+  "settingsLanguage": "App Language",
+  "settingsRtlActive": "RTL Layout Enabled",
+  "settingsLtrActive": "LTR Layout Active",
+  "settingsNumeralScript": "Numeral Script",
+
+  "settingsTrackersAiSection": "Trackers & Firebase AI Logic",
+  "settingsTrackersAiSubtitle": "28-day habit cycle grouping & on-device hybrid AI",
+  "settingsCycleGrouping": "4-Week Cycle Grouping",
+  "settingsCycleGroupingDesc": "Group 28-day trackers into four 7-day sprints",
+  "settingsPreserveStreak": "Preserve Streaks on Intercalary Days",
+  "settingsPreserveStreakDesc": "Exclude Year Day & Leap Day from habit breaks",
+  "settingsAiMaster": "AI Quick-Add & 28-Day Briefing",
+  "settingsAiMasterDesc": "Enable smart Firebase AI scheduling assistance",
+  "settingsHybridAi": "Prefer On-Device Hybrid Inference",
+  "settingsHybridAiDesc": "Run local heuristics before cloud prompts",
+
+  "settingsNotificationsSection": "Notifications & Reminders",
+  "settingsNotificationsSubtitle": "Event lead times, morning digest & special day alerts",
+  "settingsDefaultReminder": "Default Event Reminder",
+  "settingsDailyDigest": "Daily Cotsworth Morning Digest",
+  "settingsDailyDigestDesc": "Morning summary with Cotsworth & lunar phase",
+  "settingsSpecialAlerts": "Special Day Countdowns",
+  "settingsSpecialAlertsDesc": "Purnima, festivals, Year Day & Leap Day alerts",
+
+  "settingsHelpLegalSection": "Help, About & Legal",
+  "settingsHelpLegalSubtitle": "Version 1.0.0+1 · Apache License 2.0",
+  "settingsHelpReportBug": "Help & Report a Bug",
+  "settingsAboutDeveloper": "About Developer",
+
+  "platformAndroidTitle": "Android Device & Widget",
+  "platformAndroidSubtitle": "Material You, Home Widget sync & haptic tuning",
+  "platformMaterialYou": "Material You Dynamic Color",
+  "platformMaterialYouDesc": "Adapt accents from Android 12+ wallpaper",
+  "platformWidgetGreg": "Widget Gregorian Subtitle",
+  "platformWidgetGregDesc": "Show dual Gregorian date on home widget",
+  "platformWidgetStyle": "Home Screen Widget Style",
+  "platformHaptics": "Haptic Feedback",
+  "platformHapticsDesc": "Subtle vibration on day & month navigation",
+  "platformSwipeSensitivity": "Swipe Sensitivity ({value}x)",
+  "@platformSwipeSensitivity": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "platformForceSyncWidget": "Force Sync Widget",
+  "platformSystemPermissions": "System Permissions",
+
+  "platformIosTitle": "iOS Device & WidgetKit",
+  "platformIosSubtitle": "Home/Lock Screen widgets, haptics & iOS permissions",
+  "platformIosWidgetDesc": "Display dual Gregorian date inside WidgetKit",
+  "platformIosHapticsDesc": "Taptic selection feedback across the 7×4 grid",
+  "platformIosBadge": "App Icon Badge Count",
+  "platformIosBadgeDesc": "Show active day number on iOS home icon",
+  "platformIosRefreshWidget": "Refresh iOS Widget",
+  "platformIosPermissions": "iOS Permissions",
+
+  "platformWebTitle": "Web App (PWA) & Workspace",
+  "platformWebSubtitle": "PWA install, browser permissions, keyboard & IndexedDB cache",
+  "platformDesktopTitle": "Desktop Workspace & Cache",
+  "platformDesktopSubtitle": "Hover previews, side inspector & offline cache",
+  "platformHoverPreviews": "Hover Previews",
+  "platformHoverPreviewsDesc": "Subtle lift preview when hovering day cells",
+  "platformSideInspector": "Side Inspector Panel",
+  "platformSideInspectorDesc": "Show pinned day details pane on wide screens",
+  "platformInstallPwa": "Install Web App (PWA)",
+  "platformRerequestLocation": "Re-request Location",
+  "platformCheckWebUpdate": "Check for Web Update",
+  "platformKeyboardShortcuts": "Keyboard Shortcuts",
+  "platformClearOfflineCache": "Clear Offline Cache ({count} items)",
+  "@platformClearOfflineCache": {
+    "placeholders": {
+      "count": {"type": "String"}
+    }
+  },
+  "platformClearLocalCacheItems": "Clear Local Cache ({count} items)",
+  "@platformClearLocalCacheItems": {
+    "placeholders": {
+      "count": {"type": "String"}
+    }
+  },
+
+  "legalTermsTitle": "Terms & Conditions",
+  "legalTermsShort": "Terms",
+  "legalPrivacyTitle": "Privacy Policy",
+  "legalPrivacyShort": "Privacy",
+  "legalLicenseTitle": "License Info",
+  "legalLicenseShort": "License",
+  "legalLastUpdated": "Last updated {date}",
+  "@legalLastUpdated": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "legalOpenSourcePackages": "View Open-Source Packages",
+
+  "legalTermsS1Heading": "1. Acceptance of Terms",
+  "legalTermsS1Body": "By using the Cotsworth Calendar App (13-Months Calendar), you agree to these Terms & Conditions. The application is provided as a cross-platform 13×28 planning, conversion, and lunar cycle visualization utility across Android, iOS, and Web.",
+  "legalTermsS2Heading": "2. Astronomical & Weather Disclaimer",
+  "legalTermsS2Body": "Lunar phases, solar daylight windows, festival/Purnima markers, and Open-Meteo weather forecasts are provided for informational convenience only and must not be relied upon for aviation, navigation, or safety-critical decisions.",
+  "legalTermsS3Heading": "3. Accounts & Guest Mode",
+  "legalTermsS3Body": "You may use Temporary Guest Mode locally or register a Firebase account to sync preferences. You remain responsible for keeping your credentials confidential.",
+  "legalTermsS4Heading": "4. Warranty Disclaimer",
+  "legalTermsS4Body": "Software is provided \"AS IS\" without warranty of any kind. Neither Aatif (ThePunisher569) nor contributors shall be liable for indirect or consequential damages.",
+
+  "legalPrivacyS1Heading": "1. Identity & Firebase Authentication",
+  "legalPrivacyS1Body": "When registering or signing in via Firebase Email/Password, we store your email, display name, and Firebase UID solely for authentication. Temporary Guest Mode runs locally without personal data.",
+  "legalPrivacyS2Heading": "2. Per-User Cloud Firestore Scope",
+  "legalPrivacyS2Body": "Cloud-synced settings are scoped strictly under users/{uid}/settings/preferences. Hardware preferences (motion, grid density, haptics, web hover) never leave your device.",
+  "legalPrivacyS3Heading": "3. Location, Weather & User Rights",
+  "legalPrivacyS3Body": "Location is resolved only on app launch or manual Sync to compute local sky tilt and Open-Meteo weather (never sold). You can switch to Manual City, export data, or delete your account anytime.",
+
+  "legalLicenseS1Heading": "Open-Source License (Apache License 2.0 / MIT Notice)",
+  "legalLicenseS1Body": "Copyright © 2026 Aatif (ThePunisher569)\nGitHub: https://www.github.com/thepunisher569\n\nLicensed under Apache License 2.0. Permission is granted to use, reproduce, and distribute with copyright and license notices intact.",
+  "legalLicenseS2Heading": "MIT Notice & Third-Party Open-Source Attribution",
+  "legalLicenseS2Body": "MIT Standard Clause (for MIT-licensed portions & third-party libraries): Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction, subject to the above copyright notice and this permission notice.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.",
+
+  "footerBuiltBy": "Cotsworth Calendar • Built by Aatif",
+  "footerTermsShort": "T&C",
+  "footerPrivacyShort": "Privacy",
+  "footerLicenseShort": "License",
+  "footerGitHubTooltip": "GitHub • @ThePunisher569",
+
+  "settingsIntroGuide": "App Introduction & Guide",
+  "introTitle": "Welcome to 13-Months Calendar",
+  "introSubtitle": "Discover how the perpetual 13×28 Cotsworth system simplifies planning, lunar rhythm, and clarity.",
+  "introSkip": "Skip",
+  "introBack": "Back",
+  "introNext": "Next",
+  "introGetStarted": "Get Started",
+
+  "introOverviewTab": "Overview",
+  "introOverviewHeading": "What You Are Seeing",
+  "introOverviewBody": "The Cotsworth International Fixed Calendar divides the year into 13 identical months of exactly 28 days (4 Sunday–Saturday weeks each). Month 7 is midsummer Sol, while Leap Day and Year Day sit peacefully outside the 7-day week.",
+  "introOverviewStat1": "13 Months",
+  "introOverviewStat2": "28 Days Each",
+  "introOverviewStat3": "Every 1st = Sunday",
+
+  "introUseCasesTab": "Use Cases",
+  "introUseCasesHeading": "Practical Real-World Use Cases",
+  "introUseCase1Title": "4-Week Sprint & Habit Cycles",
+  "introUseCase1Desc": "Plan projects, study blocks, and personal routines across equal 28-day grids with zero 30/31-day drift.",
+  "introUseCase2Title": "Lunar Phase & Purnima Sync",
+  "introUseCase2Desc": "Track real-time celestial illumination tilted to your local sky, with animated Full Moon (Purnima) markers.",
+  "introUseCase3Title": "Finance, Payroll & Operations",
+  "introUseCase3Desc": "Compare monthly budgets, sales, and payroll fairly—every month holds the exact same number of weekdays.",
+  "introUseCase4Title": "Instant Dual-Calendar Bridge",
+  "introUseCase4Desc": "Convert any date (1900–2100) between Gregorian and Cotsworth and copy formatted dual dates in one tap.",
+
+  "introAudienceTab": "Audience",
+  "introAudienceHeading": "Who This App Is Built For",
+  "introAudience1Title": "Makers, Engineers & Project Leads",
+  "introAudience1Desc": "Teams working in crisp 28-day cadences and standardized milestone cycles.",
+  "introAudience2Title": "Lunar, Wellness & Routine Trackers",
+  "introAudience2Desc": "Individuals aligning mindfulness, fasting, wellness, or biological rhythms with moon cycles.",
+  "introAudience3Title": "Analysts, Educators & Planners",
+  "introAudience3Desc": "Accounting, operations, and chronobiology enthusiasts seeking clean calendar symmetry.",
+  "introAudience4Title": "Global Multilingual Communities",
+  "introAudience4Desc": "Designed natively for 7 languages including automatic RTL mirroring for Urdu and Arabic.",
+
+  "introBenefitsTab": "Benefits",
+  "introBenefitsHeading": "Key Benefits at a Glance",
+  "introBenefit1Title": "Perpetual Weekday Stability",
+  "introBenefit1Desc": "Every date stays locked to the exact same day of the week across your entire life.",
+  "introBenefit2Title": "Live Sky & Daylight Intelligence",
+  "introBenefit2Desc": "Switches smoothly between your selected day's local moon phase and live daytime weather themes.",
+  "introBenefit3Title": "Offline Guest + Cloud Sync",
+  "introBenefit3Desc": "Start privately in local Guest Mode or sign in with Firebase to sync preferences safely.",
+  "introBenefit4Title": "Smooth 60 FPS & Accessible",
+  "introBenefit4Desc": "Adaptive mobile, tablet, and desktop views with keyboard navigation and reduced-motion support."
+}

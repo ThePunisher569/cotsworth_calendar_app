@@ -6,12 +6,18 @@ import 'package:lottie/lottie.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/astronomy/astronomy_service.dart';
+import '../../../../core/calendar_engine/cotsworth_date.dart';
+import '../../../../core/l10n/calendar_l10n_extensions.dart';
+import '../../../../core/l10n/numeral_formatter.dart';
 import '../../../../core/network/weather_service.dart';
 import '../../../../core/permissions/location_permission_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/motion_cubit.dart';
 import '../../../../core/utils/responsive_layout.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../settings/domain/entities/app_settings.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
+import '../bloc/calendar_bloc.dart';
 import '../bloc/sky_cubit.dart';
 
 /// Dynamic location-aware celestial & live weather hero displayed above the
@@ -34,9 +40,6 @@ class SkyHeroCard extends StatefulWidget {
 
 class _SkyHeroCardState extends State<SkyHeroCard>
     with SingleTickerProviderStateMixin {
-  static final DateFormat _timeFmt12 = DateFormat('h:mm a');
-  static final DateFormat _timeFmt24 = DateFormat('HH:mm');
-
   late final AnimationController _moonGlowController;
 
   @override
@@ -76,6 +79,7 @@ class _SkyHeroCardState extends State<SkyHeroCard>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final screen = ResponsiveLayout.of(context);
     final isMobile = screen == ScreenSizeClass.mobile;
     final horizontalInset = switch (screen) {
@@ -85,17 +89,55 @@ class _SkyHeroCardState extends State<SkyHeroCard>
     };
     final reduceMotion = MotionCubit.shouldReduceMotion(context);
     final settings = SettingsCubit.of(context);
-    final timeFmt = settings.use24HourFormat ? _timeFmt24 : _timeFmt12;
+    final timePattern = settings.use24HourFormat ? 'HH:mm' : 'h:mm a';
+    final selectedDate = context.select<CalendarBloc, CotsworthDate>(
+      (bloc) => bloc.state.selectedDate,
+    );
+    final todayDate = context.select<CalendarBloc, CotsworthDate>(
+      (bloc) => bloc.state.today,
+    );
+    final isViewingToday = selectedDate == todayDate;
+
+    String fmtDigits(String raw) => NumeralFormatter.format(
+      raw,
+      localeCode: settings.localeCode,
+      script: settings.numeralScript,
+    );
 
     return BlocBuilder<SkyCubit, SkyState>(
       builder: (context, sky) {
         final isDay = sky.isDaylight;
-        final lunar = sky.astronomy.lunar;
-        final solar = sky.astronomy.solarSnapshot;
+        final showMoonHero = !isDay || !isViewingToday;
+        final selectedGregorian = selectedDate.toGregorian();
+        final displayedAstronomy = isViewingToday
+            ? sky.astronomy
+            : AstronomyService.snapshot(
+                instantUtc: DateTime.utc(
+                  selectedGregorian.year,
+                  selectedGregorian.month,
+                  selectedGregorian.day,
+                  sky.astronomy.instantUtc.hour,
+                  sky.astronomy.instantUtc.minute,
+                ),
+                latitude: sky.astronomy.latitude,
+                longitude: sky.astronomy.longitude,
+              );
+        final lunar = displayedAstronomy.lunar;
+        final solar = displayedAstronomy.solarSnapshot;
         final weather = sky.weather;
         final condition = sky.effectiveCondition;
 
-        final List<Color> gradientColors = isDay
+        final bool useSouthern = switch (settings.lunarHemisphere) {
+          LunarHemisphere.southern => true,
+          LunarHemisphere.northern => false,
+          LunarHemisphere.auto => sky.astronomy.latitude < 0,
+        };
+        final double adjustedSkyTiltRad =
+            useSouthern != (sky.astronomy.latitude < 0)
+            ? lunar.localSkyTiltRad + math.pi
+            : lunar.localSkyTiltRad;
+
+        final List<Color> gradientColors = !showMoonHero
             ? switch (condition) {
                 SkyWeatherCondition.rain || SkyWeatherCondition.storm => [
                   const Color(0xFFDBEAFE),
@@ -113,10 +155,10 @@ class _SkyHeroCardState extends State<SkyHeroCard>
               }
             : [const Color(0xFF0E1324), const Color(0xFF1C1C2E)];
 
-        final Color heroTextColor = isDay
+        final Color heroTextColor = !showMoonHero
             ? const Color(0xFF1E293B)
             : Colors.white;
-        final Color heroSubtleColor = isDay
+        final Color heroSubtleColor = !showMoonHero
             ? const Color(0xFF475569)
             : const Color(0xFFA1A1AA);
 
@@ -125,22 +167,61 @@ class _SkyHeroCardState extends State<SkyHeroCard>
             sky.permissionStatus == LocationAccessStatus.deniedForever;
 
         final String locationCaption = sky.usingLiveLocation
-            ? '${sky.astronomy.latitude.toStringAsFixed(2)}°, ${sky.astronomy.longitude.toStringAsFixed(2)}°'
-            : 'Default Sky · Tap to enable GPS';
+            ? fmtDigits(
+                '${sky.astronomy.latitude.toStringAsFixed(2)}°, '
+                '${sky.astronomy.longitude.toStringAsFixed(2)}°',
+              )
+            : l10n.defaultSkyHint;
 
         final String solarTimingLabel;
-        if (isDay && solar.sunsetUtc != null) {
-          solarTimingLabel =
-              'Sunset ${timeFmt.format(solar.sunsetUtc!.toLocal())}';
-        } else if (!isDay && solar.sunriseUtc != null) {
-          solarTimingLabel =
-              'Sunrise ${timeFmt.format(solar.sunriseUtc!.toLocal())}';
+        if (!showMoonHero && solar.sunsetUtc != null) {
+          final formattedTime = fmtDigits(
+            DateFormat(
+              timePattern,
+              settings.localeCode.code,
+            ).format(solar.sunsetUtc!.toLocal()),
+          );
+          solarTimingLabel = l10n.sunsetAt(formattedTime);
+        } else if (showMoonHero && isViewingToday && solar.sunriseUtc != null) {
+          final formattedTime = fmtDigits(
+            DateFormat(
+              timePattern,
+              settings.localeCode.code,
+            ).format(solar.sunriseUtc!.toLocal()),
+          );
+          solarTimingLabel = l10n.sunriseAt(formattedTime);
+        } else if (!isViewingToday) {
+          solarTimingLabel = selectedDate.localizedFullDate(
+            l10n,
+            customSolName: settings.customSolLabel,
+            localeCode: settings.localeCode,
+            script: settings.numeralScript,
+          );
         } else {
-          solarTimingLabel = 'Alt ${lunar.altitudeDeg.toStringAsFixed(0)}°';
+          solarTimingLabel = l10n.moonAltDeg(
+            fmtDigits(lunar.altitudeDeg.toStringAsFixed(0)),
+          );
         }
 
+        final headerEyebrow = !isViewingToday
+            ? l10n.selectedDayLunarTitle
+            : showMoonHero
+            ? l10n.liveLocalSkyNight
+            : condition.label.toUpperCase();
+
+        final illumRounded = fmtDigits(
+          lunar.illuminationPercent.toStringAsFixed(0),
+        );
+        final illumPrecise = fmtDigits(
+          lunar.illuminationPercent.toStringAsFixed(1),
+        );
+
         return RepaintBoundary(
-          child: Container(
+          child: AnimatedContainer(
+            duration: reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 350),
+            curve: Curves.easeOutCubic,
             margin: EdgeInsetsDirectional.fromSTEB(
               horizontalInset,
               4,
@@ -155,7 +236,7 @@ class _SkyHeroCardState extends State<SkyHeroCard>
                 colors: gradientColors,
               ),
               border: Border.all(
-                color: isDay
+                color: !showMoonHero
                     ? const Color(0xFFD1D5DB).withAlpha(140)
                     : const Color(0xFF2C2C3E),
               ),
@@ -168,16 +249,24 @@ class _SkyHeroCardState extends State<SkyHeroCard>
                     child: SizedBox(
                       width: isMobile ? 92 : 108,
                       height: isMobile ? 92 : 108,
-                      child: isDay
-                          ? _DayWeatherIllustration(
-                              condition: condition,
-                              reduceMotion: reduceMotion,
-                            )
-                          : _NightMoonIllustration(
-                              lunar: lunar,
-                              glowAnimation: _moonGlowController,
-                              reduceMotion: reduceMotion,
-                            ),
+                      child: AnimatedSwitcher(
+                        duration: reduceMotion
+                            ? Duration.zero
+                            : const Duration(milliseconds: 300),
+                        child: !showMoonHero
+                            ? _DayWeatherIllustration(
+                                key: ValueKey('day_${condition.name}'),
+                                condition: condition,
+                                reduceMotion: reduceMotion,
+                              )
+                            : _NightMoonIllustration(
+                                key: const ValueKey('moon_hero'),
+                                lunar: lunar,
+                                skyTiltRad: adjustedSkyTiltRad,
+                                glowAnimation: _moonGlowController,
+                                reduceMotion: reduceMotion,
+                              ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -190,14 +279,14 @@ class _SkyHeroCardState extends State<SkyHeroCard>
                           children: [
                             Expanded(
                               child: Text(
-                                isDay
-                                    ? condition.label.toUpperCase()
-                                    : 'LIVE LOCAL SKY · NIGHT',
+                                headerEyebrow,
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   fontSize: 10,
-                                  letterSpacing: 0.9,
+                                  letterSpacing: settings.localeCode.isRtl
+                                      ? 0.0
+                                      : 0.9,
                                   fontWeight: FontWeight.w700,
-                                  color: isDay
+                                  color: !showMoonHero
                                       ? const Color(0xFFD97706)
                                       : AppTheme.todayRed,
                                 ),
@@ -216,8 +305,10 @@ class _SkyHeroCardState extends State<SkyHeroCard>
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: Text(
-                                  settings.formatTemperature(
-                                    weather.temperatureC,
+                                  fmtDigits(
+                                    settings.formatTemperature(
+                                      weather.temperatureC,
+                                    ),
                                   ),
                                   style: AppTheme.tabular(
                                     theme.textTheme.labelMedium?.copyWith(
@@ -231,8 +322,8 @@ class _SkyHeroCardState extends State<SkyHeroCard>
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          isDay
-                              ? '${lunar.phaseName} · ${lunar.illuminationPercent.toStringAsFixed(0)}% lit'
+                          !showMoonHero
+                              ? '${lunar.phaseName} · ${l10n.pctLit(illumRounded)}'
                               : lunar.phaseName,
                           style: theme.textTheme.titleLarge?.copyWith(
                             fontSize: isMobile ? 18 : 21,
@@ -244,9 +335,9 @@ class _SkyHeroCardState extends State<SkyHeroCard>
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          isDay
+                          !showMoonHero
                               ? '$solarTimingLabel · $locationCaption'
-                              : '${lunar.illuminationPercent.toStringAsFixed(1)}% illuminated · $solarTimingLabel',
+                              : '${l10n.illuminationPct(illumPrecise)} · $solarTimingLabel',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: heroSubtleColor,
                           ),
@@ -267,10 +358,10 @@ class _SkyHeroCardState extends State<SkyHeroCard>
                                   ? Icons.location_off_outlined
                                   : Icons.my_location_rounded,
                               label: sky.isRefreshing
-                                  ? 'Syncing...'
+                                  ? l10n.syncingLabel
                                   : needsPermissionHint
-                                  ? 'Enable Location'
-                                  : 'Refresh Sky',
+                                  ? l10n.enableLocationLabel
+                                  : l10n.refreshSkyLabel,
                               textColor: heroTextColor,
                               onTap: sky.isRefreshing
                                   ? null
@@ -293,8 +384,8 @@ class _SkyHeroCardState extends State<SkyHeroCard>
                                   ? Icons.wb_twilight_rounded
                                   : Icons.brightness_medium_outlined,
                               label: sky.autoSolarTheme
-                                  ? 'Auto Solar: On'
-                                  : 'Auto Solar: Off',
+                                  ? l10n.autoSolarOn
+                                  : l10n.autoSolarOff,
                               textColor: heroTextColor,
                               onTap: () => context
                                   .read<SkyCubit>()
@@ -347,13 +438,17 @@ class _ActionPill extends StatelessWidget {
             children: [
               Icon(icon, size: 14, color: textColor),
               const SizedBox(width: 5),
-              Text(
-                label,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.2,
-                  color: textColor,
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.2,
+                    color: textColor,
+                  ),
                 ),
               ),
             ],
@@ -366,6 +461,7 @@ class _ActionPill extends StatelessWidget {
 
 class _DayWeatherIllustration extends StatelessWidget {
   const _DayWeatherIllustration({
+    super.key,
     required this.condition,
     required this.reduceMotion,
   });
@@ -410,38 +506,59 @@ class _DayWeatherIllustration extends StatelessWidget {
 
 class _NightMoonIllustration extends StatelessWidget {
   const _NightMoonIllustration({
+    super.key,
     required this.lunar,
+    required this.skyTiltRad,
     required this.glowAnimation,
     required this.reduceMotion,
   });
 
   final LunarSnapshot lunar;
+  final double skyTiltRad;
   final Animation<double> glowAnimation;
   final bool reduceMotion;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      alignment: AlignmentDirectional.center,
-      children: [
-        Positioned.fill(
-          child: Lottie.asset(
-            'assets/animations/night_stars.json',
-            fit: BoxFit.cover,
-            animate: !reduceMotion,
-            repeat: !reduceMotion,
-            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+    return Semantics(
+      key: const Key('sky_moon_illustration'),
+      label:
+          '${lunar.phaseName}, ${lunar.illuminationPercent.toStringAsFixed(1)}%',
+      child: Stack(
+        alignment: AlignmentDirectional.center,
+        children: [
+          Positioned.fill(
+            child: Lottie.asset(
+              'assets/animations/night_stars.json',
+              fit: BoxFit.cover,
+              animate: !reduceMotion,
+              repeat: !reduceMotion,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
           ),
-        ),
-        CustomPaint(
-          size: const Size.square(96),
-          painter: _LiveMoonPhasePainter(
-            glowAnimation: glowAnimation,
-            phaseFraction: lunar.phaseFraction,
-            localSkyTiltRad: lunar.localSkyTiltRad,
+          TweenAnimationBuilder<double>(
+            key: const Key('moon_phase_tween'),
+            tween: Tween<double>(end: lunar.phaseFraction),
+            duration: reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 420),
+            curve: Curves.easeOutCubic,
+            builder: (context, animatedPhase, _) {
+              return CustomPaint(
+                key: ValueKey(
+                  'moon_phase_painter_${lunar.phaseFraction.toStringAsFixed(4)}',
+                ),
+                size: const Size.square(96),
+                painter: _LiveMoonPhasePainter(
+                  glowAnimation: glowAnimation,
+                  phaseFraction: animatedPhase,
+                  localSkyTiltRad: skyTiltRad,
+                ),
+              );
+            },
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

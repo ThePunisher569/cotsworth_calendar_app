@@ -155,19 +155,36 @@ void main() {
 
     test('DateClipboardFormatter formats Copy Both template accurately', () {
       final formatted = DateClipboardFormatter.formatCopyBoth(
-        gregorian: DateTime(2026, 6, 18),
+        gregorian: DateTime(2026, 11, 29),
         cotsworth: RegularCotsworthDate(
           year: 2026,
-          month: CotsworthMonth.sol,
-          day: 1,
+          month: CotsworthMonth.november,
+          day: 25,
         ),
       );
       expect(
         formatted,
         equals(
-          'Actual Calendar Date -> Thursday, June 18, 2026\n'
-          '13-Months Calendar equivalent Sol 1, 2026',
+          'Actual Calendar Date -> Sunday, November 29, 2026\n\n'
+          '13-Months Calendar Date -> Wednesday, November 25, 2026',
         ),
+      );
+    });
+
+    test('AstronomyService.isFullMoonDay detects peak illumination day', () {
+      final fullMoonDays = <DateTime>[];
+      for (var d = 1; d <= 30; d++) {
+        final day = DateTime.utc(2026, 11, d);
+        if (AstronomyService.isFullMoonDay(day)) {
+          fullMoonDays.add(day);
+        }
+      }
+      expect(fullMoonDays.length, equals(1));
+      expect(
+        AstronomyService.isFullMoonDay(
+          fullMoonDays.first.add(const Duration(days: 7)),
+        ),
+        isFalse,
       );
     });
 

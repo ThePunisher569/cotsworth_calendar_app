@@ -3,15 +3,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/l10n/numeral_formatter.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/motion_cubit.dart';
 import '../../../../core/utils/responsive_layout.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_footer.dart';
 import '../../../../shared/widgets/smooth_page_transitions.dart';
 import '../../../auth/domain/auth_user.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
 import '../../../calendar/presentation/bloc/sky_cubit.dart';
+import '../../../intro/intro_screen.dart';
 import '../../../profile/profile_screen.dart';
 import '../../data/legal_content.dart';
 import '../../domain/entities/app_settings.dart';
@@ -215,6 +218,7 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final screen = ResponsiveLayout.of(context);
     final isWide = screen != ScreenSizeClass.mobile;
     final horizontalPad = screen == ScreenSizeClass.mobile ? 12.0 : 24.0;
@@ -274,7 +278,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   Semantics(
                     header: true,
                     child: Text(
-                      'Settings',
+                      l10n.settingsPageTitle,
                       style: theme.textTheme.headlineLarge?.copyWith(
                         fontSize: screen == ScreenSizeClass.desktop ? 26 : 22,
                       ),
@@ -282,7 +286,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Customize calendar display, lunar sync, localization, and platform preferences.',
+                    l10n.settingsPageSubtitle,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -376,13 +380,21 @@ class _SettingsPageState extends State<SettingsPage> {
     required SettingsCubit cubit,
   }) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final s = settingsState.settings;
     final isGuest = user?.isGuest ?? true;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final cacheCountStr = NumeralFormatter.formatInt(
+      settingsState.cachedEntryCount,
+      localeCode: s.localeCode,
+      script: s.numeralScript,
+    );
 
     return SettingsSectionCard(
-      title: 'Account & Cloud Sync',
+      title: l10n.settingsAccountSection,
       subtitle: settingsState.isCloudSynced
-          ? 'Synced to users/${user?.uid ?? ''}/settings/preferences'
-          : 'Saved locally on device (Guest / Offline)',
+          ? l10n.settingsAccountSynced
+          : l10n.settingsAccountLocal,
       icon: Icons.cloud_sync_outlined,
       children: [
         ListTile(
@@ -413,10 +425,12 @@ class _SettingsPageState extends State<SettingsPage> {
             ],
           ),
           subtitle: Text(
-            user?.accountSubtitle ?? 'Local Guest Session',
+            user?.accountSubtitle ?? l10n.profileGuestSession,
             overflow: TextOverflow.ellipsis,
           ),
-          trailing: const Icon(Icons.chevron_right_rounded),
+          trailing: Icon(
+            isRtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+          ),
           onTap: () => _openProfile(context),
         ),
         if (isGuest) ...[
@@ -437,7 +451,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Temporary Guest Mode is active. Sign out and create a Firebase account to enable cross-device sync.',
+                    l10n.settingsGuestBanner,
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
@@ -454,27 +468,25 @@ class _SettingsPageState extends State<SettingsPage> {
               key: const Key('settings_clear_cache_button'),
               onPressed: () => cubit.clearLocalCache(),
               icon: const Icon(Icons.cleaning_services_outlined, size: 17),
-              label: Text(
-                'Clear Local Cache (${settingsState.cachedEntryCount})',
-              ),
+              label: Text(l10n.settingsClearCacheCount(cacheCountStr)),
             ),
             OutlinedButton.icon(
               key: const Key('settings_export_data_button'),
               onPressed: () => _showExportDialog(context, cubit),
               icon: const Icon(Icons.download_outlined, size: 17),
-              label: const Text('Export Data'),
+              label: Text(l10n.settingsExportData),
             ),
             OutlinedButton.icon(
               key: const Key('settings_sign_out_button'),
               onPressed: () => context.read<AuthCubit>().logout(),
               icon: const Icon(Icons.logout_rounded, size: 17),
-              label: const Text('Sign Out'),
+              label: Text(l10n.authSignOutButton),
             ),
             FilledButton.tonalIcon(
               key: const Key('settings_manage_account_button'),
               onPressed: () => _openProfile(context),
               icon: const Icon(Icons.manage_accounts_outlined, size: 17),
-              label: const Text('Profile & Delete Account'),
+              label: Text(l10n.settingsManageAccount),
             ),
           ],
         ),
@@ -487,17 +499,16 @@ class _SettingsPageState extends State<SettingsPage> {
     AppSettings s,
     SettingsCubit cubit,
   ) {
+    final l10n = AppLocalizations.of(context);
     return SettingsSectionCard(
-      title: 'Calendar & Date Display',
-      subtitle: '13×28 cell metadata, Sol naming, festivals & share format',
+      title: l10n.settingsDisplaySection,
+      subtitle: l10n.settingsDisplaySubtitle,
       icon: Icons.calendar_view_month_rounded,
       children: [
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Gregorian Dual-Date Subtitles'),
-          subtitle: const Text(
-            'Display Gregorian month & day inside 7×4 tiles',
-          ),
+          title: Text(l10n.settingsGregorianSubtitles),
+          subtitle: Text(l10n.settingsGregorianSubtitlesDesc),
           value: s.showGregorianSubtitles,
           onChanged: (v) => cubit.updateSettings(
             (x) => x.copyWith(showGregorianSubtitles: v),
@@ -505,16 +516,16 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('24-Hour Clock'),
-          subtitle: const Text('Use 24h time for sunrise, sunset & reminders'),
+          title: Text(l10n.settings24Hour),
+          subtitle: Text(l10n.settings24HourDesc),
           value: s.use24HourFormat,
           onChanged: (v) =>
               cubit.updateSettings((x) => x.copyWith(use24HourFormat: v)),
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Indian Festivals & Purnima Markers'),
-          subtitle: const Text('Highlight Full Moon & festival days'),
+          title: Text(l10n.settingsFestivalsPurnima),
+          subtitle: Text(l10n.settingsFestivalsPurnimaDesc),
           value: s.showIndianFestivalsAndPurnima,
           onChanged: (v) => cubit.updateSettings(
             (x) => x.copyWith(showIndianFestivalsAndPurnima: v),
@@ -522,8 +533,8 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Year Day & Leap Day Celebrations'),
-          subtitle: const Text('Enable special intercalary banners & badges'),
+          title: Text(l10n.settingsIntercalaryCelebrate),
+          subtitle: Text(l10n.settingsIntercalaryCelebrateDesc),
           value: s.celebrateIntercalaryDays,
           onChanged: (v) => cubit.updateSettings(
             (x) => x.copyWith(celebrateIntercalaryDays: v),
@@ -534,7 +545,7 @@ class _SettingsPageState extends State<SettingsPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Copy / Share Date Format',
+              l10n.settingsCopyShareFormat,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 6),
@@ -552,17 +563,16 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ],
         ),
-        const SizedBox(height: 10),
-        const SizedBox(height: 6),
+        const SizedBox(height: 16),
         TextField(
           key: const Key('settings_custom_sol_input'),
           controller: _solLabelCtrl,
           maxLength: 24,
-          decoration: const InputDecoration(
-            labelText: 'Custom Month 7 (Sol) Display Name',
-            hintText: 'Sol',
+          decoration: InputDecoration(
+            labelText: l10n.settingsCustomSolInput,
+            hintText: l10n.monthSol,
             counterText: '',
-            prefixIcon: Icon(Icons.wb_sunny_outlined),
+            prefixIcon: const Icon(Icons.wb_sunny_outlined),
           ),
           onSubmitted: (val) => cubit.updateSettings(
             (x) => x.copyWith(customSolLabel: val.trim()),
@@ -580,17 +590,16 @@ class _SettingsPageState extends State<SettingsPage> {
     AppSettings s,
     SettingsCubit cubit,
   ) {
+    final l10n = AppLocalizations.of(context);
     return SettingsSectionCard(
-      title: 'Sky, Lunar & Weather Header',
-      subtitle: 'Auto solar day/night switching, units & hemisphere',
+      title: l10n.settingsSkySection,
+      subtitle: l10n.settingsSkySubtitle,
       icon: Icons.nights_stay_outlined,
       children: [
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Auto Daylight Theme'),
-          subtitle: const Text(
-            'Switch between Light by day and Dark by night automatically',
-          ),
+          title: Text(l10n.settingsAutoDaylight),
+          subtitle: Text(l10n.settingsAutoDaylightDesc),
           value: s.themeModePref == AppThemePreference.autoDaylight,
           onChanged: (v) => cubit.setThemePreference(
             v ? AppThemePreference.autoDaylight : AppThemePreference.dark,
@@ -601,7 +610,7 @@ class _SettingsPageState extends State<SettingsPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Location Source',
+              l10n.settingsLocationSource,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 8),
@@ -621,10 +630,10 @@ class _SettingsPageState extends State<SettingsPage> {
           const SizedBox(height: 10),
           TextField(
             controller: _manualCityCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Manual City Name',
-              hintText: 'e.g., Pune, London, Tokyo',
-              prefixIcon: Icon(Icons.location_city_outlined),
+            decoration: InputDecoration(
+              labelText: l10n.settingsManualCityLabel,
+              hintText: l10n.settingsManualCityHint,
+              prefixIcon: const Icon(Icons.location_city_outlined),
             ),
             onChanged: (val) =>
                 cubit.updateSettings((x) => x.copyWith(manualCity: val)),
@@ -635,7 +644,7 @@ class _SettingsPageState extends State<SettingsPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Temperature Unit',
+              l10n.settingsTemperatureUnit,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 8),
@@ -656,7 +665,7 @@ class _SettingsPageState extends State<SettingsPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Lunar Hemisphere Orientation',
+              l10n.settingsLunarHemisphere,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 6),
@@ -684,12 +693,13 @@ class _SettingsPageState extends State<SettingsPage> {
     SettingsCubit cubit,
   ) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return SettingsSectionCard(
-      title: 'Appearance & Performance',
-      subtitle: 'Theme strategy, color palettes, grid density & 60 FPS motion',
+      title: l10n.settingsAppearanceSection,
+      subtitle: l10n.settingsAppearanceSubtitle,
       icon: Icons.palette_outlined,
       children: [
-        Text('Theme Mode', style: theme.textTheme.labelMedium),
+        Text(l10n.settingsThemeMode, style: theme.textTheme.labelMedium),
         const SizedBox(height: 8),
         SegmentedButton<AppThemePreference>(
           showSelectedIcon: false,
@@ -709,14 +719,14 @@ class _SettingsPageState extends State<SettingsPage> {
           onSelectionChanged: (set) => cubit.setThemePreference(set.first),
         ),
         const SizedBox(height: 14),
-        Text('Color Palette Preset', style: theme.textTheme.labelMedium),
+        Text(l10n.settingsColorPalette, style: theme.textTheme.labelMedium),
         const SizedBox(height: 8),
         ThemePresetPicker(
           selected: s.palettePreset,
           onSelected: (preset) => cubit.setPalettePreset(preset),
         ),
         const SizedBox(height: 12),
-        Text('Calendar Grid Density', style: theme.textTheme.labelMedium),
+        Text(l10n.settingsGridDensity, style: theme.textTheme.labelMedium),
         const SizedBox(height: 8),
         SegmentedButton<CalendarGridDensity>(
           showSelectedIcon: false,
@@ -731,10 +741,8 @@ class _SettingsPageState extends State<SettingsPage> {
         SwitchListTile.adaptive(
           key: const Key('settings_reduce_motion_switch'),
           contentPadding: EdgeInsets.zero,
-          title: const Text('Reduced Motion / 60 FPS Mode'),
-          subtitle: const Text(
-            'Minimize continuous Lottie/shader effects for smooth battery life',
-          ),
+          title: Text(l10n.settingsReducedMotion),
+          subtitle: Text(l10n.settingsReducedMotionDesc),
           value: s.reduceMotion,
           onChanged: (v) => cubit.setReduceMotion(v),
         ),
@@ -747,9 +755,10 @@ class _SettingsPageState extends State<SettingsPage> {
     AppSettings s,
     SettingsCubit cubit,
   ) {
+    final l10n = AppLocalizations.of(context);
     return SettingsSectionCard(
-      title: 'Language & Localization',
-      subtitle: 'Supports LTR & automatic RTL mirroring (Urdu, Arabic)',
+      title: l10n.settingsLanguageSection,
+      subtitle: l10n.settingsLanguageSubtitle,
       icon: Icons.translate_rounded,
       children: [
         Column(
@@ -762,11 +771,11 @@ class _SettingsPageState extends State<SettingsPage> {
               runSpacing: 4,
               children: [
                 Text(
-                  'App Language',
+                  l10n.settingsLanguage,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 Text(
-                  s.isRtl ? 'RTL Layout Enabled' : 'LTR Layout Active',
+                  s.isRtl ? l10n.settingsRtlActive : l10n.settingsLtrActive,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -796,7 +805,10 @@ class _SettingsPageState extends State<SettingsPage> {
           ],
         ),
         const SizedBox(height: 12),
-        Text('Numeral Script', style: Theme.of(context).textTheme.bodyMedium),
+        Text(
+          l10n.settingsNumeralScript,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
         const SizedBox(height: 8),
         SegmentedButton<NumeralScript>(
           showSelectedIcon: false,
@@ -815,23 +827,24 @@ class _SettingsPageState extends State<SettingsPage> {
     AppSettings s,
     SettingsCubit cubit,
   ) {
+    final l10n = AppLocalizations.of(context);
     return SettingsSectionCard(
-      title: 'Trackers & Firebase AI Logic',
-      subtitle: '28-day habit cycle grouping & on-device hybrid AI',
+      title: l10n.settingsTrackersAiSection,
+      subtitle: l10n.settingsTrackersAiSubtitle,
       icon: Icons.auto_awesome_outlined,
       children: [
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('4-Week Cycle Grouping'),
-          subtitle: const Text('Group 28-day trackers into four 7-day sprints'),
+          title: Text(l10n.settingsCycleGrouping),
+          subtitle: Text(l10n.settingsCycleGroupingDesc),
           value: s.groupCycleWeeks,
           onChanged: (v) =>
               cubit.updateSettings((x) => x.copyWith(groupCycleWeeks: v)),
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Preserve Streaks on Intercalary Days'),
-          subtitle: const Text('Exclude Year Day & Leap Day from habit breaks'),
+          title: Text(l10n.settingsPreserveStreak),
+          subtitle: Text(l10n.settingsPreserveStreakDesc),
           value: s.preserveStreakOnIntercalary,
           onChanged: (v) => cubit.updateSettings(
             (x) => x.copyWith(preserveStreakOnIntercalary: v),
@@ -839,18 +852,16 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('AI Quick-Add & 28-Day Briefing'),
-          subtitle: const Text(
-            'Enable smart Firebase AI scheduling assistance',
-          ),
+          title: Text(l10n.settingsAiMaster),
+          subtitle: Text(l10n.settingsAiMasterDesc),
           value: s.enableAiFeatures,
           onChanged: (v) =>
               cubit.updateSettings((x) => x.copyWith(enableAiFeatures: v)),
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Prefer On-Device Hybrid Inference'),
-          subtitle: const Text('Run local heuristics before cloud prompts'),
+          title: Text(l10n.settingsHybridAi),
+          subtitle: Text(l10n.settingsHybridAiDesc),
           value: s.preferOnDeviceAi,
           onChanged: s.enableAiFeatures
               ? (v) =>
@@ -866,16 +877,17 @@ class _SettingsPageState extends State<SettingsPage> {
     AppSettings s,
     SettingsCubit cubit,
   ) {
+    final l10n = AppLocalizations.of(context);
     return SettingsSectionCard(
-      title: 'Notifications & Reminders',
-      subtitle: 'Event lead times, morning digest & special day alerts',
+      title: l10n.settingsNotificationsSection,
+      subtitle: l10n.settingsNotificationsSubtitle,
       icon: Icons.notifications_active_outlined,
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Default Event Reminder',
+              l10n.settingsDefaultReminder,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 6),
@@ -898,18 +910,16 @@ class _SettingsPageState extends State<SettingsPage> {
         const SizedBox(height: 6),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Daily Cotsworth Morning Digest'),
-          subtitle: const Text('Morning summary with Cotsworth & lunar phase'),
+          title: Text(l10n.settingsDailyDigest),
+          subtitle: Text(l10n.settingsDailyDigestDesc),
           value: s.dailyCotsworthDigest,
           onChanged: (v) =>
               cubit.updateSettings((x) => x.copyWith(dailyCotsworthDigest: v)),
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Special Day Countdowns'),
-          subtitle: const Text(
-            'Purnima, festivals, Year Day & Leap Day alerts',
-          ),
+          title: Text(l10n.settingsSpecialAlerts),
+          subtitle: Text(l10n.settingsSpecialAlertsDesc),
           value: s.specialDayAlerts,
           onChanged: (v) =>
               cubit.updateSettings((x) => x.copyWith(specialDayAlerts: v)),
@@ -919,34 +929,61 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildHelpLegalSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final trailingIcon = Icon(
+      isRtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+    );
     return SettingsSectionCard(
-      title: 'Help, About & Legal',
-      subtitle: 'Version 1.0.0+1 · Apache License 2.0',
+      title: l10n.settingsHelpLegalSection,
+      subtitle: l10n.settingsHelpLegalSubtitle,
       icon: Icons.help_outline_rounded,
       children: [
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.bug_report_outlined),
-          title: const Text('Help & Report a Bug'),
+          title: Text(l10n.settingsHelpReportBug),
           subtitle: const Text(LegalContent.supportEmailPrimary),
-          trailing: const Icon(Icons.chevron_right_rounded),
+          trailing: trailingIcon,
           onTap: () => _showBugReportDialog(context),
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.code_rounded),
-          title: const Text('About Developer'),
+          title: Text(l10n.settingsAboutDeveloper),
           subtitle: const Text(LegalContent.developerName),
-          trailing: const Icon(Icons.chevron_right_rounded),
+          trailing: trailingIcon,
           onTap: () => _showAboutDeveloperDialog(context),
         ),
         const Divider(),
         ListTile(
+          key: const Key('settings_intro_guide_tile'),
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.explore_outlined),
+          title: Text(l10n.settingsIntroGuide),
+          trailing: trailingIcon,
+          onTap: () {
+            final reduce = MotionCubit.shouldReduceMotion(
+              context,
+              listen: false,
+            );
+            Navigator.of(context).push(
+              SmoothSlideFadeRoute<void>(
+                reduceMotion: reduce,
+                builder: (routeCtx) => IntroScreen(
+                  isStandaloneGuide: true,
+                  onFinished: () => Navigator.of(routeCtx).pop(),
+                ),
+              ),
+            );
+          },
+        ),
+        ListTile(
           key: const Key('settings_terms_tile'),
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.gavel_rounded),
-          title: const Text('Terms & Conditions'),
-          trailing: const Icon(Icons.chevron_right_rounded),
+          title: Text(l10n.legalTermsTitle),
+          trailing: trailingIcon,
           onTap: () =>
               LegalInfoDialog.show(context, initialTab: LegalDocumentTab.terms),
         ),
@@ -954,8 +991,8 @@ class _SettingsPageState extends State<SettingsPage> {
           key: const Key('settings_privacy_tile'),
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.privacy_tip_outlined),
-          title: const Text('Privacy Policy'),
-          trailing: const Icon(Icons.chevron_right_rounded),
+          title: Text(l10n.legalPrivacyTitle),
+          trailing: trailingIcon,
           onTap: () => LegalInfoDialog.show(
             context,
             initialTab: LegalDocumentTab.privacy,
@@ -965,8 +1002,8 @@ class _SettingsPageState extends State<SettingsPage> {
           key: const Key('settings_license_tile'),
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.workspace_premium_outlined),
-          title: const Text('License Info'),
-          trailing: const Icon(Icons.chevron_right_rounded),
+          title: Text(l10n.legalLicenseTitle),
+          trailing: trailingIcon,
           onTap: () => LegalInfoDialog.show(
             context,
             initialTab: LegalDocumentTab.license,

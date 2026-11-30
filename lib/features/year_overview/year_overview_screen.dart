@@ -1,16 +1,19 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/calendar_engine/cotsworth_converter.dart';
 import '../../core/calendar_engine/cotsworth_date.dart';
 import '../../core/calendar_engine/cotsworth_month.dart';
+import '../../core/l10n/calendar_l10n_extensions.dart';
+import '../../core/l10n/numeral_formatter.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive_layout.dart';
+import '../../l10n/app_localizations.dart';
 import '../../shared/navigation/navigation_cubit.dart';
 import '../../shared/widgets/smooth_page_transitions.dart';
 import '../calendar/presentation/bloc/calendar_bloc.dart';
 import '../calendar/presentation/bloc/calendar_event.dart';
+import '../settings/presentation/cubit/settings_cubit.dart';
 
 /// Year overview displaying all 13 Cotsworth months with compact 7×4 mini-calendars,
 /// inspired directly by the dark iOS multi-month reference widget.
@@ -22,8 +25,6 @@ class YearOverviewScreen extends StatefulWidget {
 }
 
 class _YearOverviewScreenState extends State<YearOverviewScreen> {
-  static final DateFormat _spanFmt = DateFormat('MMM d');
-
   int? _selectedYear;
 
   static CotsworthMonth? _monthOf(CotsworthDate d) => switch (d) {
@@ -35,11 +36,19 @@ class _YearOverviewScreenState extends State<YearOverviewScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final settings = SettingsCubit.of(context);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     final screen = ResponsiveLayout.of(context);
     final calendarToday = context.select<CalendarBloc, CotsworthDate>(
       (bloc) => bloc.state.today,
     );
     final year = _selectedYear ?? calendarToday.year;
+    final yearStr = NumeralFormatter.formatInt(
+      year,
+      localeCode: settings.localeCode,
+      script: settings.numeralScript,
+    );
 
     final crossCount = switch (screen) {
       ScreenSizeClass.mobile => 2,
@@ -65,13 +74,17 @@ class _YearOverviewScreenState extends State<YearOverviewScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 IconButton(
-                  tooltip: 'Previous year',
+                  tooltip: l10n.prevYearTooltip,
                   onPressed: () =>
                       setState(() => _selectedYear = (year - 1).clamp(1, 9999)),
-                  icon: const Icon(Icons.chevron_left_rounded),
+                  icon: Icon(
+                    isRtl
+                        ? Icons.chevron_right_rounded
+                        : Icons.chevron_left_rounded,
+                  ),
                 ),
                 Text(
-                  '$year',
+                  yearStr,
                   style: AppTheme.tabular(
                     theme.textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w700,
@@ -79,10 +92,14 @@ class _YearOverviewScreenState extends State<YearOverviewScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Next year',
+                  tooltip: l10n.nextYearTooltip,
                   onPressed: () =>
                       setState(() => _selectedYear = (year + 1).clamp(1, 9999)),
-                  icon: const Icon(Icons.chevron_right_rounded),
+                  icon: Icon(
+                    isRtl
+                        ? Icons.chevron_left_rounded
+                        : Icons.chevron_right_rounded,
+                  ),
                 ),
                 if (isLeap)
                   Padding(
@@ -102,7 +119,7 @@ class _YearOverviewScreenState extends State<YearOverviewScreen> {
                         ),
                       ),
                       child: Text(
-                        'Leap Year',
+                        l10n.leapYearBadge,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: AppTheme.intercalaryAccent(context),
                           fontWeight: FontWeight.w600,
@@ -131,6 +148,18 @@ class _YearOverviewScreenState extends State<YearOverviewScreen> {
                   year,
                   month,
                 );
+                final startStr = CotsworthDateL10n.formatGregorian(
+                  span.start,
+                  localeCode: settings.localeCode,
+                  script: settings.numeralScript,
+                  pattern: 'MMM d',
+                );
+                final endStr = CotsworthDateL10n.formatGregorian(
+                  span.end,
+                  localeCode: settings.localeCode,
+                  script: settings.numeralScript,
+                  pattern: 'MMM d',
+                );
                 final isSol = month.isSol;
                 final isCurrentMonth =
                     year == calendarToday.year && month == todayMonth;
@@ -140,15 +169,14 @@ class _YearOverviewScreenState extends State<YearOverviewScreen> {
                   child: _MiniMonthCard(
                     year: year,
                     month: month,
-                    spanLabel:
-                        '${_spanFmt.format(span.start)} – ${_spanFmt.format(span.end)}',
+                    spanLabel: '$startStr – $endStr',
                     isSol: isSol,
                     isCurrentMonth: isCurrentMonth,
                     todayDay: isCurrentMonth ? todayDay : null,
                     intercalaryLabel: month == CotsworthMonth.june && isLeap
-                        ? 'Leap Day'
+                        ? l10n.leapDay
                         : month == CotsworthMonth.december
-                        ? 'Year Day'
+                        ? l10n.yearDay
                         : null,
                     onTap: () {
                       context.read<CalendarBloc>().add(
@@ -190,17 +218,27 @@ class _MiniMonthCard extends StatelessWidget {
   final String? intercalaryLabel;
   final VoidCallback onTap;
 
-  static const _weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final settings = SettingsCubit.of(context);
+    final weekdays = CotsworthDateL10n.weekdayInitials(l10n);
     final todayColor = AppTheme.todayAccent(context);
     final headerColor = isSol
         ? AppTheme.solAccent(context)
         : isCurrentMonth
         ? todayColor
         : theme.colorScheme.onSurface;
+    final monthTitle = month.localizedShortName(
+      l10n,
+      customSolName: settings.customSolLabel,
+    );
+    final monthNumStr = NumeralFormatter.formatInt(
+      month.number,
+      localeCode: settings.localeCode,
+      script: settings.numeralScript,
+    );
 
     return Card(
       color: isSol
@@ -227,10 +265,10 @@ class _MiniMonthCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      month.shortName.toUpperCase(),
+                      monthTitle.toUpperCase(),
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 0.6,
+                        letterSpacing: settings.localeCode.isRtl ? 0.0 : 0.6,
                         color: headerColor,
                       ),
                       overflow: TextOverflow.ellipsis,
@@ -243,7 +281,7 @@ class _MiniMonthCard extends StatelessWidget {
                     )
                   else
                     Text(
-                      'M${month.number}',
+                      monthNumStr,
                       style: AppTheme.tabular(
                         theme.textTheme.labelSmall?.copyWith(
                           fontSize: 10,
@@ -255,7 +293,7 @@ class _MiniMonthCard extends StatelessWidget {
               ),
               const SizedBox(height: 5),
               Row(
-                children: _weekdays
+                children: weekdays
                     .map(
                       (w) => Expanded(
                         child: Center(
@@ -280,6 +318,11 @@ class _MiniMonthCard extends StatelessWidget {
                     return Row(
                       children: List.generate(7, (wd) {
                         final day = week * 7 + wd + 1;
+                        final dayStr = NumeralFormatter.formatInt(
+                          day,
+                          localeCode: settings.localeCode,
+                          script: settings.numeralScript,
+                        );
                         final isToday = day == todayDay;
                         final isWeekend = wd == 0 || wd == 6;
 
@@ -288,7 +331,7 @@ class _MiniMonthCard extends StatelessWidget {
                             child: Container(
                               width: 17,
                               height: 17,
-                              alignment: Alignment.center,
+                              alignment: AlignmentDirectional.center,
                               decoration: isToday
                                   ? BoxDecoration(
                                       shape: BoxShape.circle,
@@ -296,7 +339,7 @@ class _MiniMonthCard extends StatelessWidget {
                                     )
                                   : null,
                               child: Text(
-                                '$day',
+                                dayStr,
                                 style: AppTheme.tabular(
                                   theme.textTheme.labelSmall?.copyWith(
                                     fontSize: 9.5,

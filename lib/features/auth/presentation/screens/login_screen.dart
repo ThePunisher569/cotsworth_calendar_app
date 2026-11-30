@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/config/app_env.dart';
 import '../../../../core/theme/motion_cubit.dart';
 import '../../../../core/theme/theme_cubit.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cotsworth_logo.dart';
 import '../../../../shared/widgets/guest_account_badge.dart';
 import '../../../../shared/widgets/smooth_page_transitions.dart';
@@ -67,6 +68,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final isDark = context.select<ThemeCubit, bool>((c) => c.isDarkMode);
 
     return Scaffold(
@@ -80,7 +82,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+            tooltip: isDark ? l10n.themeSwitchToLight : l10n.themeSwitchToDark,
             onPressed: () => context.read<ThemeCubit>().toggleTheme(),
             icon: Icon(
               isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
@@ -125,7 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               Semantics(
                                 header: true,
                                 child: Text(
-                                  'Cotsworth Calendar',
+                                  l10n.authSignInTitle,
                                   textAlign: TextAlign.center,
                                   style: theme.textTheme.headlineSmall
                                       ?.copyWith(fontWeight: FontWeight.w700),
@@ -133,7 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                '13 Months · 28 Days · Natural Cycle Aligned',
+                                l10n.authSignInSubtitle,
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
@@ -148,16 +150,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                 enabled: !isLoading,
                                 keyboardType: TextInputType.emailAddress,
                                 textInputAction: TextInputAction.next,
-                                decoration: const InputDecoration(
-                                  labelText: 'Email',
-                                  hintText: 'you@example.com or Guest',
-                                  prefixIcon: Icon(
+                                decoration: InputDecoration(
+                                  labelText: l10n.authEmailLabel,
+                                  hintText: l10n.authEmailHint,
+                                  prefixIcon: const Icon(
                                     Icons.person_outline_rounded,
                                   ),
                                 ),
                                 validator: (v) =>
                                     (v == null || v.trim().isEmpty)
-                                    ? 'Required'
+                                    ? l10n.authRequired
                                     : null,
                               ),
                               const SizedBox(height: 14),
@@ -169,8 +171,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 textInputAction: TextInputAction.done,
                                 onFieldSubmitted: (_) => _submit(),
                                 decoration: InputDecoration(
-                                  labelText: 'Password',
-                                  hintText: 'Password or guest',
+                                  labelText: l10n.authPasswordLabel,
+                                  hintText: l10n.authPasswordHint,
                                   prefixIcon: const Icon(
                                     Icons.lock_outline_rounded,
                                   ),
@@ -185,7 +187,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ),
                                 validator: (v) => (v == null || v.isEmpty)
-                                    ? 'Required'
+                                    ? l10n.authRequired
                                     : null,
                               ),
                               Align(
@@ -195,7 +197,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   onPressed: isLoading
                                       ? null
                                       : _showForgotPasswordDialog,
-                                  child: const Text('Forgot Password?'),
+                                  child: Text(l10n.authForgotPassword),
                                 ),
                               ),
                               if (info != null || error != null) ...[
@@ -223,7 +225,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                       )
                                     : const Icon(Icons.login_rounded),
                                 label: Text(
-                                  isLoading ? 'Signing In...' : 'Sign In',
+                                  isLoading
+                                      ? l10n.authSigningInButton
+                                      : l10n.authSignInButton,
                                 ),
                               ),
                               const SizedBox(height: 10),
@@ -233,7 +237,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 icon: const Icon(
                                   Icons.person_add_alt_1_rounded,
                                 ),
-                                label: const Text('Create Account'),
+                                label: Text(l10n.authCreateAccountButton),
                               ),
                               if (AppEnv.allowGuestMode) ...[
                                 const SizedBox(height: 16),
@@ -246,7 +250,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                             horizontal: 10,
                                           ),
                                       child: Text(
-                                        'OR',
+                                        l10n.authOrDivider,
                                         style: theme.textTheme.labelSmall
                                             ?.copyWith(
                                               color: theme
@@ -283,7 +287,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
-                                          'Temp Credentials: ${AppEnv.tempGuestUsername} / ${AppEnv.tempGuestPassword}',
+                                          '${AppEnv.tempGuestUsername} / ${AppEnv.tempGuestPassword}',
                                           style: theme.textTheme.bodySmall,
                                         ),
                                       ),
@@ -296,7 +300,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                 _passCtrl.text =
                                                     AppEnv.tempGuestPassword;
                                               },
-                                        child: const Text('Auto-fill'),
+                                        child: Text(l10n.authAutoFill),
                                       ),
                                     ],
                                   ),
@@ -310,7 +314,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                             .read<AuthCubit>()
                                             .loginAsGuest(),
                                   icon: const Icon(Icons.flash_on_rounded),
-                                  label: const Text('Continue as Temp Guest'),
+                                  label: Text(l10n.authContinueGuest),
                                 ),
                               ],
                             ],
@@ -357,8 +361,9 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: const Text('Reset Password'),
+      title: Text(l10n.authResetPasswordTitle),
       content: Form(
         key: _formKey,
         child: Column(
@@ -366,7 +371,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Enter your registered email address and Firebase will send a reset link.',
+              l10n.authResetPasswordDesc,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -376,15 +381,15 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
               key: const Key('forgot_password_email'),
               controller: _emailCtrl,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Email Address',
+              decoration: InputDecoration(
+                labelText: l10n.authEmailAddressLabel,
                 hintText: 'you@example.com',
-                prefixIcon: Icon(Icons.email_outlined),
+                prefixIcon: const Icon(Icons.email_outlined),
               ),
               validator: (v) {
                 final clean = v?.trim() ?? '';
                 if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(clean)) {
-                  return 'Enter a valid email address';
+                  return l10n.authInvalidEmail;
                 }
                 return null;
               },
@@ -395,7 +400,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l10n.actionCancel),
         ),
         FilledButton(
           key: const Key('forgot_password_submit'),
@@ -403,7 +408,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
             if (!(_formKey.currentState?.validate() ?? false)) return;
             Navigator.of(context).pop(_emailCtrl.text.trim());
           },
-          child: const Text('Send Link'),
+          child: Text(l10n.authSendLinkButton),
         ),
       ],
     );

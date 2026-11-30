@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart'
 import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart' as ph;
 
+import '../../../../core/l10n/numeral_formatter.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/app_settings.dart';
 import 'settings_section_card.dart';
 
@@ -99,23 +101,35 @@ class PlatformSettingsSection extends StatelessWidget {
 
   Widget _buildAndroidSection(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final sensStr = NumeralFormatter.format(
+      settings.swipeSensitivity.toStringAsFixed(1),
+      localeCode: settings.localeCode,
+      script: settings.numeralScript,
+    );
+    final countStr = NumeralFormatter.formatInt(
+      cachedEntryCount,
+      localeCode: settings.localeCode,
+      script: settings.numeralScript,
+    );
+
     return SettingsSectionCard(
       key: const Key('platform_section_android'),
-      title: 'Android Device & Widget',
-      subtitle: 'Material You, Home Widget sync & haptic tuning',
+      title: l10n.platformAndroidTitle,
+      subtitle: l10n.platformAndroidSubtitle,
       icon: Icons.android_rounded,
       children: [
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Material You Dynamic Color'),
-          subtitle: const Text('Adapt accents from Android 12+ wallpaper'),
+          title: Text(l10n.platformMaterialYou),
+          subtitle: Text(l10n.platformMaterialYouDesc),
           value: settings.useMaterialYou,
           onChanged: (v) => onChanged(settings.copyWith(useMaterialYou: v)),
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Widget Gregorian Subtitle'),
-          subtitle: const Text('Show dual Gregorian date on home widget'),
+          title: Text(l10n.platformWidgetGreg),
+          subtitle: Text(l10n.platformWidgetGregDesc),
           value: settings.showWidgetGregorianSubtitle,
           onChanged: (v) =>
               onChanged(settings.copyWith(showWidgetGregorianSubtitle: v)),
@@ -123,7 +137,7 @@ class PlatformSettingsSection extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Home Screen Widget Style'),
+            Text(l10n.platformWidgetStyle),
             const SizedBox(height: 6),
             DropdownButtonFormField<WidgetThemeStyle>(
               initialValue: settings.widgetThemeStyle,
@@ -142,14 +156,14 @@ class PlatformSettingsSection extends StatelessWidget {
         const SizedBox(height: 8),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Haptic Feedback'),
-          subtitle: const Text('Subtle vibration on day & month navigation'),
+          title: Text(l10n.platformHaptics),
+          subtitle: Text(l10n.platformHapticsDesc),
           value: settings.hapticsEnabled,
           onChanged: (v) => onChanged(settings.copyWith(hapticsEnabled: v)),
         ),
         const SizedBox(height: 4),
         Text(
-          'Swipe Sensitivity (${settings.swipeSensitivity.toStringAsFixed(1)}x)',
+          l10n.platformSwipeSensitivity(sensStr),
           style: theme.textTheme.bodyMedium,
         ),
         Slider(
@@ -167,20 +181,20 @@ class PlatformSettingsSection extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: () {
                 onSyncWidgetOrSky?.call();
-                _showSnack(context, 'Android widget sync queued.');
+                _showSnack(context, l10n.platformForceSyncWidget);
               },
               icon: const Icon(Icons.sync_rounded, size: 18),
-              label: const Text('Force Sync Widget'),
+              label: Text(l10n.platformForceSyncWidget),
             ),
             OutlinedButton.icon(
               onPressed: () => _openOsAppSettings(context),
               icon: const Icon(Icons.settings_applications_outlined, size: 18),
-              label: const Text('System Permissions'),
+              label: Text(l10n.platformSystemPermissions),
             ),
             OutlinedButton.icon(
               onPressed: onClearCache,
               icon: const Icon(Icons.cleaning_services_outlined, size: 18),
-              label: Text('Clear Cache ($cachedEntryCount items)'),
+              label: Text(l10n.platformClearLocalCacheItems(countStr)),
             ),
           ],
         ),
@@ -189,31 +203,38 @@ class PlatformSettingsSection extends StatelessWidget {
   }
 
   Widget _buildIosSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final countStr = NumeralFormatter.formatInt(
+      cachedEntryCount,
+      localeCode: settings.localeCode,
+      script: settings.numeralScript,
+    );
+
     return SettingsSectionCard(
       key: const Key('platform_section_ios'),
-      title: 'iOS Device & WidgetKit',
-      subtitle: 'Home/Lock Screen widgets, haptics & iOS permissions',
+      title: l10n.platformIosTitle,
+      subtitle: l10n.platformIosSubtitle,
       icon: Icons.phone_iphone_rounded,
       children: [
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Widget Gregorian Subtitle'),
-          subtitle: const Text('Display dual Gregorian date inside WidgetKit'),
+          title: Text(l10n.platformWidgetGreg),
+          subtitle: Text(l10n.platformIosWidgetDesc),
           value: settings.showWidgetGregorianSubtitle,
           onChanged: (v) =>
               onChanged(settings.copyWith(showWidgetGregorianSubtitle: v)),
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Haptic Feedback'),
-          subtitle: const Text('Taptic selection feedback across the 7×4 grid'),
+          title: Text(l10n.platformHaptics),
+          subtitle: Text(l10n.platformIosHapticsDesc),
           value: settings.hapticsEnabled,
           onChanged: (v) => onChanged(settings.copyWith(hapticsEnabled: v)),
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('App Icon Badge Count'),
-          subtitle: const Text('Show active day number on iOS home icon'),
+          title: Text(l10n.platformIosBadge),
+          subtitle: Text(l10n.platformIosBadgeDesc),
           value: settings.showBadgeCount,
           onChanged: (v) => onChanged(settings.copyWith(showBadgeCount: v)),
         ),
@@ -225,20 +246,20 @@ class PlatformSettingsSection extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: () {
                 onSyncWidgetOrSky?.call();
-                _showSnack(context, 'WidgetKit timeline refresh triggered.');
+                _showSnack(context, l10n.platformIosRefreshWidget);
               },
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Refresh iOS Widget'),
+              label: Text(l10n.platformIosRefreshWidget),
             ),
             OutlinedButton.icon(
               onPressed: () => _openOsAppSettings(context),
               icon: const Icon(Icons.security_rounded, size: 18),
-              label: const Text('iOS Permissions'),
+              label: Text(l10n.platformIosPermissions),
             ),
             OutlinedButton.icon(
               onPressed: onClearCache,
               icon: const Icon(Icons.cleaning_services_outlined, size: 18),
-              label: Text('Clear Cache ($cachedEntryCount items)'),
+              label: Text(l10n.platformClearLocalCacheItems(countStr)),
             ),
           ],
         ),
@@ -247,28 +268,33 @@ class PlatformSettingsSection extends StatelessWidget {
   }
 
   Widget _buildWebSection(BuildContext context, {bool desktopNative = false}) {
+    final l10n = AppLocalizations.of(context);
+    final countStr = NumeralFormatter.formatInt(
+      cachedEntryCount,
+      localeCode: settings.localeCode,
+      script: settings.numeralScript,
+    );
+
     return SettingsSectionCard(
       key: const Key('platform_section_web'),
-      title: desktopNative
-          ? 'Desktop Workspace & Cache'
-          : 'Web App (PWA) & Workspace',
+      title: desktopNative ? l10n.platformDesktopTitle : l10n.platformWebTitle,
       subtitle: desktopNative
-          ? 'Hover previews, side inspector & offline cache'
-          : 'PWA install, browser permissions, keyboard & IndexedDB cache',
+          ? l10n.platformDesktopSubtitle
+          : l10n.platformWebSubtitle,
       icon: Icons.language_rounded,
       children: [
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Hover Previews'),
-          subtitle: const Text('Subtle lift preview when hovering day cells'),
+          title: Text(l10n.platformHoverPreviews),
+          subtitle: Text(l10n.platformHoverPreviewsDesc),
           value: settings.enableWebHoverPreviews,
           onChanged: (v) =>
               onChanged(settings.copyWith(enableWebHoverPreviews: v)),
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Side Inspector Panel'),
-          subtitle: const Text('Show pinned day details pane on wide screens'),
+          title: Text(l10n.platformSideInspector),
+          subtitle: Text(l10n.platformSideInspectorDesc),
           value: settings.enableSideInspectorPanel,
           onChanged: (v) =>
               onChanged(settings.copyWith(enableSideInspectorPanel: v)),
@@ -280,45 +306,37 @@ class PlatformSettingsSection extends StatelessWidget {
           children: [
             if (!desktopNative) ...[
               OutlinedButton.icon(
-                onPressed: () => _showSnack(
-                  context,
-                  'Use your browser address bar "Install App" icon to install as a PWA.',
-                ),
+                onPressed: () => _showSnack(context, l10n.platformInstallPwa),
                 icon: const Icon(Icons.install_desktop_rounded, size: 18),
-                label: const Text('Install Web App (PWA)'),
+                label: Text(l10n.platformInstallPwa),
               ),
               OutlinedButton.icon(
                 onPressed: () {
                   onSyncWidgetOrSky?.call();
-                  _showSnack(
-                    context,
-                    'Re-requesting browser geolocation & sky status.',
-                  );
+                  _showSnack(context, l10n.platformRerequestLocation);
                 },
                 icon: const Icon(Icons.my_location_rounded, size: 18),
-                label: const Text('Re-request Location'),
+                label: Text(l10n.platformRerequestLocation),
               ),
               OutlinedButton.icon(
-                onPressed: () => _showSnack(
-                  context,
-                  'You are running the latest published web bundle.',
-                ),
+                onPressed: () =>
+                    _showSnack(context, l10n.platformCheckWebUpdate),
                 icon: const Icon(Icons.system_update_alt_rounded, size: 18),
-                label: const Text('Check for Web Update'),
+                label: Text(l10n.platformCheckWebUpdate),
               ),
             ],
             OutlinedButton.icon(
               onPressed: () => _showKeyboardShortcutsDialog(context),
               icon: const Icon(Icons.keyboard_rounded, size: 18),
-              label: const Text('Keyboard Shortcuts'),
+              label: Text(l10n.platformKeyboardShortcuts),
             ),
             OutlinedButton.icon(
               onPressed: onClearCache,
               icon: const Icon(Icons.delete_sweep_outlined, size: 18),
               label: Text(
                 desktopNative
-                    ? 'Clear Local Cache ($cachedEntryCount items)'
-                    : 'Clear Offline Cache ($cachedEntryCount items)',
+                    ? l10n.platformClearLocalCacheItems(countStr)
+                    : l10n.platformClearOfflineCache(countStr),
               ),
             ),
           ],

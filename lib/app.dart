@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/l10n/app_l10n_config.dart';
 import 'core/storage/local_storage_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/motion_cubit.dart';
@@ -14,6 +15,7 @@ import 'features/calendar/presentation/bloc/calendar_bloc.dart';
 import 'features/calendar/presentation/bloc/sky_cubit.dart';
 import 'features/converter/data/converter_history_repository.dart';
 import 'features/converter/presentation/bloc/converter_cubit.dart';
+import 'features/intro/intro_screen.dart';
 import 'features/settings/data/datasources/local_settings_datasource.dart';
 import 'features/settings/data/datasources/remote_settings_datasource.dart';
 import 'features/settings/data/repositories/settings_repository_impl.dart';
@@ -22,6 +24,7 @@ import 'features/settings/domain/repositories/settings_repository.dart';
 import 'features/settings/presentation/cubit/settings_cubit.dart';
 import 'features/settings/presentation/cubit/settings_state.dart';
 import 'features/splash/splash_screen.dart';
+import 'l10n/app_localizations.dart';
 import 'shared/navigation/navigation_cubit.dart';
 import 'shared/widgets/adaptive_scaffold.dart';
 import 'shared/widgets/smooth_page_transitions.dart';
@@ -31,11 +34,13 @@ class CotsworthApp extends StatefulWidget {
     super.key,
     required this.storage,
     this.showSplash = true,
+    this.showIntro,
     this.enableAutoSkyFetch = true,
   });
 
   final LocalStorageService storage;
   final bool showSplash;
+  final bool? showIntro;
   final bool enableAutoSkyFetch;
 
   @override
@@ -44,6 +49,7 @@ class CotsworthApp extends StatefulWidget {
 
 class _CotsworthAppState extends State<CotsworthApp> {
   late bool _splashComplete;
+  late bool _introComplete;
   late final AuthRepository _authRepo;
   late final CalendarCacheRepository _calendarCache;
   late final ConverterHistoryRepository _converterHistory;
@@ -53,6 +59,7 @@ class _CotsworthAppState extends State<CotsworthApp> {
   void initState() {
     super.initState();
     _splashComplete = !widget.showSplash;
+    _introComplete = !(widget.showIntro ?? !widget.storage.hasSeenIntro);
     _authRepo = AuthRepository(widget.storage);
     _calendarCache = CalendarCacheRepository(widget.storage);
     _converterHistory = ConverterHistoryRepository(widget.storage);
@@ -140,10 +147,21 @@ class _CotsworthAppState extends State<CotsworthApp> {
                         : themeMode;
 
                     return MaterialApp(
-                      title: 'Cotsworth Calendar',
+                      onGenerateTitle: (context) =>
+                          AppLocalizations.of(context).appTitle,
                       debugShowCheckedModeBanner: false,
-                      theme: AppTheme.light(preset: settingsSlice.preset),
-                      darkTheme: AppTheme.dark(preset: settingsSlice.preset),
+                      locale: settingsSlice.locale.toLocale,
+                      supportedLocales: AppL10nConfig.supportedLocales,
+                      localizationsDelegates:
+                          AppL10nConfig.localizationsDelegates,
+                      theme: AppTheme.light(
+                        preset: settingsSlice.preset,
+                        localeCode: settingsSlice.locale,
+                      ),
+                      darkTheme: AppTheme.dark(
+                        preset: settingsSlice.preset,
+                        localeCode: settingsSlice.locale,
+                      ),
                       themeMode: effectiveThemeMode,
                       builder: (context, child) => Directionality(
                         textDirection: settingsSlice.locale.isRtl
@@ -156,6 +174,15 @@ class _CotsworthAppState extends State<CotsworthApp> {
                               onCompleted: () {
                                 if (mounted) {
                                   setState(() => _splashComplete = true);
+                                }
+                              },
+                            )
+                          : !_introComplete
+                          ? IntroScreen(
+                              onFinished: () {
+                                widget.storage.setHasSeenIntro(true);
+                                if (mounted) {
+                                  setState(() => _introComplete = true);
                                 }
                               },
                             )

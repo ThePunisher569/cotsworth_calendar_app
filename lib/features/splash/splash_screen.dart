@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:lottie/lottie.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/numeral_formatter.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/motion_cubit.dart';
+import '../../l10n/app_localizations.dart';
 import '../../shared/widgets/cotsworth_logo.dart';
+import '../settings/presentation/cubit/settings_cubit.dart';
 
 /// Branded launch splash screen displaying a promo header, animated lunar logo,
 /// rounded loading progress indicator, and Lottie shader/asset pre-warming.
@@ -79,6 +82,8 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final settings = SettingsCubit.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
@@ -105,11 +110,11 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                     ),
                     child: Text(
-                      '13 MONTHS · 28 DAYS · PERPETUAL PRECISION',
+                      l10n.splashPromo,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontSize: 10.5,
-                        letterSpacing: 0.9,
+                        letterSpacing: settings.localeCode.isRtl ? 0.0 : 0.9,
                         fontWeight: FontWeight.w700,
                         color: theme.colorScheme.primary,
                       ),
@@ -119,7 +124,7 @@ class _SplashScreenState extends State<SplashScreen>
                   const CotsworthLogo(size: 96),
                   const SizedBox(height: 24),
                   Text(
-                    'Cotsworth Calendar',
+                    l10n.appTitle,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.headlineLarge?.copyWith(
                       fontWeight: FontWeight.w700,
@@ -127,7 +132,7 @@ class _SplashScreenState extends State<SplashScreen>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Every month begins on Sunday, mirrors the 28-day lunar & natural rhythm, and celebrates Sol at midsummer.',
+                    l10n.splashTagline,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
@@ -155,7 +160,7 @@ class _SplashScreenState extends State<SplashScreen>
                           children: [
                             Expanded(
                               child: Text(
-                                'Aligning celestial & calendar cycles...',
+                                l10n.splashLoading,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.labelMedium?.copyWith(
@@ -169,8 +174,13 @@ class _SplashScreenState extends State<SplashScreen>
                               builder: (context, _) {
                                 final pct = (_progressController.value * 100)
                                     .round();
+                                final pctStr = NumeralFormatter.formatInt(
+                                  pct,
+                                  localeCode: settings.localeCode,
+                                  script: settings.numeralScript,
+                                );
                                 return Text(
-                                  '$pct%',
+                                  '$pctStr%',
                                   style: AppTheme.tabular(
                                     theme.textTheme.labelMedium?.copyWith(
                                       color: theme.colorScheme.primary,

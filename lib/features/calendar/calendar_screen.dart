@@ -1,11 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/calendar_engine/cotsworth_date.dart';
-import '../../core/calendar_engine/cotsworth_extensions.dart';
+import '../../core/l10n/calendar_l10n_extensions.dart';
 import '../../core/utils/responsive_layout.dart';
+import '../../l10n/app_localizations.dart';
 import '../../shared/widgets/adaptive_scaffold.dart';
 import '../../shared/widgets/cotsworth_logo.dart';
 import '../../shared/widgets/smooth_page_transitions.dart';
@@ -44,6 +44,7 @@ class CalendarScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final screen = ResponsiveLayout.of(context);
     final isDesktop = screen == ScreenSizeClass.desktop;
     final horizontalInset = switch (screen) {
@@ -76,7 +77,7 @@ class CalendarScreen extends StatelessWidget {
                     Semantics(
                       header: true,
                       child: Text(
-                        'Cotsworth 13-Months Calendar',
+                        l10n.homeHeading,
                         style: theme.textTheme.headlineLarge?.copyWith(
                           fontSize: isDesktop ? 26 : 20,
                         ),
@@ -84,7 +85,7 @@ class CalendarScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '12 Months + Sol · 28-Day Lunar & Menstrual Cycle Aligned',
+                      l10n.homeSubheading,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -235,18 +236,27 @@ class _MobileSummaryBar extends StatelessWidget {
   const _MobileSummaryBar({required this.onTap});
   final VoidCallback onTap;
 
-  static final DateFormat _gregFmt = DateFormat('EEE, MMM d, y');
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final settings = SettingsCubit.of(context);
     return BlocSelector<CalendarBloc, CalendarState, CotsworthDate>(
       selector: (state) => state.selectedDate,
       builder: (context, date) {
-        final gregStr = _gregFmt.format(date.toGregorian());
-        final cyclePhase = date is RegularCotsworthDate
-            ? date.cyclePhase.title
-            : date.cycleAlignmentLabel;
+        final gregStr = CotsworthDateL10n.formatGregorian(
+          date.toGregorian(),
+          localeCode: settings.localeCode,
+          script: settings.numeralScript,
+          pattern: 'EEE, MMM d, y',
+        );
+        final cotsStr = date.localizedFullDate(
+          l10n,
+          customSolName: settings.customSolLabel,
+          localeCode: settings.localeCode,
+          script: settings.numeralScript,
+        );
+        final cyclePhase = date.localizedCycleLabel(l10n);
 
         return RepaintBoundary(
           child: Material(
@@ -287,7 +297,7 @@ class _MobileSummaryBar extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            '${date.formatFull()} · $gregStr',
+                            '$cotsStr · $gregStr',
                             style: theme.textTheme.labelLarge?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),

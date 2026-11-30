@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Displays the active Account / Temp Guest avatar badge, intense green verified
 /// tick when email-verified, and optional tap/sign-out actions.
@@ -40,9 +41,10 @@ class GuestAccountBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final subtitle = isGuest
-        ? 'Temp Guest Account'
-        : (email ?? 'Firebase Account');
+        ? l10n.dialogLocalGuestStatus
+        : (email ?? l10n.dialogVerifiedAccount);
 
     final avatar = CircleAvatar(
       radius: compact ? 14 : 18,
@@ -149,7 +151,7 @@ class GuestAccountBadge extends StatelessWidget {
               if (onLogout != null)
                 IconButton(
                   icon: const Icon(Icons.logout_rounded, size: 18),
-                  tooltip: 'Sign out',
+                  tooltip: l10n.authSignOutButton,
                   onPressed: onLogout,
                 ),
             ],

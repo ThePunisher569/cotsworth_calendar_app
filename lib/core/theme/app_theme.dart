@@ -58,82 +58,115 @@ abstract final class AppTheme {
   static const _intercalaryLight = Color(0xFF0D9488);
 
   // ─── IBM Plex Sans Typography Scale ──────────────────────────────
-  static TextTheme _ibmPlexSansTheme(TextTheme base, Color onSurface) {
+  static TextTheme _ibmPlexSansTheme(
+    TextTheme base,
+    Color onSurface,
+    AppLocaleCode localeCode,
+  ) {
+    final isComplexScript =
+        localeCode == AppLocaleCode.ur ||
+        localeCode == AppLocaleCode.ar ||
+        localeCode == AppLocaleCode.mr;
+    final scriptHeight = switch (localeCode) {
+      AppLocaleCode.ur => 1.52,
+      AppLocaleCode.ar => 1.48,
+      AppLocaleCode.mr => 1.44,
+      AppLocaleCode.zh => 1.38,
+      _ => null,
+    };
     final themed = GoogleFonts.ibmPlexSansTextTheme(base)
         .apply(bodyColor: onSurface, displayColor: onSurface);
+
+    TextStyle tune(
+      TextStyle? style, {
+      required FontWeight weight,
+      double? letterSpacing,
+      double? height,
+      Color? color,
+    }) {
+      return GoogleFonts.ibmPlexSans(
+        textStyle: style,
+        fontWeight: weight,
+        // Never compress cursive Arabic/Urdu or Devanagari glyphs.
+        letterSpacing: isComplexScript ? 0.0 : letterSpacing,
+        height: scriptHeight ?? height,
+        color: color,
+      );
+    }
+
     return themed.copyWith(
-      displaySmall: GoogleFonts.ibmPlexSans(
-        textStyle: themed.displaySmall,
-        fontWeight: FontWeight.w700,
+      displaySmall: tune(
+        themed.displaySmall,
+        weight: FontWeight.w700,
         letterSpacing: -0.6,
         color: onSurface,
       ),
-      headlineLarge: GoogleFonts.ibmPlexSans(
-        textStyle: themed.headlineLarge,
-        fontWeight: FontWeight.w700,
+      headlineLarge: tune(
+        themed.headlineLarge,
+        weight: FontWeight.w700,
         letterSpacing: -0.5,
         height: 1.18,
         color: onSurface,
       ),
-      headlineMedium: GoogleFonts.ibmPlexSans(
-        textStyle: themed.headlineMedium,
-        fontWeight: FontWeight.w700,
+      headlineMedium: tune(
+        themed.headlineMedium,
+        weight: FontWeight.w700,
         letterSpacing: -0.35,
         height: 1.2,
         color: onSurface,
       ),
-      headlineSmall: GoogleFonts.ibmPlexSans(
-        textStyle: themed.headlineSmall,
-        fontWeight: FontWeight.w600,
+      headlineSmall: tune(
+        themed.headlineSmall,
+        weight: FontWeight.w600,
         letterSpacing: -0.2,
         color: onSurface,
       ),
-      titleLarge: GoogleFonts.ibmPlexSans(
-        textStyle: themed.titleLarge,
-        fontWeight: FontWeight.w700,
+      titleLarge: tune(
+        themed.titleLarge,
+        weight: FontWeight.w700,
         letterSpacing: -0.15,
         color: onSurface,
       ),
-      titleMedium: GoogleFonts.ibmPlexSans(
-        textStyle: themed.titleMedium,
-        fontWeight: FontWeight.w600,
+      titleMedium: tune(
+        themed.titleMedium,
+        weight: FontWeight.w600,
         letterSpacing: -0.1,
         color: onSurface,
       ),
-      titleSmall: GoogleFonts.ibmPlexSans(
-        textStyle: themed.titleSmall,
-        fontWeight: FontWeight.w600,
+      titleSmall: tune(
+        themed.titleSmall,
+        weight: FontWeight.w600,
         letterSpacing: 0.1,
         color: onSurface,
       ),
-      bodyLarge: GoogleFonts.ibmPlexSans(
-        textStyle: themed.bodyLarge,
-        fontWeight: FontWeight.w500,
+      bodyLarge: tune(
+        themed.bodyLarge,
+        weight: FontWeight.w500,
         color: onSurface,
       ),
-      bodyMedium: GoogleFonts.ibmPlexSans(
-        textStyle: themed.bodyMedium,
-        fontWeight: FontWeight.w400,
+      bodyMedium: tune(
+        themed.bodyMedium,
+        weight: FontWeight.w400,
         color: onSurface,
       ),
-      bodySmall: GoogleFonts.ibmPlexSans(
-        textStyle: themed.bodySmall,
-        fontWeight: FontWeight.w400,
+      bodySmall: tune(
+        themed.bodySmall,
+        weight: FontWeight.w400,
         color: onSurface,
       ),
-      labelLarge: GoogleFonts.ibmPlexSans(
-        textStyle: themed.labelLarge,
-        fontWeight: FontWeight.w600,
+      labelLarge: tune(
+        themed.labelLarge,
+        weight: FontWeight.w600,
         letterSpacing: 0.1,
       ),
-      labelMedium: GoogleFonts.ibmPlexSans(
-        textStyle: themed.labelMedium,
-        fontWeight: FontWeight.w500,
+      labelMedium: tune(
+        themed.labelMedium,
+        weight: FontWeight.w500,
         letterSpacing: 0.3,
       ),
-      labelSmall: GoogleFonts.ibmPlexSans(
-        textStyle: themed.labelSmall,
-        fontWeight: FontWeight.w600,
+      labelSmall: tune(
+        themed.labelSmall,
+        weight: FontWeight.w600,
         letterSpacing: 0.6,
       ),
     );
@@ -211,6 +244,7 @@ abstract final class AppTheme {
   // ─── Dark Theme ──────────────────────────────────────────────────
   static ThemeData dark({
     AppPalettePreset preset = AppPalettePreset.crimsonHybrid,
+    AppLocaleCode localeCode = AppLocaleCode.en,
   }) {
     final base = ThemeData.dark(useMaterial3: true);
     final tokens = _tokensFor(preset);
@@ -246,7 +280,11 @@ abstract final class AppTheme {
       onError: Colors.white,
       onErrorContainer: const Color(0xFFFFDAD6),
     );
-    final textTheme = _ibmPlexSansTheme(base.textTheme, _onSurfaceDark);
+    final textTheme = _ibmPlexSansTheme(
+      base.textTheme,
+      _onSurfaceDark,
+      localeCode,
+    );
 
     return base.copyWith(
       scaffoldBackgroundColor: _scaffoldDark,
@@ -446,6 +484,7 @@ abstract final class AppTheme {
   // ─── Light Theme ─────────────────────────────────────────────────
   static ThemeData light({
     AppPalettePreset preset = AppPalettePreset.crimsonHybrid,
+    AppLocaleCode localeCode = AppLocaleCode.en,
   }) {
     final base = ThemeData.light(useMaterial3: true);
     final tokens = _tokensFor(preset);
@@ -473,7 +512,11 @@ abstract final class AppTheme {
       onError: Colors.white,
       onErrorContainer: const Color(0xFF93000A),
     );
-    final textTheme = _ibmPlexSansTheme(base.textTheme, _onSurfaceLight);
+    final textTheme = _ibmPlexSansTheme(
+      base.textTheme,
+      _onSurfaceLight,
+      localeCode,
+    );
 
     return base.copyWith(
       scaffoldBackgroundColor: _scaffoldLight,

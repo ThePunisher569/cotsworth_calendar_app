@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:cotsworth_calendar_app/core/l10n/app_l10n_config.dart';
 import 'package:cotsworth_calendar_app/features/settings/presentation/widgets/legal_info_dialog.dart';
 
 void main() {
@@ -15,6 +16,8 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            supportedLocales: AppL10nConfig.supportedLocales,
+            localizationsDelegates: AppL10nConfig.localizationsDelegates,
             home: Scaffold(
               body: Builder(
                 builder: (context) => ElevatedButton(
@@ -51,13 +54,16 @@ void main() {
         // Tab 2: Privacy Policy
         await tester.tap(find.text('Privacy Policy'));
         await tester.pumpAndSettle();
-        expect(find.text('1. Authentication & Identity Data'), findsOneWidget);
+        expect(
+          find.text('1. Identity & Firebase Authentication'),
+          findsOneWidget,
+        );
 
         // Tab 3: License Info + View Open-Source Packages trigger
         await tester.tap(find.text('License Info'));
         await tester.pumpAndSettle();
         expect(
-          find.text('Open-Source License (Apache License 2.0)'),
+          find.text('Open-Source License (Apache License 2.0 / MIT Notice)'),
           findsOneWidget,
         );
         expect(

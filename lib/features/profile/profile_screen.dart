@@ -2,7 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../../shared/widgets/smooth_page_transitions.dart';
+import '../settings/presentation/cubit/settings_cubit.dart';
 import '../auth/domain/auth_user.dart';
 import '../auth/presentation/cubit/auth_cubit.dart';
 import '../auth/presentation/cubit/auth_state.dart';
@@ -63,9 +65,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final settings = SettingsCubit.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile & Account')),
+      appBar: AppBar(title: Text(l10n.profileTitle)),
       body: SafeArea(
         child: BlocConsumer<AuthCubit, AuthState>(
           listener: (context, state) {
@@ -157,7 +161,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                     start: 6,
                                                   ),
                                               child: Tooltip(
-                                                message: 'Verified Account',
+                                                message:
+                                                    l10n.profileVerifiedBadge,
                                                 child: Icon(
                                                   Icons.verified_rounded,
                                                   key: const Key(
@@ -256,12 +261,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                   ],
                                                   Text(
                                                     user.isGuest
-                                                        ? 'Guest Session'
+                                                        ? l10n.profileGuestSession
                                                         : user.emailVerified
-                                                        ? 'Verified Firebase Account'
+                                                        ? l10n.profileVerifiedBadge
                                                         : state.isVerifyingEmail
-                                                        ? 'Waiting for confirmation...'
-                                                        : 'Verification Pending',
+                                                        ? l10n.profileWaitingConfirmation
+                                                        : l10n.profileVerificationPending,
                                                     style: theme
                                                         .textTheme
                                                         .labelSmall
@@ -297,8 +302,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                 ),
                                                 label: Text(
                                                   state.isVerifyingEmail
-                                                      ? 'Resend Email'
-                                                      : 'Send Verification Email',
+                                                      ? l10n.profileResendShort
+                                                      : l10n.dialogSendVerificationEmail,
                                                   style: theme
                                                       .textTheme
                                                       .labelSmall
@@ -349,9 +354,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   Text(
-                                    'EDIT PROFILE',
+                                    l10n.profileEditSection,
                                     style: theme.textTheme.labelSmall?.copyWith(
-                                      letterSpacing: 0.8,
+                                      letterSpacing: settings.localeCode.isRtl
+                                          ? 0.0
+                                          : 0.8,
                                       color: theme.colorScheme.onSurfaceVariant,
                                     ),
                                   ),
@@ -360,13 +367,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     key: const Key('profile_name_field'),
                                     controller: _nameCtrl,
                                     enabled: !user.isGuest && !isLoading,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Display Name',
-                                      prefixIcon: Icon(Icons.badge_outlined),
+                                    decoration: InputDecoration(
+                                      labelText: l10n.profileDisplayNameLabel,
+                                      prefixIcon: const Icon(
+                                        Icons.badge_outlined,
+                                      ),
                                     ),
                                     validator: (v) {
                                       if (v == null || v.trim().length < 2) {
-                                        return 'Enter at least 2 characters';
+                                        return l10n.authRequired;
                                       }
                                       return null;
                                     },
@@ -377,17 +386,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     controller: _emailCtrl,
                                     enabled: false,
                                     readOnly: true,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Account Email',
-                                      prefixIcon: Icon(Icons.email_outlined),
-                                      helperText:
-                                          'Account email cannot be edited.',
+                                    decoration: InputDecoration(
+                                      labelText: l10n.profileAccountEmailLabel,
+                                      prefixIcon: const Icon(
+                                        Icons.email_outlined,
+                                      ),
+                                      helperText: l10n.profileEmailLockedHelper,
                                     ),
                                   ),
                                   const SizedBox(height: 16),
                                   if (user.isGuest)
                                     Text(
-                                      'Sign out and register an email account to customize your cloud profile.',
+                                      l10n.profileGuestEditNotice,
                                       style: theme.textTheme.bodySmall
                                           ?.copyWith(
                                             color: theme
@@ -402,8 +412,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       icon: const Icon(Icons.save_rounded),
                                       label: Text(
                                         isLoading
-                                            ? 'Saving...'
-                                            : 'Update Profile',
+                                            ? l10n.profileSavingButton
+                                            : l10n.profileUpdateButton,
                                       ),
                                     ),
                                 ],
@@ -429,9 +439,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 Text(
-                                  'ACCOUNT ACTIONS',
+                                  l10n.profileActionsSection,
                                   style: theme.textTheme.labelSmall?.copyWith(
-                                    letterSpacing: 0.8,
+                                    letterSpacing: settings.localeCode.isRtl
+                                        ? 0.0
+                                        : 0.8,
                                     color: theme.colorScheme.error,
                                   ),
                                 ),
@@ -443,7 +455,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       : () =>
                                             context.read<AuthCubit>().logout(),
                                   icon: const Icon(Icons.logout_rounded),
-                                  label: const Text('Sign Out'),
+                                  label: Text(l10n.authSignOutButton),
                                 ),
                                 const SizedBox(height: 10),
                                 FilledButton.icon(
@@ -460,8 +472,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   ),
                                   label: Text(
                                     user.isGuest
-                                        ? 'Clear Guest Session'
-                                        : 'Delete Account Permanently',
+                                        ? l10n.profileClearGuestButton
+                                        : l10n.profileDeleteAccountButton,
                                   ),
                                 ),
                               ],
@@ -501,9 +513,12 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return AlertDialog(
       title: Text(
-        widget.isGuest ? 'Clear Guest Session?' : 'Delete Account Permanently?',
+        widget.isGuest
+            ? l10n.profileClearGuestDialogTitle
+            : l10n.profileDeleteDialogTitle,
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -511,8 +526,8 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
         children: [
           Text(
             widget.isGuest
-                ? 'This ends your current temporary Guest session and returns to Sign In.'
-                : 'This permanently deletes your Firebase account and cloud profile. Enter your current password if re-authentication is required.',
+                ? l10n.profileDeleteGuestBody
+                : l10n.profileDeleteFirebaseBody,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -523,9 +538,9 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
               key: const Key('delete_account_password_field'),
               controller: _passCtrl,
               obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Current Password (optional unless prompted)',
-                prefixIcon: Icon(Icons.lock_outline_rounded),
+              decoration: InputDecoration(
+                labelText: l10n.profileDeleteCurrentPasswordLabel,
+                prefixIcon: const Icon(Icons.lock_outline_rounded),
               ),
             ),
           ],
@@ -534,7 +549,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(null),
-          child: const Text('Cancel'),
+          child: Text(l10n.actionCancel),
         ),
         FilledButton(
           key: const Key('confirm_delete_account_button'),
@@ -543,7 +558,11 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
             foregroundColor: Colors.white,
           ),
           onPressed: () => Navigator.of(context).pop(_passCtrl.text),
-          child: Text(widget.isGuest ? 'Clear Session' : 'Delete Forever'),
+          child: Text(
+            widget.isGuest
+                ? l10n.profileClearSessionConfirm
+                : l10n.profileDeleteForeverConfirm,
+          ),
         ),
       ],
     );

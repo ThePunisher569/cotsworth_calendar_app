@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:cotsworth_calendar_app/core/l10n/app_l10n_config.dart';
 import 'package:cotsworth_calendar_app/core/storage/local_storage_service.dart';
 import 'package:cotsworth_calendar_app/core/theme/app_theme.dart';
 import 'package:cotsworth_calendar_app/core/theme/motion_cubit.dart';
@@ -61,6 +62,8 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          supportedLocales: AppL10nConfig.supportedLocales,
+          localizationsDelegates: AppL10nConfig.localizationsDelegates,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: ThemeMode.dark,

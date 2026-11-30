@@ -89,6 +89,26 @@ class SkyAstronomySnapshot {
 /// Offline pure-Dart astronomical engine backed by `moon_sighting` (Meeus)
 /// and `solar_events` (NOAA).
 abstract final class AstronomyService {
+  /// Returns `true` when the Gregorian calendar day containing [dateUtc]
+  /// corresponds to the astronomical Full Moon (Purnima) peak illumination day
+  /// within its lunar cycle.
+  static bool isFullMoonDay(DateTime dateUtc) {
+    final dayNoon = DateTime.utc(dateUtc.year, dateUtc.month, dateUtc.day, 12);
+    final todayIllum = moon.getMoonIllumination(dayNoon).fraction * 100.0;
+    if (todayIllum < 96.5) return false;
+    final prevIllum =
+        moon
+            .getMoonIllumination(dayNoon.subtract(const Duration(days: 1)))
+            .fraction *
+        100.0;
+    final nextIllum =
+        moon
+            .getMoonIllumination(dayNoon.add(const Duration(days: 1)))
+            .fraction *
+        100.0;
+    return todayIllum >= prevIllum && todayIllum > nextIllum;
+  }
+
   static SkyAstronomySnapshot snapshot({
     required DateTime instantUtc,
     required double latitude,

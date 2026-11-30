@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/config/app_env.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/theme_cubit.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cotsworth_logo.dart';
 import '../../../../shared/widgets/smooth_page_transitions.dart';
 import '../cubit/auth_cubit.dart';
@@ -52,6 +53,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final isDark = context.select<ThemeCubit, bool>((c) => c.isDarkMode);
 
     return BlocListener<AuthCubit, AuthState>(
@@ -64,7 +66,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
-            tooltip: 'Back to Sign In',
+            tooltip: l10n.authSignInButton,
             onPressed: () {
               context.read<AuthCubit>().clearMessages();
               Navigator.of(context).pop();
@@ -78,7 +80,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
           actions: [
             IconButton(
-              tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+              tooltip: isDark
+                  ? l10n.themeSwitchToLight
+                  : l10n.themeSwitchToDark,
               onPressed: () => context.read<ThemeCubit>().toggleTheme(),
               icon: Icon(
                 isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
@@ -123,7 +127,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 Semantics(
                                   header: true,
                                   child: Text(
-                                    'Create Account',
+                                    l10n.authCreateAccountButton,
                                     textAlign: TextAlign.center,
                                     style: theme.textTheme.headlineSmall
                                         ?.copyWith(fontWeight: FontWeight.w700),
@@ -131,7 +135,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  'Sync your 13-month Cotsworth schedule across devices',
+                                  l10n.authRegisterSubtitle,
                                   textAlign: TextAlign.center,
                                   style: theme.textTheme.bodyMedium?.copyWith(
                                     color: theme.colorScheme.onSurfaceVariant,
@@ -144,14 +148,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   enabled: !isLoading,
                                   textCapitalization: TextCapitalization.words,
                                   textInputAction: TextInputAction.next,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Full Name',
+                                  decoration: InputDecoration(
+                                    labelText: l10n.authFullNameLabel,
                                     hintText: 'Aatif Khan',
-                                    prefixIcon: Icon(Icons.badge_outlined),
+                                    prefixIcon: const Icon(
+                                      Icons.badge_outlined,
+                                    ),
                                   ),
                                   validator: (v) {
                                     if (v == null || v.trim().length < 2) {
-                                      return 'Enter at least 2 characters';
+                                      return l10n.authRequired;
                                     }
                                     return null;
                                   },
@@ -163,16 +169,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   enabled: !isLoading,
                                   keyboardType: TextInputType.emailAddress,
                                   textInputAction: TextInputAction.next,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Email Address',
+                                  decoration: InputDecoration(
+                                    labelText: l10n.authEmailAddressLabel,
                                     hintText: 'you@example.com',
-                                    prefixIcon: Icon(Icons.email_outlined),
+                                    prefixIcon: const Icon(
+                                      Icons.email_outlined,
+                                    ),
                                   ),
                                   validator: (v) {
                                     final clean = v?.trim() ?? '';
                                     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                                         .hasMatch(clean)) {
-                                      return 'Enter a valid email address';
+                                      return l10n.authInvalidEmail;
                                     }
                                     return null;
                                   },
@@ -187,7 +195,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   onChanged: (v) =>
                                       setState(() => _passwordDraft = v),
                                   decoration: InputDecoration(
-                                    labelText: 'Password',
+                                    labelText: l10n.authPasswordLabel,
                                     prefixIcon: const Icon(
                                       Icons.lock_outline_rounded,
                                     ),
@@ -205,7 +213,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   validator: (v) {
                                     if (v == null ||
                                         v.length < AppEnv.minPasswordLength) {
-                                      return 'Use at least ${AppEnv.minPasswordLength} characters';
+                                      return '${AppEnv.minPasswordLength}+ chars';
                                     }
                                     return null;
                                   },
@@ -222,7 +230,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     ),
                                     _RequirementPill(
                                       met: _hasUpperOrDigit,
-                                      label: 'Uppercase or number',
+                                      label: 'A-Z / 0-9',
                                     ),
                                   ],
                                 ),
@@ -235,7 +243,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   textInputAction: TextInputAction.done,
                                   onFieldSubmitted: (_) => _submit(),
                                   decoration: InputDecoration(
-                                    labelText: 'Confirm Password',
+                                    labelText: l10n.authConfirmPasswordLabel,
                                     prefixIcon: const Icon(
                                       Icons.verified_user_outlined,
                                     ),
@@ -253,7 +261,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   ),
                                   validator: (v) {
                                     if (v != _passCtrl.text) {
-                                      return 'Passwords do not match';
+                                      return l10n.authPasswordsDoNotMatch;
                                     }
                                     return null;
                                   },
@@ -288,8 +296,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                         ),
                                   label: Text(
                                     isLoading
-                                        ? 'Creating Account...'
-                                        : 'Create Account',
+                                        ? l10n.authCreatingAccount
+                                        : l10n.authCreateAccountButton,
                                   ),
                                 ),
                                 const SizedBox(height: 12),
@@ -299,7 +307,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   spacing: 4,
                                   children: [
                                     Text(
-                                      'Already have an account?',
+                                      l10n.authAlreadyHaveAccount,
                                       style: theme.textTheme.bodySmall
                                           ?.copyWith(
                                             color: theme
@@ -317,7 +325,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                                   .clearMessages();
                                               Navigator.of(context).pop();
                                             },
-                                      child: const Text('Sign In'),
+                                      child: Text(l10n.authSignInButton),
                                     ),
                                   ],
                                 ),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/motion_cubit.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/smooth_page_transitions.dart';
 import '../../../profile/profile_screen.dart';
 import '../../domain/auth_user.dart';
@@ -27,6 +28,7 @@ class AccountSignOutDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, authState) {
         final AuthUser? user = authState is AuthAuthenticated
@@ -159,12 +161,12 @@ class AccountSignOutDialog extends StatelessWidget {
                       Expanded(
                         child: Text(
                           user.isGuest
-                              ? 'Local Temp Guest session'
+                              ? l10n.dialogLocalGuestStatus
                               : user.emailVerified
-                              ? 'Verified Firebase Email Account'
+                              ? l10n.dialogVerifiedAccount
                               : isVerifyingEmail
-                              ? 'Waiting for email verification confirmation...'
-                              : 'Email not yet verified',
+                              ? l10n.dialogWaitingVerification
+                              : l10n.dialogEmailNotVerified,
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontWeight: user.emailVerified
                                 ? FontWeight.w600
@@ -198,13 +200,13 @@ class AccountSignOutDialog extends StatelessWidget {
                   );
                 },
                 icon: const Icon(Icons.manage_accounts_outlined, size: 18),
-                label: const Text('Profile & Account Settings'),
+                label: Text(l10n.dialogProfileSettingsButton),
               ),
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 220),
                 child: (!user.isGuest && !user.emailVerified)
                     ? Padding(
-                        padding: const EdgeInsets.only(top: 6),
+                        padding: const EdgeInsetsDirectional.only(top: 6),
                         child: TextButton.icon(
                           key: const Key('dialog_send_verification_button'),
                           onPressed: isLoading
@@ -215,8 +217,8 @@ class AccountSignOutDialog extends StatelessWidget {
                           icon: const Icon(Icons.send_outlined, size: 16),
                           label: Text(
                             isVerifyingEmail
-                                ? 'Resend Verification Email'
-                                : 'Send Verification Email',
+                                ? l10n.dialogResendVerificationEmail
+                                : l10n.dialogSendVerificationEmail,
                           ),
                         ),
                       )
@@ -244,7 +246,7 @@ class AccountSignOutDialog extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Close'),
+              child: Text(l10n.actionClose),
             ),
             FilledButton.icon(
               key: const Key('confirm_sign_out_button'),
@@ -255,7 +257,7 @@ class AccountSignOutDialog extends StatelessWidget {
                       context.read<AuthCubit>().logout();
                     },
               icon: const Icon(Icons.logout_rounded, size: 18),
-              label: const Text('Sign Out'),
+              label: Text(l10n.authSignOutButton),
             ),
           ],
         );

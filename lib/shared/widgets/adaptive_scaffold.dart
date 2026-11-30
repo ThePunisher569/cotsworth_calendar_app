@@ -13,6 +13,7 @@ import '../../features/converter/converter_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/year_overview/year_overview_screen.dart';
+import '../../l10n/app_localizations.dart';
 import '../navigation/navigation_cubit.dart';
 import 'app_footer.dart';
 import 'cotsworth_logo.dart';
@@ -29,17 +30,20 @@ class AdaptiveScaffold extends StatelessWidget {
 
   final bool enableAutoSkyFetch;
 
-  static const _destinations = <({IconData icon, String label})>[
-    (icon: Icons.calendar_month_rounded, label: 'Home'),
-    (icon: Icons.swap_horiz_rounded, label: 'Convert'),
-    (icon: Icons.grid_view_rounded, label: 'Year View'),
-    (icon: Icons.settings_rounded, label: 'Settings'),
+  static List<({IconData icon, String label})> _destinations(
+    AppLocalizations l10n,
+  ) => [
+    (icon: Icons.calendar_month_rounded, label: l10n.navCalendar),
+    (icon: Icons.swap_horiz_rounded, label: l10n.navConverter),
+    (icon: Icons.grid_view_rounded, label: l10n.navYearOverview),
+    (icon: Icons.settings_rounded, label: l10n.navSettings),
   ];
 
   static List<Widget> buildAppBarActions(
     BuildContext context, {
     required ScreenSizeClass screen,
   }) {
+    final l10n = AppLocalizations.of(context);
     final isDark = context.select<ThemeCubit, bool>((c) => c.isDarkMode);
     final user = context.select<AuthCubit, AuthUser?>((cubit) {
       final s = cubit.state;
@@ -50,7 +54,7 @@ class AdaptiveScaffold extends StatelessWidget {
       return [
         IconButton(
           key: const Key('theme_toggle_button'),
-          tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+          tooltip: isDark ? l10n.themeSwitchToLight : l10n.themeSwitchToDark,
           onPressed: () => context.read<ThemeCubit>().toggleTheme(),
           icon: Icon(
             isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
@@ -59,7 +63,7 @@ class AdaptiveScaffold extends StatelessWidget {
         Builder(
           builder: (ctx) => IconButton(
             key: const Key('drawer_menu_button'),
-            tooltip: 'Navigation Menu',
+            tooltip: l10n.navMenuTooltip,
             onPressed: () => Scaffold.of(ctx).openEndDrawer(),
             icon: const Icon(Icons.menu_rounded),
           ),
@@ -71,7 +75,7 @@ class AdaptiveScaffold extends StatelessWidget {
     return [
       IconButton(
         key: const Key('theme_toggle_button'),
-        tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+        tooltip: isDark ? l10n.themeSwitchToLight : l10n.themeSwitchToDark,
         onPressed: () => context.read<ThemeCubit>().toggleTheme(),
         icon: Icon(
           isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
@@ -107,6 +111,8 @@ class AdaptiveScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screen = ResponsiveLayout.of(context);
+    final l10n = AppLocalizations.of(context);
+    final destinations = _destinations(l10n);
     final selectedIndex = context.select<NavigationCubit, int>(
       (cubit) => cubit.state.tabIndex,
     );
@@ -141,6 +147,8 @@ class AdaptiveScaffold extends StatelessWidget {
               ),
         endDrawer: _buildEndDrawer(
           context,
+          l10n: l10n,
+          destinations: destinations,
           selectedIndex: selectedIndex,
           isDark: isDark,
           reduceMotion: reduceMotion,
@@ -151,7 +159,7 @@ class AdaptiveScaffold extends StatelessWidget {
           selectedIndex: selectedIndex,
           onDestinationSelected: (i) =>
               context.read<NavigationCubit>().selectIndex(i),
-          destinations: _destinations
+          destinations: destinations
               .map(
                 (d) =>
                     NavigationDestination(icon: Icon(d.icon), label: d.label),
@@ -189,7 +197,7 @@ class AdaptiveScaffold extends StatelessWidget {
                   labelType: screen == ScreenSizeClass.tablet
                       ? NavigationRailLabelType.selected
                       : NavigationRailLabelType.none,
-                  destinations: _destinations
+                  destinations: destinations
                       .map(
                         (d) => NavigationRailDestination(
                           icon: Icon(d.icon),
@@ -218,11 +226,11 @@ class AdaptiveScaffold extends StatelessWidget {
                                     ? Icons.motion_photos_off_outlined
                                     : Icons.animation_rounded,
                                 label: reduceMotion
-                                    ? 'Motion Off'
-                                    : 'Motion On',
+                                    ? l10n.motionOffLabel
+                                    : l10n.motionOnLabel,
                                 tooltip: reduceMotion
-                                    ? 'Enable Animations'
-                                    : 'Reduce Motion',
+                                    ? l10n.motionEnableTooltip
+                                    : l10n.motionReduceLabel,
                                 active: !reduceMotion,
                                 onTap: () =>
                                     context.read<MotionCubit>().toggle(),
@@ -233,10 +241,12 @@ class AdaptiveScaffold extends StatelessWidget {
                                 icon: isDark
                                     ? Icons.light_mode_outlined
                                     : Icons.dark_mode_outlined,
-                                label: isDark ? 'Light Mode' : 'Dark Mode',
+                                label: isDark
+                                    ? l10n.themeLightLabel
+                                    : l10n.themeDarkLabel,
                                 tooltip: isDark
-                                    ? 'Switch to Light Mode'
-                                    : 'Switch to Dark Mode',
+                                    ? l10n.themeSwitchToLight
+                                    : l10n.themeSwitchToDark,
                                 onTap: () =>
                                     context.read<ThemeCubit>().toggleTheme(),
                               ),
@@ -245,8 +255,8 @@ class AdaptiveScaffold extends StatelessWidget {
                                 key: const Key('rail_sign_out_button'),
                                 extended: isExtended,
                                 icon: Icons.logout_rounded,
-                                label: 'Sign Out',
-                                tooltip: 'Sign Out',
+                                label: l10n.authSignOutButton,
+                                tooltip: l10n.authSignOutButton,
                                 destructive: true,
                                 onTap: () => AccountSignOutDialog.show(context),
                               ),
@@ -286,6 +296,8 @@ class AdaptiveScaffold extends StatelessWidget {
 
   Drawer _buildEndDrawer(
     BuildContext context, {
+    required AppLocalizations l10n,
+    required List<({IconData icon, String label})> destinations,
     required int selectedIndex,
     required bool isDark,
     required bool reduceMotion,
@@ -298,8 +310,8 @@ class AdaptiveScaffold extends StatelessWidget {
             SliverList(
               delegate: SliverChildListDelegate([
                 const SizedBox(height: 8),
-                ...List.generate(_destinations.length, (i) {
-                  final d = _destinations[i];
+                ...List.generate(destinations.length, (i) {
+                  final d = destinations[i];
                   return ListTile(
                     leading: Icon(d.icon),
                     title: Text(d.label),
@@ -313,7 +325,7 @@ class AdaptiveScaffold extends StatelessWidget {
                 ListTile(
                   key: const Key('drawer_profile_tile'),
                   leading: const Icon(Icons.manage_accounts_outlined),
-                  title: const Text('Profile & Account'),
+                  title: Text(l10n.profileAndAccount),
                   onTap: () {
                     Navigator.of(context).pop();
                     _openProfile(context);
@@ -353,7 +365,7 @@ class AdaptiveScaffold extends StatelessWidget {
                           ? Icons.motion_photos_off_outlined
                           : Icons.animation_rounded,
                     ),
-                    title: const Text('Reduce Motion'),
+                    title: Text(l10n.motionReduceLabel),
                     value: reduceMotion,
                     onChanged: (v) =>
                         context.read<MotionCubit>().setReduceMotion(v),
@@ -365,7 +377,7 @@ class AdaptiveScaffold extends StatelessWidget {
                           : Icons.dark_mode_outlined,
                     ),
                     title: Text(
-                      isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+                      isDark ? l10n.themeSwitchToLight : l10n.themeSwitchToDark,
                     ),
                     onTap: () => context.read<ThemeCubit>().toggleTheme(),
                   ),

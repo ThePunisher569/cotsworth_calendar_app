@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:cotsworth_calendar_app/core/l10n/app_l10n_config.dart';
 import 'package:cotsworth_calendar_app/core/storage/local_storage_service.dart';
 import 'package:cotsworth_calendar_app/core/theme/app_theme.dart';
 import 'package:cotsworth_calendar_app/core/theme/motion_cubit.dart';
@@ -19,6 +20,10 @@ import 'package:cotsworth_calendar_app/features/calendar/presentation/bloc/calen
 import 'package:cotsworth_calendar_app/features/calendar/presentation/bloc/sky_cubit.dart';
 import 'package:cotsworth_calendar_app/features/converter/data/converter_history_repository.dart';
 import 'package:cotsworth_calendar_app/features/converter/presentation/bloc/converter_cubit.dart';
+import 'package:cotsworth_calendar_app/features/settings/data/datasources/local_settings_datasource.dart';
+import 'package:cotsworth_calendar_app/features/settings/data/datasources/remote_settings_datasource.dart';
+import 'package:cotsworth_calendar_app/features/settings/data/repositories/settings_repository_impl.dart';
+import 'package:cotsworth_calendar_app/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:cotsworth_calendar_app/shared/navigation/navigation_cubit.dart';
 import 'package:cotsworth_calendar_app/shared/widgets/adaptive_scaffold.dart';
 
@@ -152,6 +157,11 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    final settingsRepo = SettingsRepositoryImpl(
+      local: LocalSettingsDataSource(storage),
+      remote: RemoteSettingsDataSource(isFirebaseInitialized: () => false),
+    );
+
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
@@ -162,6 +172,14 @@ void main() {
                 SkyCubit(storage: storage, themeCubit: ctx.read<ThemeCubit>()),
           ),
           BlocProvider(create: (_) => AuthCubit(repo)),
+          BlocProvider(
+            create: (ctx) => SettingsCubit(
+              repository: settingsRepo,
+              themeCubit: ctx.read<ThemeCubit>(),
+              motionCubit: ctx.read<MotionCubit>(),
+              skyCubit: ctx.read<SkyCubit>(),
+            ),
+          ),
           BlocProvider(create: (_) => NavigationCubit()),
           BlocProvider(
             create: (_) => CalendarBloc(CalendarCacheRepository(storage)),
@@ -171,6 +189,8 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          supportedLocales: AppL10nConfig.supportedLocales,
+          localizationsDelegates: AppL10nConfig.localizationsDelegates,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: ThemeMode.dark,
@@ -443,6 +463,8 @@ void main() {
               BlocProvider(create: (_) => MotionCubit(storage)),
             ],
             child: MaterialApp(
+              supportedLocales: AppL10nConfig.supportedLocales,
+              localizationsDelegates: AppL10nConfig.localizationsDelegates,
               theme: AppTheme.light(),
               darkTheme: AppTheme.dark(),
               themeMode: ThemeMode.dark,

@@ -1,11 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/calendar_engine/cotsworth_converter.dart';
 import '../../../../core/calendar_engine/cotsworth_date.dart';
 import '../../../../core/calendar_engine/cotsworth_month.dart';
+import '../../../../core/l10n/calendar_l10n_extensions.dart';
+import '../../../../core/l10n/numeral_formatter.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../bloc/calendar_bloc.dart';
 import '../bloc/calendar_event.dart';
@@ -14,8 +16,6 @@ import '../bloc/calendar_state.dart';
 /// Month navigation header with current-month red accent and responsive Today pill.
 class MonthHeader extends StatelessWidget {
   const MonthHeader({super.key});
-
-  static final DateFormat _spanFmt = DateFormat('MMM d');
 
   static CotsworthMonth _monthOf(CotsworthDate d) => switch (d) {
     RegularCotsworthDate(:final month) => month,
@@ -26,7 +26,10 @@ class MonthHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final settings = SettingsCubit.of(context);
     final isNarrow = MediaQuery.sizeOf(context).width < 430;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return BlocSelector<
       CalendarBloc,
@@ -43,14 +46,36 @@ class MonthHeader extends StatelessWidget {
           slice.focusedYear,
           slice.focusedMonth,
         );
+        final startStr = CotsworthDateL10n.formatGregorian(
+          span.start,
+          localeCode: settings.localeCode,
+          script: settings.numeralScript,
+          pattern: 'MMM d',
+        );
+        final endStr = CotsworthDateL10n.formatGregorian(
+          span.end,
+          localeCode: settings.localeCode,
+          script: settings.numeralScript,
+          pattern: 'MMM d',
+        );
+        final yearStr = NumeralFormatter.formatInt(
+          slice.focusedYear,
+          localeCode: settings.localeCode,
+          script: settings.numeralScript,
+        );
+        final monthNumStr = NumeralFormatter.formatInt(
+          slice.focusedMonth.number,
+          localeCode: settings.localeCode,
+          script: settings.numeralScript,
+        );
         final spanStr = isNarrow
-            ? '${_spanFmt.format(span.start)} – ${_spanFmt.format(span.end)}'
-            : 'Gregorian: ${_spanFmt.format(span.start)} – ${_spanFmt.format(span.end)}, ${slice.focusedYear}';
+            ? '$startStr – $endStr'
+            : '${l10n.gregorianLabel}: $startStr – $endStr, $yearStr';
         final isSol = slice.focusedMonth.isSol;
-        final settings = SettingsCubit.of(context);
-        final monthDisplayName = isSol
-            ? settings.resolvedSolLabel
-            : slice.focusedMonth.fullName;
+        final monthDisplayName = slice.focusedMonth.localizedFullName(
+          l10n,
+          customSolName: settings.customSolLabel,
+        );
         final isCurrentMonth =
             slice.focusedYear == slice.today.year &&
             slice.focusedMonth == _monthOf(slice.today);
@@ -67,12 +92,16 @@ class MonthHeader extends StatelessWidget {
             children: [
               IconButton(
                 key: const Key('prev_month_button'),
-                tooltip: 'Previous month',
+                tooltip: l10n.prevMonthTooltip,
                 visualDensity: isNarrow ? VisualDensity.compact : null,
                 onPressed: () => context.read<CalendarBloc>().add(
                   const CalendarPreviousMonth(),
                 ),
-                icon: const Icon(Icons.chevron_left_rounded),
+                icon: Icon(
+                  isRtl
+                      ? Icons.chevron_right_rounded
+                      : Icons.chevron_left_rounded,
+                ),
               ),
               Expanded(
                 child: InkWell(
@@ -92,7 +121,7 @@ class MonthHeader extends StatelessWidget {
                           children: [
                             Flexible(
                               child: Text(
-                                '$monthDisplayName ${slice.focusedYear}',
+                                '$monthDisplayName $yearStr',
                                 textAlign: TextAlign.center,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTheme.tabular(
@@ -114,7 +143,7 @@ class MonthHeader extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Month ${slice.focusedMonth.number} of 13 · $spanStr',
+                          '${l10n.monthNumberOf13(monthNumStr)} · $spanStr',
                           textAlign: TextAlign.center,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -129,11 +158,15 @@ class MonthHeader extends StatelessWidget {
               ),
               IconButton(
                 key: const Key('next_month_button'),
-                tooltip: 'Next month',
+                tooltip: l10n.nextMonthTooltip,
                 visualDensity: isNarrow ? VisualDensity.compact : null,
                 onPressed: () =>
                     context.read<CalendarBloc>().add(const CalendarNextMonth()),
-                icon: const Icon(Icons.chevron_right_rounded),
+                icon: Icon(
+                  isRtl
+                      ? Icons.chevron_left_rounded
+                      : Icons.chevron_right_rounded,
+                ),
               ),
               const SizedBox(width: 4),
               FilledButton.tonalIcon(
@@ -155,7 +188,7 @@ class MonthHeader extends StatelessWidget {
                 ),
                 icon: const Icon(Icons.today_rounded, size: 15),
                 label: Text(
-                  'Today',
+                  l10n.actionToday,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: AppTheme.todayAccent(context),
                     fontWeight: FontWeight.w600,
@@ -216,23 +249,37 @@ class _MonthPickerDialogState extends State<_MonthPickerDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final settings = SettingsCubit.of(context);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final yearStr = NumeralFormatter.formatInt(
+      _year,
+      localeCode: settings.localeCode,
+      script: settings.numeralScript,
+    );
     return AlertDialog(
       title: Row(
         children: [
           IconButton(
+            tooltip: l10n.prevYearTooltip,
             onPressed: () => setState(() => _year--),
-            icon: const Icon(Icons.chevron_left_rounded),
+            icon: Icon(
+              isRtl ? Icons.chevron_right_rounded : Icons.chevron_left_rounded,
+            ),
           ),
           Expanded(
             child: Text(
-              '$_year',
+              yearStr,
               textAlign: TextAlign.center,
               style: AppTheme.tabular(theme.textTheme.titleLarge),
             ),
           ),
           IconButton(
+            tooltip: l10n.nextYearTooltip,
             onPressed: () => setState(() => _year++),
-            icon: const Icon(Icons.chevron_right_rounded),
+            icon: Icon(
+              isRtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+            ),
           ),
         ],
       ),
@@ -246,7 +293,12 @@ class _MonthPickerDialogState extends State<_MonthPickerDialog> {
                 m == widget.currentMonth && _year == widget.currentYear;
             final isSol = m.isSol;
             return ChoiceChip(
-              label: Text(m.fullName),
+              label: Text(
+                m.localizedFullName(
+                  l10n,
+                  customSolName: settings.customSolLabel,
+                ),
+              ),
               selected: isSelected,
               backgroundColor: isSol
                   ? AppTheme.solAccent(context).withAlpha(28)

@@ -11,6 +11,8 @@ abstract interface class LocalStorageService {
   Future<void> setReduceMotion(bool value);
   bool get isGuestLoggedIn;
   Future<void> setGuestLoggedIn(bool value);
+  bool get hasSeenIntro;
+  Future<void> setHasSeenIntro(bool value);
   ({int year, int monthNumber})? getLastViewedMonth();
   Future<void> saveLastViewedMonth(int year, int monthNumber);
   List<Map<String, dynamic>> getConverterHistory();
@@ -32,6 +34,7 @@ class AppLocalStorageService implements LocalStorageService {
   static const _kAutoSolarTheme = 'settings.auto_solar_theme';
   static const _kReduceMotion = 'settings.reduce_motion';
   static const _kGuestLoggedIn = 'auth.is_guest_logged_in';
+  static const _kHasSeenIntro = 'onboarding.has_seen_intro';
   static const _kCalendarBoxName = 'calendar_cache';
   static const _kConverterBoxName = 'converter_history';
 
@@ -70,6 +73,12 @@ class AppLocalStorageService implements LocalStorageService {
   @override
   Future<void> setGuestLoggedIn(bool value) =>
       _prefs.setBool(_kGuestLoggedIn, value);
+
+  @override
+  bool get hasSeenIntro => _prefs.getBool(_kHasSeenIntro) ?? false;
+  @override
+  Future<void> setHasSeenIntro(bool value) =>
+      _prefs.setBool(_kHasSeenIntro, value);
 
   @override
   ({int year, int monthNumber})? getLastViewedMonth() {
@@ -154,15 +163,18 @@ class InMemoryLocalStorageService implements LocalStorageService {
     bool autoSolarTheme = true,
     bool reduceMotion = false,
     bool guestLoggedIn = false,
+    bool hasSeenIntro = true,
   }) : _dark = darkMode,
        _autoSolar = autoSolarTheme,
        _motionReduced = reduceMotion,
-       _guest = guestLoggedIn;
+       _guest = guestLoggedIn,
+       _introSeen = hasSeenIntro;
 
   bool _dark;
   bool _autoSolar;
   bool _motionReduced;
   bool _guest;
+  bool _introSeen;
   ({int year, int monthNumber})? _lastMonth;
   ({double lat, double lon})? _lastLocation;
   List<Map<String, dynamic>> _history = [];
@@ -185,6 +197,10 @@ class InMemoryLocalStorageService implements LocalStorageService {
   bool get isGuestLoggedIn => _guest;
   @override
   Future<void> setGuestLoggedIn(bool value) async => _guest = value;
+  @override
+  bool get hasSeenIntro => _introSeen;
+  @override
+  Future<void> setHasSeenIntro(bool value) async => _introSeen = value;
   @override
   ({int year, int monthNumber})? getLastViewedMonth() => _lastMonth;
   @override

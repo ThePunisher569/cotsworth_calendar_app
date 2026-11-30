@@ -2,7 +2,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/calendar_engine/cotsworth_date.dart';
+import '../../../../core/l10n/calendar_l10n_extensions.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../bloc/calendar_bloc.dart';
 import '../bloc/calendar_event.dart';
 import '../bloc/calendar_state.dart';
@@ -15,18 +18,28 @@ class IntercalaryBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final settings = SettingsCubit.of(context);
+
     return BlocBuilder<CalendarBloc, CalendarState>(
       builder: (context, state) {
         final banners = <Widget>[];
 
         if (state.showLeapDayBanner) {
+          final leapDate = LeapDay(year: state.focusedYear);
+          final gregStr = CotsworthDateL10n.formatGregorian(
+            leapDate.toGregorian(),
+            localeCode: settings.localeCode,
+            script: settings.numeralScript,
+            pattern: 'MMMM d, y',
+          );
           banners.add(
             _buildBanner(
               context: context,
-              title: 'Leap Day',
+              title: l10n.leapDay,
               subtitle:
-                  'Intercalary Day (No Weekday) · Gregorian: June 17, ${state.focusedYear}',
-              date: LeapDay(year: state.focusedYear),
+                  '${l10n.intercalaryNoWeekday} · ${l10n.gregorianLabel}: $gregStr',
+              date: leapDate,
               isSelected:
                   state.selectedDate is LeapDay &&
                   state.selectedDate.year == state.focusedYear,
@@ -35,13 +48,20 @@ class IntercalaryBanner extends StatelessWidget {
         }
 
         if (state.showYearDayBanner) {
+          final yearDate = YearDay(year: state.focusedYear);
+          final gregStr = CotsworthDateL10n.formatGregorian(
+            yearDate.toGregorian(),
+            localeCode: settings.localeCode,
+            script: settings.numeralScript,
+            pattern: 'MMMM d, y',
+          );
           banners.add(
             _buildBanner(
               context: context,
-              title: 'Year Day',
+              title: l10n.yearDay,
               subtitle:
-                  'Intercalary Day (No Weekday) · Gregorian: December 31, ${state.focusedYear}',
-              date: YearDay(year: state.focusedYear),
+                  '${l10n.intercalaryNoWeekday} · ${l10n.gregorianLabel}: $gregStr',
+              date: yearDate,
               isSelected:
                   state.selectedDate is YearDay &&
                   state.selectedDate.year == state.focusedYear,
@@ -52,7 +72,7 @@ class IntercalaryBanner extends StatelessWidget {
         if (banners.isEmpty) return const SizedBox.shrink();
 
         return Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 4),
           child: Column(children: banners),
         );
       },
@@ -68,9 +88,10 @@ class IntercalaryBanner extends StatelessWidget {
   }) {
     final theme = Theme.of(context);
     final accent = AppTheme.intercalaryAccent(context);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsetsDirectional.only(bottom: 6),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -81,7 +102,7 @@ class IntercalaryBanner extends StatelessWidget {
           },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsetsDirectional.all(14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               color: isSelected
@@ -95,13 +116,13 @@ class IntercalaryBanner extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsetsDirectional.all(8),
                   decoration: BoxDecoration(
                     color: accent.withAlpha(26),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
-                    title == 'Leap Day'
+                    date is LeapDay
                         ? Icons.add_circle_outline_rounded
                         : Icons.celebration_outlined,
                     color: accent,
@@ -132,7 +153,9 @@ class IntercalaryBanner extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  isRtl
+                      ? Icons.chevron_left_rounded
+                      : Icons.chevron_right_rounded,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ],

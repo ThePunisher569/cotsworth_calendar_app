@@ -1,29 +1,56 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/calendar_engine/cotsworth_converter.dart';
 import '../../core/calendar_engine/cotsworth_date.dart';
 import '../../core/calendar_engine/cotsworth_extensions.dart';
 import '../../core/calendar_engine/cotsworth_month.dart';
+import '../../core/l10n/calendar_l10n_extensions.dart';
+import '../../core/l10n/numeral_formatter.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_clipboard_formatter.dart';
+import '../../l10n/app_localizations.dart';
 import '../../shared/navigation/navigation_cubit.dart';
 import '../../shared/widgets/smooth_page_transitions.dart';
 import '../calendar/presentation/bloc/calendar_bloc.dart';
 import '../calendar/presentation/bloc/calendar_event.dart';
+import '../settings/domain/entities/app_settings.dart';
+import '../settings/presentation/cubit/settings_cubit.dart';
 import 'presentation/bloc/converter_cubit.dart';
 import 'presentation/bloc/converter_state.dart';
 
 class ConverterScreen extends StatelessWidget {
   const ConverterScreen({super.key});
 
-  static final DateFormat _historyFmt = DateFormat('EEEE, MMM d, y');
+  String _localizeError(
+    String raw,
+    AppLocalizations l10n,
+    AppSettings settings,
+  ) {
+    if (raw.contains('YYYY-MM-DD')) return l10n.errEnterGregDate;
+    if (raw.contains('Feb 29') || raw.contains('Invalid date values')) {
+      return l10n.errInvalidCalendarDate;
+    }
+    final notLeap = RegExp(r'^(\d+) is not a leap year').firstMatch(raw);
+    if (notLeap != null) {
+      return l10n.errNotLeapYear(
+        NumeralFormatter.format(
+          notLeap.group(1)!,
+          localeCode: settings.localeCode,
+          script: settings.numeralScript,
+        ),
+      );
+    }
+    return l10n.errInvalidCotsworthDate;
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final settings = SettingsCubit.of(context);
+
     return BlocBuilder<ConverterCubit, ConverterState>(
       builder: (context, state) {
         return SingleChildScrollView(
@@ -42,7 +69,7 @@ class ConverterScreen extends StatelessWidget {
                         Semantics(
                           header: true,
                           child: Text(
-                            'Gregorian ↔ Cotsworth Converter',
+                            l10n.converterTitle,
                             style: theme.textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
@@ -50,7 +77,7 @@ class ConverterScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Instant bidirectional conversion with leap-year validation',
+                          l10n.converterSubtitle,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
@@ -65,25 +92,19 @@ class ConverterScreen extends StatelessWidget {
                       children: [
                         Expanded(
                           child: SegmentedButton<ConversionDirection>(
-                            segments: const [
+                            segments: [
                               ButtonSegment(
                                 value: ConversionDirection.gregorianToCotsworth,
                                 label: FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    'Gregorian → Cotsworth',
-                                    maxLines: 1,
-                                  ),
+                                  child: Text(l10n.dirGregToCots, maxLines: 1),
                                 ),
                               ),
                               ButtonSegment(
                                 value: ConversionDirection.cotsworthToGregorian,
                                 label: FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    'Cotsworth → Gregorian',
-                                    maxLines: 1,
-                                  ),
+                                  child: Text(l10n.dirCotsToGreg, maxLines: 1),
                                 ),
                               ),
                             ],
@@ -96,7 +117,7 @@ class ConverterScreen extends StatelessWidget {
                         const SizedBox(width: 8),
                         IconButton.filledTonal(
                           key: const Key('converter_swap_button'),
-                          tooltip: 'Swap direction',
+                          tooltip: l10n.swapDirectionTooltip,
                           style: IconButton.styleFrom(
                             backgroundColor: theme.colorScheme.surfaceContainer,
                             foregroundColor: theme.colorScheme.primary,
@@ -143,7 +164,7 @@ class ConverterScreen extends StatelessWidget {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              state.error!,
+                              _localizeError(state.error!, l10n, settings),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.onErrorContainer,
                               ),
@@ -159,9 +180,11 @@ class ConverterScreen extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          'RECENT CONVERSIONS',
+                          l10n.recentConversions.toUpperCase(),
                           style: theme.textTheme.labelSmall?.copyWith(
-                            letterSpacing: 0.8,
+                            letterSpacing: settings.localeCode.isRtl
+                                ? 0.0
+                                : 0.8,
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
@@ -169,7 +192,7 @@ class ConverterScreen extends StatelessWidget {
                         TextButton(
                           onPressed: () =>
                               context.read<ConverterCubit>().clearHistory(),
-                          child: const Text('Clear'),
+                          child: Text(l10n.clearHistory),
                         ),
                       ],
                     ),
@@ -179,19 +202,29 @@ class ConverterScreen extends StatelessWidget {
                         child: ListTile(
                           dense: true,
                           title: Text(
-                            h.cotsworth.formatFull(),
+                            h.cotsworth.localizedFullDate(
+                              l10n,
+                              customSolName: settings.customSolLabel,
+                              localeCode: settings.localeCode,
+                              script: settings.numeralScript,
+                            ),
                             style: theme.textTheme.bodyLarge?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           subtitle: Text(
-                            _historyFmt.format(h.gregorian),
+                            CotsworthDateL10n.formatGregorian(
+                              h.gregorian,
+                              localeCode: settings.localeCode,
+                              script: settings.numeralScript,
+                              pattern: 'EEEE, MMM d, y',
+                            ),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
                           trailing: IconButton(
-                            tooltip: 'View on Calendar',
+                            tooltip: l10n.viewOnCalendarButton,
                             icon: Icon(
                               Icons.calendar_month_outlined,
                               color: theme.colorScheme.primary,
@@ -259,18 +292,20 @@ class _GregorianInputPanelState extends State<_GregorianInputPanel> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final settings = SettingsCubit.of(context);
     final now = context.read<ConverterCubit>().now();
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsetsDirectional.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'GREGORIAN DATE INPUT',
+              l10n.dirGregToCots.toUpperCase(),
               style: theme.textTheme.labelSmall?.copyWith(
-                letterSpacing: 0.8,
+                letterSpacing: settings.localeCode.isRtl ? 0.0 : 0.8,
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
@@ -279,10 +314,10 @@ class _GregorianInputPanelState extends State<_GregorianInputPanel> {
               key: const Key('gregorian_input_field'),
               controller: _ctrl,
               style: AppTheme.tabular(theme.textTheme.bodyLarge),
-              decoration: const InputDecoration(
-                labelText: 'Date (YYYY-MM-DD)',
+              decoration: InputDecoration(
+                labelText: l10n.gregorianDateFieldLabel,
                 hintText: '2026-06-18',
-                prefixIcon: Icon(Icons.calendar_today_rounded),
+                prefixIcon: const Icon(Icons.calendar_today_rounded),
               ),
               onChanged: (v) =>
                   context.read<ConverterCubit>().setGregorianInput(v),
@@ -293,7 +328,7 @@ class _GregorianInputPanelState extends State<_GregorianInputPanel> {
               runSpacing: 8,
               children: [
                 ActionChip(
-                  label: const Text('Today'),
+                  label: Text(l10n.actionToday),
                   onPressed: () {
                     final s =
                         '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
@@ -301,15 +336,15 @@ class _GregorianInputPanelState extends State<_GregorianInputPanel> {
                   },
                 ),
                 ActionChip(
-                  label: const Text('Next Leap Day (2028-06-17)'),
+                  label: Text('${l10n.leapDay} (2028-06-17)'),
                   onPressed: () => _applyDate('2028-06-17'),
                 ),
                 ActionChip(
-                  label: const Text("New Year's Eve (Dec 31)"),
+                  label: Text('${l10n.yearDay} (${now.year}-12-31)'),
                   onPressed: () => _applyDate('${now.year}-12-31'),
                 ),
                 ActionChip(
-                  label: const Text('Pick Date'),
+                  label: Text(l10n.chooseDateTooltip),
                   avatar: const Icon(Icons.date_range_rounded, size: 18),
                   onPressed: () async {
                     final d = await showDatePicker(
@@ -364,6 +399,8 @@ class _CotsworthInputPanelState extends State<_CotsworthInputPanel> {
   Widget build(BuildContext context) {
     final state = context.watch<ConverterCubit>().state;
     final cubit = context.read<ConverterCubit>();
+    final l10n = AppLocalizations.of(context);
+    final settings = SettingsCubit.of(context);
     final year = state.cotsworthYear ?? cubit.now().year;
     final isLeap = CotsworthConverter.isLeapYear(year);
     final theme = Theme.of(context);
@@ -380,14 +417,14 @@ class _CotsworthInputPanelState extends State<_CotsworthInputPanel> {
       },
       child: Card(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsetsDirectional.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'COTSWORTH DATE INPUT',
+                l10n.cotsworthInputHeading,
                 style: theme.textTheme.labelSmall?.copyWith(
-                  letterSpacing: 0.8,
+                  letterSpacing: settings.localeCode.isRtl ? 0.0 : 0.8,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -395,7 +432,7 @@ class _CotsworthInputPanelState extends State<_CotsworthInputPanel> {
               Row(
                 children: [
                   IconButton(
-                    tooltip: 'Previous year',
+                    tooltip: l10n.prevYearTooltip,
                     onPressed: () {
                       final next = (year - 1).clamp(1, 9999);
                       _yearCtrl.text = '$next';
@@ -415,7 +452,7 @@ class _CotsworthInputPanelState extends State<_CotsworthInputPanel> {
                         FilteringTextInputFormatter.digitsOnly,
                         LengthLimitingTextInputFormatter(4),
                       ],
-                      decoration: const InputDecoration(labelText: 'Year'),
+                      decoration: InputDecoration(labelText: l10n.yearLabel),
                       onChanged: (v) {
                         final y = int.tryParse(v);
                         if (y != null && y >= 1 && y <= 9999) {
@@ -429,7 +466,7 @@ class _CotsworthInputPanelState extends State<_CotsworthInputPanel> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Next year',
+                    tooltip: l10n.nextYearTooltip,
                     onPressed: () {
                       final next = (year + 1).clamp(1, 9999);
                       _yearCtrl.text = '$next';
@@ -441,33 +478,31 @@ class _CotsworthInputPanelState extends State<_CotsworthInputPanel> {
               ),
               const SizedBox(height: 12),
               Tooltip(
-                message: isLeap
-                    ? 'Select date type'
-                    : 'Leap Day is only available in leap years',
+                message: l10n.dayTypeLeapDayNote,
                 child: SizedBox(
                   width: double.infinity,
                   child: SegmentedButton<CotsworthDayType>(
                     segments: [
-                      const ButtonSegment(
+                      ButtonSegment(
                         value: CotsworthDayType.regular,
                         label: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text('Regular', maxLines: 1),
+                          child: Text(l10n.dayTypeRegular, maxLines: 1),
                         ),
                       ),
                       ButtonSegment(
                         value: CotsworthDayType.leapDay,
-                        label: const FittedBox(
+                        label: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text('Leap Day', maxLines: 1),
+                          child: Text(l10n.leapDay, maxLines: 1),
                         ),
                         enabled: isLeap,
                       ),
-                      const ButtonSegment(
+                      ButtonSegment(
                         value: CotsworthDayType.yearDay,
                         label: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text('Year Day', maxLines: 1),
+                          child: Text(l10n.yearDay, maxLines: 1),
                         ),
                       ),
                     ],
@@ -485,13 +520,14 @@ class _CotsworthInputPanelState extends State<_CotsworthInputPanel> {
                   ),
                   isExpanded: true,
                   initialValue: state.cotsworthMonth ?? CotsworthMonth.january,
-                  decoration: const InputDecoration(labelText: 'Month'),
+                  decoration: InputDecoration(labelText: l10n.monthLabel),
                   items: CotsworthMonth.values
                       .map(
                         (m) => DropdownMenuItem(
                           value: m,
                           child: Text(
-                            '${m.number}. ${m.fullName}',
+                            '${NumeralFormatter.formatInt(m.number, localeCode: settings.localeCode, script: settings.numeralScript)}. '
+                            '${m.localizedFullName(l10n, customSolName: settings.customSolLabel)}',
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: m.isSol
@@ -512,22 +548,22 @@ class _CotsworthInputPanelState extends State<_CotsworthInputPanel> {
                   key: ValueKey('day_${state.cotsworthDay.clamp(1, 28)}'),
                   isExpanded: true,
                   initialValue: state.cotsworthDay.clamp(1, 28),
-                  decoration: const InputDecoration(labelText: 'Day (1–28)'),
+                  decoration: InputDecoration(labelText: l10n.day1To28Label),
                   items: List.generate(28, (i) {
                     final d = i + 1;
-                    final weekday = const [
-                      'Sunday',
-                      'Monday',
-                      'Tuesday',
-                      'Wednesday',
-                      'Thursday',
-                      'Friday',
-                      'Saturday',
-                    ][(d - 1) % 7];
+                    final dStr = NumeralFormatter.formatInt(
+                      d,
+                      localeCode: settings.localeCode,
+                      script: settings.numeralScript,
+                    );
+                    final weekday = CotsworthDateL10n.weekdayFullByIndex(
+                      (d - 1) % 7,
+                      l10n,
+                    );
                     return DropdownMenuItem(
                       value: d,
                       child: Text(
-                        'Day $d — $weekday',
+                        '$dStr — $weekday',
                         overflow: TextOverflow.ellipsis,
                       ),
                     );
@@ -549,11 +585,11 @@ class _ResultCard extends StatelessWidget {
   const _ResultCard({required this.result});
   final ({CotsworthDate cotsworth, DateTime gregorian}) result;
 
-  static final DateFormat _gregFmt = DateFormat('EEEE, MMMM d, y');
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final settings = SettingsCubit.of(context);
     final isSol =
         result.cotsworth is RegularCotsworthDate &&
         (result.cotsworth as RegularCotsworthDate).month.isSol;
@@ -563,6 +599,23 @@ class _ResultCard extends StatelessWidget {
         : result.cotsworth.isIntercalary
         ? AppTheme.intercalaryAccent(context)
         : theme.colorScheme.primary;
+
+    final cotsFull = result.cotsworth.localizedFullDate(
+      l10n,
+      customSolName: settings.customSolLabel,
+      localeCode: settings.localeCode,
+      script: settings.numeralScript,
+    );
+    final weekdayLabel = switch (result.cotsworth) {
+      RegularCotsworthDate(:final weekdayIndex) =>
+        CotsworthDateL10n.weekdayFullByIndex(weekdayIndex, l10n),
+      LeapDay() || YearDay() => l10n.intercalaryNoWeekday,
+    };
+    final gregFormatted = CotsworthDateL10n.formatGregorian(
+      result.gregorian,
+      localeCode: settings.localeCode,
+      script: settings.numeralScript,
+    );
 
     return Card(
       shape: RoundedRectangleBorder(
@@ -575,17 +628,17 @@ class _ResultCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'CONVERTED RESULT',
+              l10n.convertedResultHeader,
               style: theme.textTheme.labelSmall?.copyWith(
                 fontSize: 10,
-                letterSpacing: 0.9,
+                letterSpacing: settings.localeCode.isRtl ? 0.0 : 0.9,
                 color: accent,
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              result.cotsworth.formatFull(),
+              cotsFull,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: isSol || result.cotsworth.isIntercalary
@@ -594,21 +647,21 @@ class _ResultCard extends StatelessWidget {
               ),
             ),
             Text(
-              result.cotsworth.weekdayLabel,
+              weekdayLabel,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
             const Divider(height: 24),
             Text(
-              _gregFmt.format(result.gregorian),
+              gregFormatted,
               style: theme.textTheme.bodyLarge?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              result.cotsworth.cycleAlignmentLabel,
+              result.cotsworth.localizedCycleLabel(l10n),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -624,20 +677,29 @@ class _ResultCard extends StatelessWidget {
                     final text = DateClipboardFormatter.formatCopyBoth(
                       gregorian: result.gregorian,
                       cotsworth: result.cotsworth,
+                      actualDateLabel: l10n.actualCalendarDateHeader,
+                      fixedDateLabel: l10n.fixedCalendarDateHeader,
+                      formattedGregorian: gregFormatted,
+                      formattedCotsworth: result.cotsworth.localizedWithWeekday(
+                        l10n,
+                        customSolName: settings.customSolLabel,
+                        localeCode: settings.localeCode,
+                        script: settings.numeralScript,
+                      ),
                     );
                     Clipboard.setData(ClipboardData(text: text));
                     ScaffoldMessenger.of(context)
                       ..hideCurrentSnackBar()
                       ..showSnackBar(
-                        const SnackBar(
-                          content: Text('Copied to clipboard'),
+                        SnackBar(
+                          content: Text(l10n.copiedToClipboardSnack),
                           behavior: SnackBarBehavior.floating,
-                          duration: Duration(seconds: 3),
+                          duration: const Duration(seconds: 3),
                         ),
                       );
                   },
                   icon: const Icon(Icons.copy_rounded, size: 17),
-                  label: const Text('Copy Result'),
+                  label: Text(l10n.copyResultButton),
                 ),
                 FilledButton.icon(
                   key: const Key('view_on_calendar_button'),
@@ -648,7 +710,7 @@ class _ResultCard extends StatelessWidget {
                     context.read<NavigationCubit>().select(AppDestination.home);
                   },
                   icon: const Icon(Icons.calendar_month_rounded, size: 17),
-                  label: const Text('View on Calendar'),
+                  label: Text(l10n.viewOnCalendarButton),
                 ),
               ],
             ),

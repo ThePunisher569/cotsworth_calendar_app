@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../features/settings/data/legal_content.dart';
 import '../../features/settings/presentation/widgets/legal_info_dialog.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Compact cross-platform application footer featuring a crisp vector GitHub
 /// link, inline legal links (`T&C • Privacy • License`), and creator credit.
@@ -43,6 +44,7 @@ class AppFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final captionStyle = theme.textTheme.bodySmall?.copyWith(
       fontSize: compact ? 11 : 12,
@@ -76,13 +78,13 @@ class AppFooter extends StatelessWidget {
           runSpacing: 4,
           children: [
             Tooltip(
-              message: 'GitHub • @ThePunisher569',
+              message: l10n.footerGitHubTooltip,
               child: InkWell(
                 key: const Key('footer_github_button'),
                 borderRadius: BorderRadius.circular(999),
                 onTap: () => _launchGitHub(context),
                 child: Padding(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsetsDirectional.all(6),
                   child: CustomPaint(
                     size: Size.square(compact ? 16 : 18),
                     painter: _GitHubMarkPainter(
@@ -93,7 +95,7 @@ class AppFooter extends StatelessWidget {
               ),
             ),
             Text(
-              'Cotsworth Calendar • Built by Aatif',
+              l10n.footerBuiltBy,
               style: captionStyle,
               textAlign: TextAlign.center,
             ),
@@ -103,7 +105,7 @@ class AppFooter extends StatelessWidget {
               children: [
                 _FooterLink(
                   key: const Key('footer_terms_link'),
-                  label: 'T&C',
+                  label: l10n.footerTermsShort,
                   style: captionStyle,
                   onTap: () => LegalInfoDialog.show(
                     context,
@@ -113,7 +115,7 @@ class AppFooter extends StatelessWidget {
                 Text(' · ', style: captionStyle),
                 _FooterLink(
                   key: const Key('footer_privacy_link'),
-                  label: 'Privacy',
+                  label: l10n.footerPrivacyShort,
                   style: captionStyle,
                   onTap: () => LegalInfoDialog.show(
                     context,
@@ -123,7 +125,7 @@ class AppFooter extends StatelessWidget {
                 Text(' · ', style: captionStyle),
                 _FooterLink(
                   key: const Key('footer_license_link'),
-                  label: 'License',
+                  label: l10n.footerLicenseShort,
                   style: captionStyle,
                   onTap: () => LegalInfoDialog.show(
                     context,

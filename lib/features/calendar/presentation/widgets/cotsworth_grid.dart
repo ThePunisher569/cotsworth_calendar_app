@@ -5,9 +5,13 @@ import '../../../../core/calendar_engine/cotsworth_converter.dart';
 import '../../../../core/calendar_engine/cotsworth_date.dart';
 import '../../../../core/calendar_engine/cotsworth_extensions.dart';
 import '../../../../core/calendar_engine/cotsworth_month.dart';
+import '../../../../core/l10n/calendar_l10n_extensions.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/motion_cubit.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/smooth_page_transitions.dart';
+import '../../../settings/domain/entities/app_settings.dart';
+import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../bloc/calendar_bloc.dart';
 import '../bloc/calendar_state.dart';
 import 'day_cell.dart';
@@ -26,8 +30,6 @@ class CotsworthGrid extends StatefulWidget {
 }
 
 class _CotsworthGridState extends State<CotsworthGrid> {
-  static const _weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-
   int? _cachedYear;
   CotsworthMonth? _cachedMonth;
   late List<({RegularCotsworthDate cotsworth, DateTime gregorian})> _cachedDays;
@@ -47,7 +49,12 @@ class _CotsworthGridState extends State<CotsworthGrid> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final settings = SettingsCubit.of(context);
     final reduceMotion = MotionCubit.shouldReduceMotion(context);
+    final weekdays = CotsworthDateL10n.weekdayInitials(l10n);
+    final isSpacious = settings.gridDensity == CalendarGridDensity.spacious;
+    final spacing = isSpacious ? 6.0 : 4.0;
 
     return BlocBuilder<CalendarBloc, CalendarState>(
       builder: (context, state) {
@@ -60,7 +67,7 @@ class _CotsworthGridState extends State<CotsworthGrid> {
             Padding(
               padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),
               child: Row(
-                children: _weekdays
+                children: weekdays
                     .map(
                       (d) => Expanded(
                         child: Center(
@@ -70,7 +77,9 @@ class _CotsworthGridState extends State<CotsworthGrid> {
                               theme.textTheme.labelSmall?.copyWith(
                                 fontWeight: FontWeight.w600,
                                 fontSize: 12,
-                                letterSpacing: 0.4,
+                                letterSpacing: settings.localeCode.isRtl
+                                    ? 0.0
+                                    : 0.4,
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
                             ),
@@ -100,8 +109,8 @@ class _CotsworthGridState extends State<CotsworthGrid> {
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 7,
                       childAspectRatio: aspectRatio,
-                      crossAxisSpacing: 4,
-                      mainAxisSpacing: 4,
+                      crossAxisSpacing: spacing,
+                      mainAxisSpacing: spacing,
                     ),
                     itemCount: 28,
                     itemBuilder: (context, index) {

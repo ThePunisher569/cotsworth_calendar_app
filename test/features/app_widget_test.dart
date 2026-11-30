@@ -3,10 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:cotsworth_calendar_app/app.dart';
+import 'package:cotsworth_calendar_app/core/astronomy/astronomy_service.dart';
+import 'package:cotsworth_calendar_app/core/calendar_engine/cotsworth_converter.dart';
 import 'package:cotsworth_calendar_app/core/calendar_engine/cotsworth_month.dart';
 import 'package:cotsworth_calendar_app/core/storage/local_storage_service.dart';
 import 'package:cotsworth_calendar_app/features/calendar/presentation/widgets/cotsworth_grid.dart';
 import 'package:cotsworth_calendar_app/features/calendar/presentation/widgets/sky_hero_card.dart';
+import 'package:cotsworth_calendar_app/features/intro/intro_screen.dart';
 import 'package:cotsworth_calendar_app/features/splash/splash_screen.dart';
 import 'package:cotsworth_calendar_app/shared/widgets/cotsworth_logo.dart';
 
@@ -155,7 +158,7 @@ void main() {
       (tester) async {
         await pumpApp(tester, loggedIn: true);
 
-        await tester.tap(find.text('Convert'));
+        await tester.tap(find.text('Converter'));
         await tester.pumpAndSettle();
 
         await tester.enterText(
@@ -210,8 +213,8 @@ void main() {
         expect(find.text('Open in Converter'), findsNothing);
         expect(find.text('Gregorian ↔ Cotsworth Converter'), findsOneWidget);
 
-        // Open Year View and verify mini-month overview renders SOL and DEC
-        await tester.tap(find.text('Year View'));
+        // Open Year Overview and verify mini-month overview renders SOL and DEC
+        await tester.tap(find.text('Year Overview'));
         await tester.pumpAndSettle();
         expect(find.text('SOL'), findsOneWidget);
         expect(find.text('DEC'), findsOneWidget);
@@ -360,7 +363,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(copiedClipboard, isNotNull);
         expect(copiedClipboard, contains('Actual Calendar Date -> '));
-        expect(copiedClipboard, contains('\n13-Months Calendar equivalent '));
+        expect(copiedClipboard, contains('\n\n13-Months Calendar Date -> '));
       },
     );
 
@@ -396,8 +399,8 @@ void main() {
         await tester.tapAt(const Offset(10, 100));
         await tester.pumpAndSettle();
 
-        // Mobile Convert -> standard AppBar with static logo
-        await tester.tap(find.text('Convert'));
+        // Mobile Converter -> standard AppBar with static logo
+        await tester.tap(find.text('Converter'));
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('home_sliver_appbar')), findsNothing);
         final convertLogo = tester.widget<CotsworthLogo>(
@@ -424,6 +427,126 @@ void main() {
         );
         expect(desktopAppBarLogo.animate, isFalse);
         expect(find.text('13-Months Calendar'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'selecting different Cotsworth cells updates SkyHeroCard Moon illustration and highlights Full Moon cells & details',
+      (tester) async {
+        final storage = InMemoryLocalStorageService(
+          guestLoggedIn: true,
+          reduceMotion: true,
+        );
+        // Find a month with a Full Moon day and open it directly.
+        final novemberDays = CotsworthConverter.getMonthDays(
+          2026,
+          CotsworthMonth.november,
+        );
+        final fullMoonEntry = novemberDays.firstWhere(
+          (d) => AstronomyService.isFullMoonDay(d.gregorian),
+        );
+        final nonFullMoonEntry = novemberDays.firstWhere(
+          (d) =>
+              d.cotsworth.day != fullMoonEntry.cotsworth.day &&
+              (d.cotsworth.day - fullMoonEntry.cotsworth.day).abs() >= 10,
+        );
+        await storage.saveLastViewedMonth(2026, CotsworthMonth.november.number);
+
+        tester.view.physicalSize = const Size(1440, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          CotsworthApp(
+            key: UniqueKey(),
+            storage: storage,
+            showSplash: false,
+            enableAutoSkyFetch: false,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Month grid highlights the Full Moon cell badge.
+        expect(find.byKey(const Key('full_moon_cell_badge')), findsOneWidget);
+
+        // Select the Full Moon day -> Moon illustration updates + Purnima detail card animates in.
+        await tester.tap(find.text('${fullMoonEntry.cotsworth.day}'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('sky_moon_illustration')), findsOneWidget);
+        expect(find.byKey(const Key('full_moon_detail_card')), findsOneWidget);
+        final fullMoonPaintKey = tester
+            .widget<CustomPaint>(
+              find
+                  .descendant(
+                    of: find.byKey(const Key('sky_moon_illustration')),
+                    matching: find.byType(CustomPaint),
+                  )
+                  .last,
+            )
+            .key;
+
+        // Select another day 10+ days apart -> Moon phase illustration updates to a different fraction.
+        await tester.tap(find.text('${nonFullMoonEntry.cotsworth.day}'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('full_moon_detail_card')), findsNothing);
+        final otherDayPaintKey = tester
+            .widget<CustomPaint>(
+              find
+                  .descendant(
+                    of: find.byKey(const Key('sky_moon_illustration')),
+                    matching: find.byType(CustomPaint),
+                  )
+                  .last,
+            )
+            .key;
+        expect(otherDayPaintKey, isNot(equals(fullMoonPaintKey)));
+      },
+    );
+
+    testWidgets(
+      'first launch shows IntroScreen (Overview, Use Cases, Audience, Benefits) and marks hasSeenIntro',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final storage = InMemoryLocalStorageService(
+          guestLoggedIn: false,
+          reduceMotion: true,
+          hasSeenIntro: false,
+        );
+        await tester.pumpWidget(
+          CotsworthApp(
+            key: UniqueKey(),
+            storage: storage,
+            showSplash: false,
+            enableAutoSkyFetch: false,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(IntroScreen), findsOneWidget);
+        expect(find.text('What You Are Seeing'), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('intro_next_button')));
+        await tester.pumpAndSettle();
+        expect(find.text('Practical Real-World Use Cases'), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('intro_next_button')));
+        await tester.pumpAndSettle();
+        expect(find.text('Who This App Is Built For'), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('intro_next_button')));
+        await tester.pumpAndSettle();
+        expect(find.text('Key Benefits at a Glance'), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('intro_get_started_button')));
+        await tester.pumpAndSettle();
+        expect(storage.hasSeenIntro, isTrue);
+        expect(find.byType(IntroScreen), findsNothing);
+        expect(find.text('Sign In'), findsAtLeastNWidgets(1));
       },
     );
   });

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/motion_cubit.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Smoothly animated lunar cycle logo for the Cotsworth 13-Months Calendar.
 ///
@@ -17,13 +18,13 @@ class CotsworthLogo extends StatefulWidget {
     this.size = 40,
     this.showWordmark = false,
     this.animate = true,
-    this.title = '13-Months Calendar',
+    this.title,
   });
 
   final double size;
   final bool showWordmark;
   final bool animate;
-  final String title;
+  final String? title;
 
   @override
   State<CotsworthLogo> createState() => _CotsworthLogoState();
@@ -79,6 +80,7 @@ class _CotsworthLogoState extends State<CotsworthLogo>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
     final badge = RepaintBoundary(
@@ -111,16 +113,15 @@ class _CotsworthLogoState extends State<CotsworthLogo>
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                widget.title,
+                widget.title ?? l10n.appTitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
-                  letterSpacing: -0.2,
                 ),
               ),
               Text(
-                '13 × 28 Cycle',
+                l10n.appSubtitleShort,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.labelSmall?.copyWith(
