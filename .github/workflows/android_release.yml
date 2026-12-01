@@ -69,7 +69,6 @@ jobs:
             printf '%s\n' "$ENV_FILE" > .env
           else
             printf '%s\n' \
-              "FIREBASE_SERVICE_ACCOUNT=$FIREBASE_SERVICE_ACCOUNT" \
               "FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID" \
               "FIREBASE_MESSAGING_SENDER_ID=$FIREBASE_MESSAGING_SENDER_ID" \
               "FIREBASE_AUTH_DOMAIN=$FIREBASE_AUTH_DOMAIN" \
