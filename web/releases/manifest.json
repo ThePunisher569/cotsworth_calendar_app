@@ -18,8 +18,8 @@
     },
     "android": {
       "label": "Android",
-      "format": "APK / Play App Bundle (.apk / .aab)",
-      "url": "https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest",
+      "format": "GitHub Release APK (.apk)",
+      "url": "https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest/download/app-release.apk",
       "minVersion": "Android 6.0+"
     },
     "ios": {

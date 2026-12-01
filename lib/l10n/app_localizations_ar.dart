@@ -1276,7 +1276,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get platformOpenWeb => 'تطبيق الويب (Firebase Hosting)';
 
   @override
-  String get platformDownloadAndroid => 'Android (APK / AAB)';
+  String get platformDownloadAndroid => 'Android (APK)';
 
   @override
   String get platformDownloadIos => 'iOS (حزمة IPA)';

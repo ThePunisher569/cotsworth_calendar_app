@@ -434,7 +434,7 @@
   "platformWebLinkCopied": "网页版链接已复制到剪贴板",
   "platformOpenIntroWeb": "打开网页介绍页",
   "platformOpenWeb": "网页版 (Firebase Hosting)",
-  "platformDownloadAndroid": "Android (APK / AAB)",
+  "platformDownloadAndroid": "Android (APK)",
   "platformDownloadIos": "iOS (IPA 安装包)",
   "platformDownloadWindows": "Windows (x64 桌面版)",
   "platformDownloadMacos": "macOS (通用应用)",

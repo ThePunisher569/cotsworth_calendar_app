@@ -116,7 +116,7 @@ class PlatformDownloadsDialog extends StatelessWidget {
             platform: AppDistributionPlatform.android,
             icon: Icons.android_rounded,
             label: l10n.platformDownloadAndroid,
-            subtitle: 'APK / App Bundle',
+            subtitle: 'GitHub Release (.apk)',
             url: AppConstants.githubReleasesUrl,
           ),
           (

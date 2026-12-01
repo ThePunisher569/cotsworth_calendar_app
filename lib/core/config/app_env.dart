@@ -56,6 +56,21 @@ abstract final class AppEnv {
     'FIREBASE_WINDOWS_MEASUREMENT_ID',
   );
 
+  // ─── Firebase App Check & Fraud Protection ──────────────────────
+  static const recaptchaEnterpriseSiteKey = String.fromEnvironment(
+    'RECAPTCHA_ENTERPRISE_SITE_KEY',
+  );
+  static const appCheckDebugEnabled = bool.fromEnvironment(
+    'APP_CHECK_DEBUG_ENABLED',
+    defaultValue: false,
+  );
+  static const appCheckWebDebugToken = String.fromEnvironment(
+    'APP_CHECK_WEB_DEBUG_TOKEN',
+  );
+  static const appCheckWindowsDebugToken = String.fromEnvironment(
+    'APP_CHECK_WINDOWS_DEBUG_TOKEN',
+  );
+
   // ─── App / Backend Runtime Controls ──────────────────────────────
   static const appPublicBaseUrl = String.fromEnvironment(
     'APP_PUBLIC_BASE_URL',

@@ -434,7 +434,7 @@
   "platformWebLinkCopied": "Link do aplicativo web copiado",
   "platformOpenIntroWeb": "Abrir Página de Introdução Web",
   "platformOpenWeb": "Web App (Firebase Hosting)",
-  "platformDownloadAndroid": "Android (APK / AAB)",
+  "platformDownloadAndroid": "Android (APK)",
   "platformDownloadIos": "iOS (Pacote IPA)",
   "platformDownloadWindows": "Windows (Desktop x64)",
   "platformDownloadMacos": "macOS (App Universal)",

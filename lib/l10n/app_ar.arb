@@ -434,7 +434,7 @@
   "platformWebLinkCopied": "تم نسخ رابط تطبيق الويب إلى الحافظة",
   "platformOpenIntroWeb": "فتح صفحة التعريف بالويب",
   "platformOpenWeb": "تطبيق الويب (Firebase Hosting)",
-  "platformDownloadAndroid": "Android (APK / AAB)",
+  "platformDownloadAndroid": "Android (APK)",
   "platformDownloadIos": "iOS (حزمة IPA)",
   "platformDownloadWindows": "Windows (سطح المكتب x64)",
   "platformDownloadMacos": "macOS (تطبيق شامل)",

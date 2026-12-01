@@ -1283,7 +1283,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get platformOpenWeb => 'वेब ॲप (Firebase Hosting)';
 
   @override
-  String get platformDownloadAndroid => 'Android (APK / AAB)';
+  String get platformDownloadAndroid => 'Android (APK)';
 
   @override
   String get platformDownloadIos => 'iOS (IPA पॅकेज)';

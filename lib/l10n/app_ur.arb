@@ -434,7 +434,7 @@
   "platformWebLinkCopied": "ویب ایپ لنک کلپ بورڈ پر کاپی ہو گیا",
   "platformOpenIntroWeb": "ویب تعارفی صفحہ کھولیں",
   "platformOpenWeb": "ویب ایپ (Firebase Hosting)",
-  "platformDownloadAndroid": "Android (APK / AAB)",
+  "platformDownloadAndroid": "Android (APK)",
   "platformDownloadIos": "iOS (IPA آرکائیو)",
   "platformDownloadWindows": "Windows (x64 ڈیسک ٹاپ)",
   "platformDownloadMacos": "macOS (یونیورسل ایپ)",

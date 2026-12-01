@@ -515,7 +515,7 @@
   "platformWebLinkCopied": "Web app link copied to clipboard",
   "platformOpenIntroWeb": "Open Web Introduction Page",
   "platformOpenWeb": "Web App (Firebase Hosting)",
-  "platformDownloadAndroid": "Android (APK / AAB)",
+  "platformDownloadAndroid": "Android (APK)",
   "platformDownloadIos": "iOS (IPA Archive)",
   "platformDownloadWindows": "Windows (x64 Desktop)",
   "platformDownloadMacos": "macOS (Universal App)",

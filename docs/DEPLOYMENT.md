@@ -56,6 +56,7 @@ Configure these under **GitHub → Settings → Secrets and variables → Action
 | `FIREBASE_ANDROID_APP_ID` | Optional Android release `--dart-define` |
 | `GOOGLE_SERVICES_JSON` | Base64-encoded `android/app/google-services.json` (for Android CI APK builds) |
 | `GOOGLE_SERVICE_INFO_PLIST` | Base64-encoded `GoogleService-Info.plist` (for macOS/iOS tagged releases) |
+| `RECAPTCHA_ENTERPRISE_SITE_KEY` | Web App Check reCAPTCHA Enterprise site key passed to `firebase_app_check` |
 | `ENV_FILE` | Optional full `.env` block used directly by `.github/workflows/android_release.yml` (`--dart-define-from-file=.env`) |
 
 Never commit `.env`, `*service-account*.json`, signing keystores (`.jks`, `.keystore`, `.p12`), `android/key.properties`, or `GoogleService-Info.plist`.
@@ -67,8 +68,11 @@ Never commit `.env`, `*service-account*.json`, signing keystores (`.jks`, `.keys
 1. **Authentication → Settings → Authorized domains:**
    - Ensure `cotsworth-calendar-app.web.app` and `cotsworth-calendar-app.firebaseapp.com` are listed.
    - Remove legacy `thepunisher569.github.io` once redirect traffic settles.
-2. **Firebase App Check:**
-   - Register the Web app under **reCAPTCHA Enterprise** and whitelist `cotsworth-calendar-app.web.app`.
+2. **Firebase App Check & Fraud Protection:**
+   - **Web:** Register the Web app under **reCAPTCHA Enterprise**, whitelist `cotsworth-calendar-app.web.app`, and pass `RECAPTCHA_ENTERPRISE_SITE_KEY` in `.env` / CI secrets.
+   - **Android APK (GitHub Releases):** `android_release.yml` builds and publishes `build/app/outputs/flutter-apk/app-release.apk` directly to GitHub Releases. If enforcing App Check on Android, register your APK signing certificate SHA-256 in Firebase Console (or keep Android un-enforced for direct sideloaded APKs).
+   - **Apple (iOS/macOS):** Enable App Attest / DeviceCheck in Firebase Console (`AppleAppAttestWithDeviceCheckFallbackProvider`).
+   - **Security Rules:** Deploy `firestore.rules` and `storage.rules` (`firebase deploy --only firestore:rules,storage`).
 3. **Cloud Storage CORS (`gsutil cors set`):**
    - Allow origins `https://cotsworth-calendar-app.web.app` and `https://cotsworth-calendar-app.firebaseapp.com`.
 4. **GitHub Pages Source (Repository Settings → Pages):**

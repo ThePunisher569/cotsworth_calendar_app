@@ -434,7 +434,7 @@
   "platformWebLinkCopied": "वेब ॲप लिंक क्लिपबोर्डवर कॉपी केली",
   "platformOpenIntroWeb": "वेब परिचय पृष्ठ उघडा",
   "platformOpenWeb": "वेब ॲप (Firebase Hosting)",
-  "platformDownloadAndroid": "Android (APK / AAB)",
+  "platformDownloadAndroid": "Android (APK)",
   "platformDownloadIos": "iOS (IPA पॅकेज)",
   "platformDownloadWindows": "Windows (x64 डेस्कटॉप)",
   "platformDownloadMacos": "macOS (युनिव्हर्सल ॲप)",

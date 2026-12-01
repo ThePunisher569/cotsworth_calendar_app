@@ -1278,7 +1278,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get platformOpenWeb => 'ویب ایپ (Firebase Hosting)';
 
   @override
-  String get platformDownloadAndroid => 'Android (APK / AAB)';
+  String get platformDownloadAndroid => 'Android (APK)';
 
   @override
   String get platformDownloadIos => 'iOS (IPA آرکائیو)';

@@ -1230,7 +1230,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get platformOpenWeb => '网页版 (Firebase Hosting)';
 
   @override
-  String get platformDownloadAndroid => 'Android (APK / AAB)';
+  String get platformDownloadAndroid => 'Android (APK)';
 
   @override
   String get platformDownloadIos => 'iOS (IPA 安装包)';

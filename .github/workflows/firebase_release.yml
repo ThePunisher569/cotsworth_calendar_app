@@ -104,6 +104,7 @@ jobs:
             --dart-define=FIREBASE_WEB_API_KEY=${{ secrets.FIREBASE_WEB_API_KEY }} \
             --dart-define=FIREBASE_WEB_APP_ID=${{ secrets.FIREBASE_WEB_APP_ID }} \
             --dart-define=FIREBASE_WEB_MEASUREMENT_ID=${{ secrets.FIREBASE_WEB_MEASUREMENT_ID }} \
+            --dart-define=RECAPTCHA_ENTERPRISE_SITE_KEY=${{ secrets.RECAPTCHA_ENTERPRISE_SITE_KEY }} \
             --dart-define=APP_PUBLIC_BASE_URL=${{ secrets.APP_PUBLIC_BASE_URL || 'https://cotsworth-calendar-app.web.app' }} \
             --dart-define=FIRESTORE_USERS_COLLECTION=${{ secrets.FIRESTORE_USERS_COLLECTION || 'users' }} \
             --dart-define=AUTH_ALLOW_GUEST_MODE=${{ secrets.AUTH_ALLOW_GUEST_MODE || 'true' }} \

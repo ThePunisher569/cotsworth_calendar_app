@@ -2457,7 +2457,7 @@ abstract class AppLocalizations {
   /// No description provided for @platformDownloadAndroid.
   ///
   /// In en, this message translates to:
-  /// **'Android (APK / AAB)'**
+  /// **'Android (APK)'**
   String get platformDownloadAndroid;
 
   /// No description provided for @platformDownloadIos.
