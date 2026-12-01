@@ -46,7 +46,7 @@
         ]
       },
       {
-        "source": "/@(index.html|flutter_service_worker.js|manifest.json|version.json|intro.html)",
+        "source": "/@(index.html|flutter_service_worker.js|manifest.json|version.json)",
         "headers": [
           { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
         ]

@@ -8,8 +8,9 @@ abstract final class AppConstants {
   static const String firebaseMirrorUrl =
       'https://cotsworth-calendar-app.firebaseapp.com';
 
-  /// Public showcase & introduction landing page hosted alongside the app.
-  static const String introWebUrl = '$webAppUrl/intro.html';
+  /// Public Tailwind CSS showcase & introduction page hosted on GitHub Pages.
+  static const String introWebUrl =
+      'https://thepunisher569.github.io/cotsworth_calendar_app/';
 
   /// Firebase Hosting project identifier.
   static const String firebaseProjectId = 'cotsworth-calendar-app';

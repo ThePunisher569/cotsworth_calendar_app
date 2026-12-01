@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>13-Months Calendar · Cotsworth International Fixed Calendar</title>
   <meta name="description" content="Perpetual 13-month, 28-day International Fixed (Cotsworth) Calendar with live celestial moon phases, instant Gregorian date conversion, and cross-platform Firebase sync." />
-  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -57,8 +57,8 @@
   <!-- Top Navigation -->
   <header class="sticky top-0 z-50 border-b border-white/10 bg-cosmic-950/80 backdrop-blur-xl">
     <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-      <a href="/" class="flex items-center gap-3 group">
-        <img src="/icons/Icon-192.png" alt="13-Months Calendar logo" class="h-10 w-10 rounded-xl shadow-lg shadow-amber-500/20 ring-1 ring-amber-300/30 transition group-hover:scale-105" />
+      <a href="https://cotsworth-calendar-app.web.app/" class="flex items-center gap-3 group">
+        <img src="icons/Icon-192.png" alt="13-Months Calendar logo" class="h-10 w-10 rounded-xl shadow-lg shadow-amber-500/20 ring-1 ring-amber-300/30 transition group-hover:scale-105" />
         <div>
           <p class="text-sm font-bold tracking-tight text-white">13-Months Calendar</p>
           <p class="text-[11px] uppercase tracking-widest text-amber-300/90">Cotsworth Fixed System</p>
@@ -135,7 +135,7 @@
             <div class="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-amber-400/15 blur-2xl"></div>
             <div class="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
               <div class="flex items-center gap-3">
-                <img src="/icons/Icon-192.png" alt="Cotsworth Cosmic Mark" class="h-14 w-14 rounded-2xl ring-1 ring-amber-300/40 shadow-lg" />
+                <img src="icons/Icon-192.png" alt="Cotsworth Cosmic Mark" class="h-14 w-14 rounded-2xl ring-1 ring-amber-300/40 shadow-lg" />
                 <div>
                   <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">Live Today Preview</span>
                   <h2 id="preview-cotsworth-title" class="text-xl font-extrabold text-white">Cotsworth Calendar</h2>
@@ -287,7 +287,7 @@
   <footer class="border-t border-white/10 bg-cosmic-950/90 py-8">
     <div class="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6 text-xs text-slate-400">
       <div class="flex items-center gap-2.5">
-        <img src="/icons/Icon-192.png" alt="Logo" class="h-6 w-6 rounded-md" />
+        <img src="icons/Icon-192.png" alt="Logo" class="h-6 w-6 rounded-md" />
         <span>13-Months Cotsworth Calendar · Built by <strong class="text-slate-200">Aatif (ThePunisher569)</strong></span>
       </div>
       <div class="flex flex-wrap items-center gap-4">
@@ -374,7 +374,7 @@
       }
 
       renderCards(fallbackPlatforms);
-      fetch('/releases/manifest.json')
+      fetch('releases/manifest.json')
         .then(r => r.ok ? r.json() : null)
         .then(data => {
           if (!data || !data.platforms) return;

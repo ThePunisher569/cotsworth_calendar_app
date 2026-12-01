@@ -1,4 +1,4 @@
-name: Test, Firebase Hosting & Multi-Platform Releases
+name: Test, GitHub Pages Intro & Firebase App Hosting
 
 on:
   push:
@@ -13,6 +13,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
   pull-requests: write
 
 concurrency:
@@ -48,9 +50,31 @@ jobs:
       - name: Run unit & widget tests
         run: flutter test
 
+  deploy_intro_gh_pages:
+    name: Deploy Tailwind Intro Page to GitHub Pages
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+    needs: quality_gate
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Upload GitHub Pages artifact (Intro Showcase)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/gh_pages
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
   deploy_web_firebase:
-    name: Build Wasm Web & Deploy to Firebase Hosting
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    name: Build Flutter Web App & Deploy to Firebase Hosting
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     needs: quality_gate
     runs-on: ubuntu-latest
 
@@ -85,16 +109,27 @@ jobs:
             --dart-define=AUTH_ALLOW_GUEST_MODE=${{ secrets.AUTH_ALLOW_GUEST_MODE || 'true' }} \
             --dart-define=AUTH_MIN_PASSWORD_LENGTH=${{ secrets.AUTH_MIN_PASSWORD_LENGTH || '6' }}
 
+      - name: Check Firebase service account secret availability
+        id: firebase_auth
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -n "$FIREBASE_SA" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy PR Preview Channel to Firebase Hosting
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.firebase_auth.outputs.configured == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: cotsworth-calendar-app
 
-      - name: Deploy Production Live Site to Firebase Hosting
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      - name: Deploy Live Flutter Web App to Firebase Hosting
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
@@ -130,8 +165,12 @@ jobs:
           sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
 
       - name: Restore optional google-services.json
-        if: secrets.GOOGLE_SERVICES_JSON != ''
-        run: echo "${{ secrets.GOOGLE_SERVICES_JSON }}" | base64 --decode > android/app/google-services.json
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            echo "$GOOGLE_SERVICES_JSON" | base64 --decode > android/app/google-services.json
+          fi
 
       - name: Build Android APK & AAB + Linux x64
         run: |
@@ -211,10 +250,13 @@ jobs:
           cache: true
 
       - name: Restore optional GoogleService-Info.plist
-        if: secrets.GOOGLE_SERVICE_INFO_PLIST != ''
+        env:
+          GOOGLE_SERVICE_INFO_PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
         run: |
-          echo "${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}" | base64 --decode > ios/Runner/GoogleService-Info.plist
-          cp ios/Runner/GoogleService-Info.plist macos/Runner/GoogleService-Info.plist
+          if [ -n "$GOOGLE_SERVICE_INFO_PLIST" ]; then
+            echo "$GOOGLE_SERVICE_INFO_PLIST" | base64 --decode > ios/Runner/GoogleService-Info.plist
+            cp ios/Runner/GoogleService-Info.plist macos/Runner/GoogleService-Info.plist
+          fi
 
       - name: Build macOS & unsigned iOS archive
         run: |
@@ -235,7 +277,6 @@ jobs:
     name: Publish Tagged Multi-Platform GitHub Release
     if: startsWith(github.ref, 'refs/tags/v')
     needs:
-      - deploy_web_firebase
       - build_android_linux_release
       - build_windows_release
       - build_apple_release

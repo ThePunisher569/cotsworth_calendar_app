@@ -18,7 +18,7 @@ void main() {
       );
       expect(
         AppConstants.introWebUrl,
-        'https://cotsworth-calendar-app.web.app/intro.html',
+        'https://thepunisher569.github.io/cotsworth_calendar_app/',
       );
       expect(AppConstants.firebaseProjectId, 'cotsworth-calendar-app');
       expect(
@@ -28,8 +28,14 @@ void main() {
     });
 
     test(
-      'firebase.json, .firebaserc, and web/releases/manifest.json are valid',
+      'firebase.json, .firebaserc, gh_pages intro, and manifest are valid',
       () {
+        expect(File('web/intro.html').existsSync(), isFalse);
+        expect(File('docs/gh_pages/index.html').existsSync(), isTrue);
+        expect(
+          File('docs/gh_pages/releases/manifest.json').existsSync(),
+          isTrue,
+        );
         final firebaserc = jsonDecode(
           File('.firebaserc').readAsStringSync(),
         ) as Map<String, dynamic>;
