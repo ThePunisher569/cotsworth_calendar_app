@@ -54,8 +54,9 @@ Configure these under **GitHub → Settings → Secrets and variables → Action
 | `FIREBASE_WEB_MEASUREMENT_ID` | Google Analytics measurement ID |
 | `FIREBASE_ANDROID_API_KEY` | Optional Android release `--dart-define` |
 | `FIREBASE_ANDROID_APP_ID` | Optional Android release `--dart-define` |
-| `GOOGLE_SERVICES_JSON` | Base64-encoded `android/app/google-services.json` (for tagged releases) |
+| `GOOGLE_SERVICES_JSON` | Base64-encoded `android/app/google-services.json` (for Android CI APK builds) |
 | `GOOGLE_SERVICE_INFO_PLIST` | Base64-encoded `GoogleService-Info.plist` (for macOS/iOS tagged releases) |
+| `ENV_FILE` | Optional full `.env` block used directly by `.github/workflows/android_release.yml` (`--dart-define-from-file=.env`) |
 
 Never commit `.env`, `*service-account*.json`, signing keystores (`.jks`, `.keystore`, `.p12`), `android/key.properties`, or `GoogleService-Info.plist`.
 
