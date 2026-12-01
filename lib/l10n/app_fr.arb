@@ -424,5 +424,19 @@
   "specialIntercalaryEyebrow": "JOUR FÉRIÉ INTERCALAIRE MONDIAL",
   "specialYearDayDescription": "Le Jour de l'an suit le 28 décembre à la fin de chaque année Cotsworth, hors semaine de 7 jours afin que le 1er janvier soit toujours dimanche.",
   "specialLeapDayDescription": "Le Jour bissextile suit le 28 juin lors des années bissextiles, préservant l'alignement perpétuel dimanche–samedi pour Sol et les mois suivants.",
-  "specialOutOfWeekLabel": "Hors Semaine de 7 Jours"
+  "specialOutOfWeekLabel": "Hors Semaine de 7 Jours",
+
+  "footerDownloadsShort": "Téléchargements",
+  "settingsPlatformDownloads": "Applications & Téléchargements",
+  "platformDownloadsTitle": "Obtenir le Calendrier Cotsworth",
+  "platformDownloadsSubtitle": "Accessible partout — application Web Wasm sur Firebase Hosting ou versions natives mobile et bureau.",
+  "platformCopyWebLink": "Copier le lien Web",
+  "platformWebLinkCopied": "Lien de l'application Web copié",
+  "platformOpenIntroWeb": "Ouvrir la page de présentation",
+  "platformOpenWeb": "Application Web (Firebase Hosting)",
+  "platformDownloadAndroid": "Android (APK / AAB)",
+  "platformDownloadIos": "iOS (Archive IPA)",
+  "platformDownloadWindows": "Windows (Bureau x64)",
+  "platformDownloadMacos": "macOS (App Universelle)",
+  "platformDownloadLinux": "Linux (Paquet GTK x64)"
 }

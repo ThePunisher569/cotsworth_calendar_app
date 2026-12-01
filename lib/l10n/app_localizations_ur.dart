@@ -1251,4 +1251,44 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get specialOutOfWeekLabel => 'ہفتے کے ۷ دنوں سے باہر';
+
+  @override
+  String get footerDownloadsShort => 'ڈاؤن لوڈز';
+
+  @override
+  String get settingsPlatformDownloads => 'ایپس اور ڈاؤن لوڈز';
+
+  @override
+  String get platformDownloadsTitle => 'کوٹس ورتھ کیلنڈر حاصل کریں';
+
+  @override
+  String get platformDownloadsSubtitle =>
+      'ہر جگہ چلائیں — Firebase Hosting پر لائیو ویب ایپ یا موبائل اور ڈیسک ٹاپ کے لیے مقامی ریلیزز۔';
+
+  @override
+  String get platformCopyWebLink => 'ویب ایپ لنک کاپی کریں';
+
+  @override
+  String get platformWebLinkCopied => 'ویب ایپ لنک کلپ بورڈ پر کاپی ہو گیا';
+
+  @override
+  String get platformOpenIntroWeb => 'ویب تعارفی صفحہ کھولیں';
+
+  @override
+  String get platformOpenWeb => 'ویب ایپ (Firebase Hosting)';
+
+  @override
+  String get platformDownloadAndroid => 'Android (APK / AAB)';
+
+  @override
+  String get platformDownloadIos => 'iOS (IPA آرکائیو)';
+
+  @override
+  String get platformDownloadWindows => 'Windows (x64 ڈیسک ٹاپ)';
+
+  @override
+  String get platformDownloadMacos => 'macOS (یونیورسل ایپ)';
+
+  @override
+  String get platformDownloadLinux => 'Linux (x64 GTK بنڈل)';
 }

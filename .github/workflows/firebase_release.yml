@@ -1,0 +1,254 @@
+name: Test, Firebase Hosting & Multi-Platform Releases
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*.*.*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  quality_gate:
+    name: Format, Analyze & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies & generate localizations
+        run: |
+          flutter pub get
+          flutter gen-l10n
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analyze Dart & Flutter code
+        run: flutter analyze
+
+      - name: Run unit & widget tests
+        run: flutter test
+
+  deploy_web_firebase:
+    name: Build Wasm Web & Deploy to Firebase Hosting
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    needs: quality_gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies & generate localizations
+        run: |
+          flutter pub get
+          flutter gen-l10n
+
+      - name: Build Flutter Web (Wasm + Root Base Href)
+        run: |
+          flutter build web --release --wasm --base-href "/" \
+            --dart-define=FIREBASE_PROJECT_ID=${{ secrets.FIREBASE_PROJECT_ID || 'cotsworth-calendar-app' }} \
+            --dart-define=FIREBASE_MESSAGING_SENDER_ID=${{ secrets.FIREBASE_MESSAGING_SENDER_ID }} \
+            --dart-define=FIREBASE_AUTH_DOMAIN=${{ secrets.FIREBASE_AUTH_DOMAIN || 'cotsworth-calendar-app.firebaseapp.com' }} \
+            --dart-define=FIREBASE_STORAGE_BUCKET=${{ secrets.FIREBASE_STORAGE_BUCKET || 'cotsworth-calendar-app.firebasestorage.app' }} \
+            --dart-define=FIREBASE_DATABASE_URL=${{ secrets.FIREBASE_DATABASE_URL }} \
+            --dart-define=FIREBASE_WEB_API_KEY=${{ secrets.FIREBASE_WEB_API_KEY }} \
+            --dart-define=FIREBASE_WEB_APP_ID=${{ secrets.FIREBASE_WEB_APP_ID }} \
+            --dart-define=FIREBASE_WEB_MEASUREMENT_ID=${{ secrets.FIREBASE_WEB_MEASUREMENT_ID }} \
+            --dart-define=APP_PUBLIC_BASE_URL=${{ secrets.APP_PUBLIC_BASE_URL || 'https://cotsworth-calendar-app.web.app' }} \
+            --dart-define=FIRESTORE_USERS_COLLECTION=${{ secrets.FIRESTORE_USERS_COLLECTION || 'users' }} \
+            --dart-define=AUTH_ALLOW_GUEST_MODE=${{ secrets.AUTH_ALLOW_GUEST_MODE || 'true' }} \
+            --dart-define=AUTH_MIN_PASSWORD_LENGTH=${{ secrets.AUTH_MIN_PASSWORD_LENGTH || '6' }}
+
+      - name: Deploy PR Preview Channel to Firebase Hosting
+        if: github.event_name == 'pull_request'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: cotsworth-calendar-app
+
+      - name: Deploy Production Live Site to Firebase Hosting
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          channelId: live
+          projectId: cotsworth-calendar-app
+
+  build_android_linux_release:
+    name: Build Android & Linux Release Artifacts
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    needs: quality_gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Linux GTK build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+
+      - name: Restore optional google-services.json
+        if: secrets.GOOGLE_SERVICES_JSON != ''
+        run: echo "${{ secrets.GOOGLE_SERVICES_JSON }}" | base64 --decode > android/app/google-services.json
+
+      - name: Build Android APK & AAB + Linux x64
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          flutter build apk --release \
+            --dart-define=FIREBASE_PROJECT_ID=${{ secrets.FIREBASE_PROJECT_ID || 'cotsworth-calendar-app' }} \
+            --dart-define=FIREBASE_MESSAGING_SENDER_ID=${{ secrets.FIREBASE_MESSAGING_SENDER_ID }} \
+            --dart-define=FIREBASE_ANDROID_API_KEY=${{ secrets.FIREBASE_ANDROID_API_KEY }} \
+            --dart-define=FIREBASE_ANDROID_APP_ID=${{ secrets.FIREBASE_ANDROID_APP_ID }}
+          flutter build appbundle --release \
+            --dart-define=FIREBASE_PROJECT_ID=${{ secrets.FIREBASE_PROJECT_ID || 'cotsworth-calendar-app' }} \
+            --dart-define=FIREBASE_MESSAGING_SENDER_ID=${{ secrets.FIREBASE_MESSAGING_SENDER_ID }} \
+            --dart-define=FIREBASE_ANDROID_API_KEY=${{ secrets.FIREBASE_ANDROID_API_KEY }} \
+            --dart-define=FIREBASE_ANDROID_APP_ID=${{ secrets.FIREBASE_ANDROID_APP_ID }}
+          flutter build linux --release
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk dist/cotsworth-calendar-android.apk
+          cp build/app/outputs/bundle/release/app-release.aab dist/cotsworth-calendar-android.aab
+          tar -czf dist/cotsworth-calendar-linux-x64.tar.gz -C build/linux/x64/release/bundle .
+
+      - name: Upload Android & Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-android-linux
+          path: dist/*
+
+  build_windows_release:
+    name: Build Windows x64 Release Artifact
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    needs: quality_gate
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Build Windows Release
+        shell: pwsh
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          flutter build windows --release `
+            --dart-define=FIREBASE_PROJECT_ID=${{ secrets.FIREBASE_PROJECT_ID || 'cotsworth-calendar-app' }} `
+            --dart-define=FIREBASE_MESSAGING_SENDER_ID=${{ secrets.FIREBASE_MESSAGING_SENDER_ID }} `
+            --dart-define=FIREBASE_WEB_API_KEY=${{ secrets.FIREBASE_WEB_API_KEY }} `
+            --dart-define=FIREBASE_WEB_APP_ID=${{ secrets.FIREBASE_WEB_APP_ID }}
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath dist\cotsworth-calendar-windows-x64.zip -Force
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: dist/cotsworth-calendar-windows-x64.zip
+
+  build_apple_release:
+    name: Build macOS & iOS Release Artifacts
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    needs: quality_gate
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Restore optional GoogleService-Info.plist
+        if: secrets.GOOGLE_SERVICE_INFO_PLIST != ''
+        run: |
+          echo "${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}" | base64 --decode > ios/Runner/GoogleService-Info.plist
+          cp ios/Runner/GoogleService-Info.plist macos/Runner/GoogleService-Info.plist
+
+      - name: Build macOS & unsigned iOS archive
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          flutter build macos --release
+          flutter build ios --release --no-codesign
+          mkdir -p dist
+          ditto -c -k --sequesterRsrc --keepParent build/macos/Build/Products/Release/cotsworth_calendar_app.app dist/cotsworth-calendar-macos.zip
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: dist/cotsworth-calendar-macos.zip
+
+  publish_github_release:
+    name: Publish Tagged Multi-Platform GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs:
+      - deploy_web_firebase
+      - build_android_linux_release
+      - build_windows_release
+      - build_apple_release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download all platform release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/**/*
+          generate_release_notes: true

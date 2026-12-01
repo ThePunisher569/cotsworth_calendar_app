@@ -592,6 +592,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(IntroScreen), findsOneWidget);
+        expect(find.byKey(const Key('intro_brand_logo')), findsOneWidget);
         expect(find.text('What You Are Seeing'), findsOneWidget);
 
         await tester.tap(find.byKey(const Key('intro_next_button')));

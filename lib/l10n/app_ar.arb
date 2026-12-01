@@ -424,5 +424,19 @@
   "specialIntercalaryEyebrow": "عطلة كبيسة عالمية",
   "specialYearDayDescription": "يأتي يوم السنة بعد ٢٨ ديسمبر في نهاية كل عام كوتسورث، ويقع خارج أيام الأسبوع السبعة ليبدأ كل ١ يناير يوم الأحد دائمًا.",
   "specialLeapDayDescription": "يأتي يوم الكبيس بعد ٢٨ يونيو في السنوات الكبيسة، ويظل خارج الأسبوع ليحافظ على استقرار الشهور والأيام للأبد.",
-  "specialOutOfWeekLabel": "خارج الأسبوع (٧ أيام)"
+  "specialOutOfWeekLabel": "خارج الأسبوع (٧ أيام)",
+
+  "footerDownloadsShort": "التنزيلات",
+  "settingsPlatformDownloads": "التطبيقات والتنزيلات",
+  "platformDownloadsTitle": "احصل على تقويم كوتسورث",
+  "platformDownloadsSubtitle": "شغّل التطبيق في كل مكان — تطبيق ويب على Firebase Hosting أو إصدارات أصلية للهاتف وسطح المكتب.",
+  "platformCopyWebLink": "نسخ رابط تطبيق الويب",
+  "platformWebLinkCopied": "تم نسخ رابط تطبيق الويب إلى الحافظة",
+  "platformOpenIntroWeb": "فتح صفحة التعريف بالويب",
+  "platformOpenWeb": "تطبيق الويب (Firebase Hosting)",
+  "platformDownloadAndroid": "Android (APK / AAB)",
+  "platformDownloadIos": "iOS (حزمة IPA)",
+  "platformDownloadWindows": "Windows (سطح المكتب x64)",
+  "platformDownloadMacos": "macOS (تطبيق شامل)",
+  "platformDownloadLinux": "Linux (حزمة GTK x64)"
 }

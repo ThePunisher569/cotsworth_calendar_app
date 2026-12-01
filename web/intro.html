@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>13-Months Calendar · Cotsworth International Fixed Calendar</title>
+  <meta name="description" content="Perpetual 13-month, 28-day International Fixed (Cotsworth) Calendar with live celestial moon phases, instant Gregorian date conversion, and cross-platform Firebase sync." />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            serif: ['Instrument Serif', 'Georgia', 'serif'],
+          },
+          colors: {
+            cosmic: {
+              950: '#090614',
+              900: '#130A20',
+              850: '#1B102E',
+              800: '#24173D',
+            },
+            sol: {
+              300: '#FCD34D',
+              400: '#F59E0B',
+              500: '#D97706',
+            },
+            lunar: {
+              300: '#A5F3FC',
+              400: '#38BDF8',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at 18% 12%, rgba(217, 119, 6, 0.16), transparent 40%),
+                  radial-gradient(circle at 84% 20%, rgba(56, 189, 248, 0.14), transparent 36%),
+                  radial-gradient(circle at 50% 80%, rgba(168, 85, 247, 0.12), transparent 48%),
+                  #090614;
+    }
+    .glass-card {
+      background: linear-gradient(155deg, rgba(36, 23, 61, 0.65), rgba(19, 10, 32, 0.82));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(18px);
+    }
+  </style>
+</head>
+<body class="text-slate-100 font-sans antialiased selection:bg-amber-400/30 selection:text-amber-100">
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-50 border-b border-white/10 bg-cosmic-950/80 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+      <a href="/" class="flex items-center gap-3 group">
+        <img src="/icons/Icon-192.png" alt="13-Months Calendar logo" class="h-10 w-10 rounded-xl shadow-lg shadow-amber-500/20 ring-1 ring-amber-300/30 transition group-hover:scale-105" />
+        <div>
+          <p class="text-sm font-bold tracking-tight text-white">13-Months Calendar</p>
+          <p class="text-[11px] uppercase tracking-widest text-amber-300/90">Cotsworth Fixed System</p>
+        </div>
+      </a>
+
+      <nav class="hidden items-center gap-6 text-sm font-medium text-slate-300 md:flex">
+        <a href="#overview" class="hover:text-amber-300 transition">Overview</a>
+        <a href="#use-cases" class="hover:text-amber-300 transition">Use Cases</a>
+        <a href="#audience" class="hover:text-amber-300 transition">Audience</a>
+        <a href="#benefits" class="hover:text-amber-300 transition">Benefits</a>
+        <a href="#downloads" class="hover:text-amber-300 transition">Downloads</a>
+      </nav>
+
+      <a href="https://cotsworth-calendar-app.web.app/" class="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-200 px-4 py-2 text-xs sm:text-sm font-bold text-cosmic-950 shadow-lg shadow-amber-500/25 transition hover:brightness-105 active:scale-[0.98]">
+        <span>Open Web App</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Showcase -->
+    <section class="relative overflow-hidden py-14 sm:py-20">
+      <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-amber-200">
+            <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Now Live on Firebase Hosting · Flutter Wasm + Native Apps
+          </div>
+
+          <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl leading-[1.08]">
+            One Perpetual Grid.
+            <span class="block font-serif italic font-normal text-amber-300 mt-1">13 Equal Months of 28 Days.</span>
+          </h1>
+
+          <p class="max-w-2xl text-base sm:text-lg leading-relaxed text-slate-300">
+            Experience the <strong class="text-white">International Fixed Calendar (Cotsworth Plan)</strong> reimagined for modern planning—where every month opens on <strong class="text-amber-200">Sunday the 1st</strong>, closes on <strong class="text-amber-200">Saturday the 28th</strong>, welcomes midsummer <strong class="text-amber-300">Sol</strong>, and synchronizes dynamically with live lunar phases and your local sky.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3.5 pt-2">
+            <a href="https://cotsworth-calendar-app.web.app/" class="inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 px-6 py-3.5 text-sm sm:text-base font-extrabold text-cosmic-950 shadow-xl shadow-amber-500/25 transition hover:-translate-y-0.5 hover:brightness-105">
+              <span>Launch Live Web App</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a href="#downloads" class="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-5 py-3.5 text-sm sm:text-base font-semibold text-white transition hover:bg-white/10">
+              <span>All 6 Platforms</span>
+            </a>
+            <a href="https://github.com/ThePunisher569/cotsworth_calendar_app" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-2xl border border-white/10 px-4 py-3.5 text-sm font-medium text-slate-300 hover:text-white hover:border-white/25 transition">
+              <span>GitHub Repo</span>
+            </a>
+          </div>
+
+          <!-- 3 Hero Metrics -->
+          <div class="grid grid-cols-3 gap-3 pt-4 max-w-lg">
+            <div class="glass-card rounded-2xl p-3.5 text-center">
+              <p class="text-xl sm:text-2xl font-extrabold text-amber-300">13</p>
+              <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5">Equal Months (+Sol)</p>
+            </div>
+            <div class="glass-card rounded-2xl p-3.5 text-center">
+              <p class="text-xl sm:text-2xl font-extrabold text-lunar-300">28</p>
+              <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5">Days Every Month</p>
+            </div>
+            <div class="glass-card rounded-2xl p-3.5 text-center">
+              <p class="text-xl sm:text-2xl font-extrabold text-emerald-300">7</p>
+              <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5">Languages (LTR/RTL)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Live Cotsworth Card Preview -->
+        <div class="lg:col-span-5">
+          <div class="glass-card rounded-3xl p-6 shadow-2xl shadow-purple-950/60 relative overflow-hidden">
+            <div class="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-amber-400/15 blur-2xl"></div>
+            <div class="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
+              <div class="flex items-center gap-3">
+                <img src="/icons/Icon-192.png" alt="Cotsworth Cosmic Mark" class="h-14 w-14 rounded-2xl ring-1 ring-amber-300/40 shadow-lg" />
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">Live Today Preview</span>
+                  <h2 id="preview-cotsworth-title" class="text-xl font-extrabold text-white">Cotsworth Calendar</h2>
+                </div>
+              </div>
+              <span class="rounded-full bg-emerald-400/15 border border-emerald-300/30 px-2.5 py-1 text-[11px] font-semibold text-emerald-200">Perpetual</span>
+            </div>
+
+            <div class="mt-4 space-y-2.5 rounded-2xl bg-cosmic-950/60 p-4 border border-white/5 text-xs sm:text-sm">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400">Actual Calendar Date</span>
+                <span id="preview-gregorian" class="font-semibold text-slate-100 text-right"></span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-amber-300/90">13-Months Calendar Date</span>
+                <span id="preview-cotsworth" class="font-bold text-amber-200 text-right"></span>
+              </div>
+            </div>
+
+            <!-- 7x4 Mini Sample Grid -->
+            <div class="mt-5">
+              <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                <span class="text-amber-300">Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+              </div>
+              <div id="mini-grid" class="grid grid-cols-7 gap-1.5 text-center text-xs"></div>
+            </div>
+
+            <p class="mt-4 text-center text-[11px] text-slate-400">
+              Same 7×4 layout every month · Zero calendar drift forever
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Overview -->
+    <section id="overview" class="py-12 sm:py-16 border-t border-white/10">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="max-w-2xl">
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">What You Are Seeing</p>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-white">Designed Around Mathematical &amp; Lunar Harmony</h2>
+          <p class="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
+            Proposed by Moses B. Cotsworth in 1902, the International Fixed Calendar eliminates uneven 28/29/30/31-day months so budgets, sprints, habits, and dates line up effortlessly.
+          </p>
+        </div>
+
+        <div class="mt-8 grid gap-5 md:grid-cols-3">
+          <div class="glass-card rounded-2xl p-6">
+            <div class="text-2xl mb-3">🗓️</div>
+            <h3 class="text-lg font-bold text-white">Month 7: Midsummer Sol</h3>
+            <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+              January through June, followed by <strong class="text-amber-300">Sol</strong> (Solstice month), then July through December—13 equal slices of the solar year.
+            </p>
+          </div>
+          <div class="glass-card rounded-2xl p-6">
+            <div class="text-2xl mb-3">🌕</div>
+            <h3 class="text-lg font-bold text-white">Synced 28-Day Lunar Rhythm</h3>
+            <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+              Select any cell to update the live astronomical moon disc rotated to your latitude, with animated Full Moon (Purnima) celebration highlights.
+            </p>
+          </div>
+          <div class="glass-card rounded-2xl p-6">
+            <div class="text-2xl mb-3">✨</div>
+            <h3 class="text-lg font-bold text-white">Leap Day &amp; Year Day</h3>
+            <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+              Two global intercalary holidays sit outside the 7-day week—after June 28 in leap years and December 28 annually—locking Sunday on the 1st forever.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Use Cases -->
+    <section id="use-cases" class="py-12 sm:py-16 border-t border-white/10">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="max-w-2xl">
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-lunar-300">Practical Use Cases</p>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-white">Built for Sprints, Cycles, Finance &amp; Dual Dates</h2>
+        </div>
+
+        <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <article class="glass-card rounded-2xl p-5">
+            <h3 class="font-bold text-amber-200">4-Week Sprint &amp; Habit Cycles</h3>
+            <p class="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">Run bi-weekly or 28-day study blocks and fitness streaks with identical weekdays every single month.</p>
+          </article>
+          <article class="glass-card rounded-2xl p-5">
+            <h3 class="font-bold text-lunar-300">Lunar Phase &amp; Purnima Tracking</h3>
+            <p class="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">Explore day-by-day lunar illumination, local sky tilt, and interactive Full Moon insights in a single tap.</p>
+          </article>
+          <article class="glass-card rounded-2xl p-5">
+            <h3 class="font-bold text-emerald-300">Finance, Payroll &amp; Operations</h3>
+            <p class="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">Compare revenue, attendance, and payroll periods fairly—every month holds 20 workdays and 4 weekends.</p>
+          </article>
+          <article class="glass-card rounded-2xl p-5">
+            <h3 class="font-bold text-purple-300">Instant Dual-Date Converter</h3>
+            <p class="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">Translate any date between Gregorian and Cotsworth (1900–2100) and copy dual-format lines cleanly.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Target Audience & Benefits -->
+    <section id="audience" class="py-12 sm:py-16 border-t border-white/10">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 grid gap-10 lg:grid-cols-2">
+        <div class="space-y-4">
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">Who Uses It</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Target Audience</h2>
+          <ul class="space-y-3 text-sm text-slate-300">
+            <li class="glass-card rounded-xl p-4"><strong class="text-white block">Makers, Engineers &amp; Project Leads</strong>Predictable 28-day release trains and uniform sprint milestones.</li>
+            <li class="glass-card rounded-xl p-4"><strong class="text-white block">Lunar, Wellness &amp; Mindfulness Trackers</strong>Visual lunar age, waxing/waning illumination, and Full Moon alerts.</li>
+            <li class="glass-card rounded-xl p-4"><strong class="text-white block">Finance Analysts &amp; Educators</strong>Pure apples-to-apples monthly KPI comparison across all 13 periods.</li>
+            <li class="glass-card rounded-xl p-4"><strong class="text-white block">Multilingual Global Communities</strong>Native English, Urdu (RTL), Arabic (RTL), Portuguese, French, Chinese, and Marathi.</li>
+          </ul>
+        </div>
+
+        <div id="benefits" class="space-y-4">
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">Why Choose This App</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Key Benefits</h2>
+          <ul class="space-y-3 text-sm text-slate-300">
+            <li class="glass-card rounded-xl p-4"><strong class="text-white block">Perpetual Weekday Stability</strong>Your birthday and recurring deadlines always land on the exact same weekday forever.</li>
+            <li class="glass-card rounded-xl p-4"><strong class="text-white block">Live Sky &amp; Weather Atmosphere</strong>Adaptive daytime sky gradients via Open-Meteo and celestial night-mode moon visuals.</li>
+            <li class="glass-card rounded-xl p-4"><strong class="text-white block">Offline Guest Mode + Firebase Cloud Sync</strong>Use immediately without login or sign in to sync settings across devices.</li>
+            <li class="glass-card rounded-xl p-4"><strong class="text-white block">JSON Backup Export / Import &amp; 60 FPS UX</strong>Full portable settings/history backups plus mouse, touch, swipe, and keyboard controls.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Multi-Platform Releases -->
+    <section id="downloads" class="py-12 sm:py-16 border-t border-white/10">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">Cross-Platform Distribution</p>
+            <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-white">Run Anywhere · 6 Platforms</h2>
+            <p class="mt-1 text-sm text-slate-300">Web Wasm live on Firebase Hosting plus native binaries via GitHub Releases.</p>
+          </div>
+          <span id="manifest-version" class="inline-flex w-fit items-center rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200">
+            Release v1.0.0
+          </span>
+        </div>
+
+        <div id="platform-cards" class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 bg-cosmic-950/90 py-8">
+    <div class="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6 text-xs text-slate-400">
+      <div class="flex items-center gap-2.5">
+        <img src="/icons/Icon-192.png" alt="Logo" class="h-6 w-6 rounded-md" />
+        <span>13-Months Cotsworth Calendar · Built by <strong class="text-slate-200">Aatif (ThePunisher569)</strong></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="https://cotsworth-calendar-app.web.app/" class="text-amber-300 hover:underline font-semibold">Launch Web App</a>
+        <a href="https://cotsworth-calendar-app.firebaseapp.com/" class="hover:text-white transition">Firebase Mirror</a>
+        <a href="https://github.com/ThePunisher569/cotsworth_calendar_app" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">GitHub Source</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Compute today's actual Cotsworth date locally for the live hero card
+      const months = ['January','February','March','April','May','June','Sol','July','August','September','October','November','December'];
+      const weekdays = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      const now = new Date();
+      const y = now.getUTCFullYear();
+      const isLeap = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+      const start = Date.UTC(y, 0, 1);
+      const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      const doy = Math.floor((todayUtc - start) / 86400000) + 1;
+
+      const gregStr = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      let cotsStr = '';
+      let activeDay = 1;
+
+      if (isLeap && doy === 169) {
+        cotsStr = `Leap Day · June 28+, ${y}`;
+        activeDay = 28;
+      } else if ((!isLeap && doy === 365) || (isLeap && doy === 366)) {
+        cotsStr = `Year Day · December 28+, ${y}`;
+        activeDay = 28;
+      } else {
+        const adj = (isLeap && doy > 169) ? doy - 1 : doy;
+        const mIdx = Math.floor((adj - 1) / 28);
+        const d = ((adj - 1) % 28) + 1;
+        const wd = weekdays[(d - 1) % 7];
+        cotsStr = `${wd}, ${months[mIdx]} ${d}, ${y}`;
+        activeDay = d;
+        document.getElementById('preview-cotsworth-title').textContent = `${months[mIdx]} ${y}`;
+      }
+
+      document.getElementById('preview-gregorian').textContent = gregStr;
+      document.getElementById('preview-cotsworth').textContent = cotsStr;
+
+      const grid = document.getElementById('mini-grid');
+      for (let d = 1; d <= 28; d++) {
+        const cell = document.createElement('div');
+        const isToday = d === activeDay;
+        cell.className = isToday
+          ? 'rounded-lg py-1.5 font-extrabold bg-amber-400 text-cosmic-950 shadow-md shadow-amber-400/30'
+          : 'rounded-lg py-1.5 font-medium bg-white/5 text-slate-300 border border-white/5';
+        cell.textContent = String(d);
+        grid.appendChild(cell);
+      }
+
+      // Hydrate Platform Releases from /releases/manifest.json
+      const fallbackPlatforms = [
+        { key: 'web', icon: '🌐', title: 'Web App (Wasm + CanvasKit)', sub: 'Instant zero-install PWA on Firebase Hosting', href: 'https://cotsworth-calendar-app.web.app/', cta: 'Open Live App', primary: true },
+        { key: 'android', icon: '🤖', title: 'Android', sub: 'APK & App Bundle (.apk / .aab)', href: 'https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest', cta: 'Download Release' },
+        { key: 'ios', icon: '📱', title: 'iOS', sub: 'iPhone & iPad Archive (.ipa)', href: 'https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest', cta: 'View iOS Release' },
+        { key: 'windows', icon: '🪟', title: 'Windows', sub: 'Desktop x64 Release (.zip)', href: 'https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest', cta: 'Download Windows' },
+        { key: 'macos', icon: '🍎', title: 'macOS', sub: 'Universal Desktop App (.zip / .dmg)', href: 'https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest', cta: 'Download macOS' },
+        { key: 'linux', icon: '🐧', title: 'Linux', sub: 'Desktop GTK x64 Bundle (.tar.gz)', href: 'https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest', cta: 'Download Linux' },
+      ];
+
+      function renderCards(items) {
+        const container = document.getElementById('platform-cards');
+        container.innerHTML = items.map(item => `
+          <a href="${item.href}" ${item.key === 'web' ? '' : 'target="_blank" rel="noopener noreferrer"'}
+             class="glass-card rounded-2xl p-5 flex items-center justify-between gap-4 transition hover:border-amber-300/40 hover:-translate-y-0.5">
+            <div class="flex items-center gap-3.5">
+              <span class="text-2xl">${item.icon}</span>
+              <div>
+                <h3 class="font-bold text-white text-sm sm:text-base">${item.title}</h3>
+                <p class="text-xs text-slate-400 mt-0.5">${item.sub}</p>
+              </div>
+            </div>
+            <span class="shrink-0 rounded-xl ${item.primary ? 'bg-amber-400 text-cosmic-950 font-bold' : 'bg-white/10 text-slate-200 font-semibold'} px-3 py-1.5 text-xs">
+              ${item.cta}
+            </span>
+          </a>
+        `).join('');
+      }
+
+      renderCards(fallbackPlatforms);
+      fetch('/releases/manifest.json')
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (!data || !data.platforms) return;
+          if (data.latestVersion) {
+            document.getElementById('manifest-version').textContent = `Release v${data.latestVersion}`;
+          }
+          const icons = { web: '🌐', android: '🤖', ios: '📱', windows: '🪟', macos: '🍎', linux: '🐧' };
+          const updated = Object.entries(data.platforms).map(([key, info]) => ({
+            key,
+            icon: icons[key] || '📦',
+            title: info.label || key,
+            sub: info.format || '',
+            href: info.url || data.releasesPageUrl,
+            cta: key === 'web' ? 'Open Live App' : 'Download',
+            primary: Boolean(info.primary),
+          }));
+          if (updated.length) renderCards(updated);
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

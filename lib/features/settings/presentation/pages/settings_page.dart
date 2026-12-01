@@ -12,6 +12,7 @@ import '../../../../core/theme/motion_cubit.dart';
 import '../../../../core/utils/responsive_layout.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_footer.dart';
+import '../../../../shared/widgets/platform_downloads_dialog.dart';
 import '../../../../shared/widgets/smooth_page_transitions.dart';
 import '../../../auth/domain/auth_user.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
@@ -1126,6 +1127,14 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             );
           },
+        ),
+        ListTile(
+          key: const Key('settings_downloads_tile'),
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.devices_rounded),
+          title: Text(l10n.settingsPlatformDownloads),
+          trailing: trailingIcon,
+          onTap: () => PlatformDownloadsDialog.show(context),
         ),
         ListTile(
           key: const Key('settings_terms_tile'),

@@ -51,8 +51,6 @@ app.*.map.json
 .env
 .env.*
 .firebase/
-.firebaserc
-firebase.json
 firebase-debug.log
 firestore-debug.log
 android/app/google-services.json

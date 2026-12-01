@@ -2405,6 +2405,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Outside 7-Day Week'**
   String get specialOutOfWeekLabel;
+
+  /// No description provided for @footerDownloadsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get footerDownloadsShort;
+
+  /// No description provided for @settingsPlatformDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Apps & Downloads'**
+  String get settingsPlatformDownloads;
+
+  /// No description provided for @platformDownloadsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Cotsworth Calendar'**
+  String get platformDownloadsTitle;
+
+  /// No description provided for @platformDownloadsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Run anywhere — live Web Wasm on Firebase Hosting or native builds across mobile and desktop.'**
+  String get platformDownloadsSubtitle;
+
+  /// No description provided for @platformCopyWebLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Web App Link'**
+  String get platformCopyWebLink;
+
+  /// No description provided for @platformWebLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Web app link copied to clipboard'**
+  String get platformWebLinkCopied;
+
+  /// No description provided for @platformOpenIntroWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Web Introduction Page'**
+  String get platformOpenIntroWeb;
+
+  /// No description provided for @platformOpenWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Web App (Firebase Hosting)'**
+  String get platformOpenWeb;
+
+  /// No description provided for @platformDownloadAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Android (APK / AAB)'**
+  String get platformDownloadAndroid;
+
+  /// No description provided for @platformDownloadIos.
+  ///
+  /// In en, this message translates to:
+  /// **'iOS (IPA Archive)'**
+  String get platformDownloadIos;
+
+  /// No description provided for @platformDownloadWindows.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows (x64 Desktop)'**
+  String get platformDownloadWindows;
+
+  /// No description provided for @platformDownloadMacos.
+  ///
+  /// In en, this message translates to:
+  /// **'macOS (Universal App)'**
+  String get platformDownloadMacos;
+
+  /// No description provided for @platformDownloadLinux.
+  ///
+  /// In en, this message translates to:
+  /// **'Linux (x64 GTK Bundle)'**
+  String get platformDownloadLinux;
 }
 
 class _AppLocalizationsDelegate

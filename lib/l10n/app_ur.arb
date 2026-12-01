@@ -424,5 +424,19 @@
   "specialIntercalaryEyebrow": "عالمی انٹرکیلری تعطیل",
   "specialYearDayDescription": "ایئر ڈے ہر سال ۲۸ دسمبر کے بعد آتا ہے۔ ہفتے کے ۷ دنوں سے الگ رہ کر یہ یقینی بناتا ہے کہ ہر یکم جنوری ہمیشہ اتوار کو آئے۔",
   "specialLeapDayDescription": "لیپ ڈے ہر لیپ سال میں ۲۸ جون کے بعد آتا ہے۔ ہفتے سے باہر رہ کر یہ سول اور باقی مہینوں کو اتوار تا ہفتہ برقرار رکھتا ہے۔",
-  "specialOutOfWeekLabel": "ہفتے کے ۷ دنوں سے باہر"
+  "specialOutOfWeekLabel": "ہفتے کے ۷ دنوں سے باہر",
+
+  "footerDownloadsShort": "ڈاؤن لوڈز",
+  "settingsPlatformDownloads": "ایپس اور ڈاؤن لوڈز",
+  "platformDownloadsTitle": "کوٹس ورتھ کیلنڈر حاصل کریں",
+  "platformDownloadsSubtitle": "ہر جگہ چلائیں — Firebase Hosting پر لائیو ویب ایپ یا موبائل اور ڈیسک ٹاپ کے لیے مقامی ریلیزز۔",
+  "platformCopyWebLink": "ویب ایپ لنک کاپی کریں",
+  "platformWebLinkCopied": "ویب ایپ لنک کلپ بورڈ پر کاپی ہو گیا",
+  "platformOpenIntroWeb": "ویب تعارفی صفحہ کھولیں",
+  "platformOpenWeb": "ویب ایپ (Firebase Hosting)",
+  "platformDownloadAndroid": "Android (APK / AAB)",
+  "platformDownloadIos": "iOS (IPA آرکائیو)",
+  "platformDownloadWindows": "Windows (x64 ڈیسک ٹاپ)",
+  "platformDownloadMacos": "macOS (یونیورسل ایپ)",
+  "platformDownloadLinux": "Linux (x64 GTK بنڈل)"
 }

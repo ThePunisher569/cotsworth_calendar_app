@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../features/settings/data/legal_content.dart';
 import '../../features/settings/presentation/widgets/legal_info_dialog.dart';
 import '../../l10n/app_localizations.dart';
+import 'platform_downloads_dialog.dart';
 
 /// Compact cross-platform application footer featuring a crisp vector GitHub
 /// link, inline legal links (`T&C • Privacy • License`), and creator credit.
@@ -131,6 +132,13 @@ class AppFooter extends StatelessWidget {
                     context,
                     initialTab: LegalDocumentTab.license,
                   ),
+                ),
+                Text(' · ', style: captionStyle),
+                _FooterLink(
+                  key: const Key('footer_downloads_link'),
+                  label: l10n.footerDownloadsShort,
+                  style: captionStyle,
+                  onTap: () => PlatformDownloadsDialog.show(context),
                 ),
               ],
             ),

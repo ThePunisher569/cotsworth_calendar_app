@@ -109,7 +109,14 @@ class _IntroScreenState extends State<IntroScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Header Promo + Section Selector Pills
+                  // Brand Logo + Header Promo + Section Selector Pills
+                  Center(
+                    child: _IntroBrandLogo(
+                      key: const Key('intro_brand_logo'),
+                      size: isWide ? 68 : 56,
+                    ),
+                  ),
+                  SizedBox(height: isWide ? 12 : 8),
                   Semantics(
                     header: true,
                     child: Text(
@@ -573,6 +580,45 @@ class _CardGridSection extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Framed brand emblem derived from `assets/images/logo.png` shown across
+/// every step of the Introduction & Get Started walkthrough.
+class _IntroBrandLogo extends StatelessWidget {
+  const _IntroBrandLogo({super.key, required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final radius = BorderRadius.circular(size * 0.24);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: colorScheme.primary.withAlpha(48),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Image.asset(
+          'assets/images/logo_badge.png',
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) =>
+              CotsworthLogo(size: size, animate: false),
         ),
       ),
     );

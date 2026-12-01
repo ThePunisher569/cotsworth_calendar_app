@@ -1,7 +1,9 @@
-# Cotsworth Calendar App
+# Cotsworth Calendar App (13-Months Calendar)
 
-## 👀Live Web App Demo👀
-[![Live App](https://ThePunisher569.github.io/cotsworth_calendar_app)](https://ThePunisher569.github.io/cotsworth_calendar_app)
+## 🚀 Live Firebase Web App & Showcase
+- **Live Web App (Wasm / CanvasKit):** [https://cotsworth-calendar-app.web.app](https://cotsworth-calendar-app.web.app)
+- **Introduction & Multi-Platform Downloads:** [https://cotsworth-calendar-app.web.app/intro.html](https://cotsworth-calendar-app.web.app/intro.html)
+- **Firebase Hosting Mirror:** [https://cotsworth-calendar-app.firebaseapp.com](https://cotsworth-calendar-app.firebaseapp.com)
 
 A cross-platform **13-month, 28-day calendar** application built with **Flutter** and **Firebase**, implementing the International Fixed Calendar (Cotsworth Plan) across Android, iOS, Web, macOS, Windows, and Linux.
 

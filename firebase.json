@@ -1,1 +1,68 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"cotsworth-calendar-app","appId":"1:913978648287:android:e1ce72543f084b78f2ab6a","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"cotsworth-calendar-app","configurations":{"android":"1:913978648287:android:e1ce72543f084b78f2ab6a","ios":"1:913978648287:ios:002e406bfbfdad37f2ab6a","macos":"1:913978648287:ios:002e406bfbfdad37f2ab6a","web":"1:913978648287:web:4139ffb0f9752681f2ab6a","windows":"1:913978648287:web:82fa4df0fcbe5a60f2ab6a"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "cotsworth-calendar-app",
+          "appId": "1:913978648287:android:e1ce72543f084b78f2ab6a",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "cotsworth-calendar-app",
+          "configurations": {
+            "android": "1:913978648287:android:e1ce72543f084b78f2ab6a",
+            "ios": "1:913978648287:ios:002e406bfbfdad37f2ab6a",
+            "macos": "1:913978648287:ios:002e406bfbfdad37f2ab6a",
+            "web": "1:913978648287:web:4139ffb0f9752681f2ab6a",
+            "windows": "1:913978648287:web:82fa4df0fcbe5a60f2ab6a"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
+          { "key": "Cross-Origin-Embedder-Policy", "value": "credentialless" },
+          { "key": "X-Content-Type-Options", "value": "nosniff" },
+          { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        ]
+      },
+      {
+        "source": "**/*.@(js|wasm|css|png|jpg|jpeg|svg|woff2|ttf|otf|json)",
+        "headers": [
+          { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        ]
+      },
+      {
+        "source": "/@(index.html|flutter_service_worker.js|manifest.json|version.json|intro.html)",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+        ]
+      },
+      {
+        "source": "/releases/manifest.json",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache, max-age=60" }
+        ]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

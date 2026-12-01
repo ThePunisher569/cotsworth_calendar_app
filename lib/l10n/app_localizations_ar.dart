@@ -1249,4 +1249,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get specialOutOfWeekLabel => 'خارج الأسبوع (٧ أيام)';
+
+  @override
+  String get footerDownloadsShort => 'التنزيلات';
+
+  @override
+  String get settingsPlatformDownloads => 'التطبيقات والتنزيلات';
+
+  @override
+  String get platformDownloadsTitle => 'احصل على تقويم كوتسورث';
+
+  @override
+  String get platformDownloadsSubtitle =>
+      'شغّل التطبيق في كل مكان — تطبيق ويب على Firebase Hosting أو إصدارات أصلية للهاتف وسطح المكتب.';
+
+  @override
+  String get platformCopyWebLink => 'نسخ رابط تطبيق الويب';
+
+  @override
+  String get platformWebLinkCopied => 'تم نسخ رابط تطبيق الويب إلى الحافظة';
+
+  @override
+  String get platformOpenIntroWeb => 'فتح صفحة التعريف بالويب';
+
+  @override
+  String get platformOpenWeb => 'تطبيق الويب (Firebase Hosting)';
+
+  @override
+  String get platformDownloadAndroid => 'Android (APK / AAB)';
+
+  @override
+  String get platformDownloadIos => 'iOS (حزمة IPA)';
+
+  @override
+  String get platformDownloadWindows => 'Windows (سطح المكتب x64)';
+
+  @override
+  String get platformDownloadMacos => 'macOS (تطبيق شامل)';
+
+  @override
+  String get platformDownloadLinux => 'Linux (حزمة GTK x64)';
 }

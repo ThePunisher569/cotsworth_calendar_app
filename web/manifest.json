@@ -1,12 +1,13 @@
 {
-    "name": "cotsworth_calendar_app",
-    "short_name": "cotsworth_calendar_app",
-    "start_url": ".",
+    "name": "13-Months Calendar · Cotsworth",
+    "short_name": "13-Months",
+    "start_url": "/",
+    "scope": "/",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "Implementation of Cotsworth Calendar using Flutter",
-    "orientation": "portrait-primary",
+    "background_color": "#130A20",
+    "theme_color": "#130A20",
+    "description": "Perpetual 13-month, 28-day International Fixed (Cotsworth) Calendar with celestial lunar phases, instant converter, and Firebase sync.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

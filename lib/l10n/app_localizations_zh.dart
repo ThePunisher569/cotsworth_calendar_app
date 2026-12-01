@@ -1203,4 +1203,44 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get specialOutOfWeekLabel => '独立于七日星期之外';
+
+  @override
+  String get footerDownloadsShort => '下载';
+
+  @override
+  String get settingsPlatformDownloads => '多平台下载';
+
+  @override
+  String get platformDownloadsTitle => '获取 13 月历应用';
+
+  @override
+  String get platformDownloadsSubtitle =>
+      '全平台运行 — 通过 Firebase Hosting 访问 Web Wasm 版，或下载各系统原生安装包。';
+
+  @override
+  String get platformCopyWebLink => '复制网页版链接';
+
+  @override
+  String get platformWebLinkCopied => '网页版链接已复制到剪贴板';
+
+  @override
+  String get platformOpenIntroWeb => '打开网页介绍页';
+
+  @override
+  String get platformOpenWeb => '网页版 (Firebase Hosting)';
+
+  @override
+  String get platformDownloadAndroid => 'Android (APK / AAB)';
+
+  @override
+  String get platformDownloadIos => 'iOS (IPA 安装包)';
+
+  @override
+  String get platformDownloadWindows => 'Windows (x64 桌面版)';
+
+  @override
+  String get platformDownloadMacos => 'macOS (通用应用)';
+
+  @override
+  String get platformDownloadLinux => 'Linux (x64 GTK 包)';
 }

@@ -1,0 +1,50 @@
+{
+  "appName": "13-Months Calendar · Cotsworth",
+  "projectId": "cotsworth-calendar-app",
+  "latestVersion": "1.0.0",
+  "buildNumber": 1,
+  "releasedAt": "2026-12-01T00:00:00Z",
+  "webUrl": "https://cotsworth-calendar-app.web.app",
+  "firebaseMirrorUrl": "https://cotsworth-calendar-app.firebaseapp.com",
+  "introUrl": "https://cotsworth-calendar-app.web.app/intro.html",
+  "repositoryUrl": "https://github.com/ThePunisher569/cotsworth_calendar_app",
+  "releasesPageUrl": "https://github.com/ThePunisher569/cotsworth_calendar_app/releases",
+  "platforms": {
+    "web": {
+      "label": "Web App (Wasm + CanvasKit)",
+      "format": "PWA / Firebase Hosting",
+      "url": "https://cotsworth-calendar-app.web.app",
+      "primary": true
+    },
+    "android": {
+      "label": "Android",
+      "format": "APK / Play App Bundle (.apk / .aab)",
+      "url": "https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest",
+      "minVersion": "Android 6.0+"
+    },
+    "ios": {
+      "label": "iOS",
+      "format": "IPA / App Store Archive (.ipa)",
+      "url": "https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest",
+      "minVersion": "iOS 14.0+"
+    },
+    "windows": {
+      "label": "Windows",
+      "format": "Windows x64 Bundle (.zip)",
+      "url": "https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest",
+      "minVersion": "Windows 10/11 x64"
+    },
+    "macos": {
+      "label": "macOS",
+      "format": "Universal App Archive (.dmg / .zip)",
+      "url": "https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest",
+      "minVersion": "macOS 11+"
+    },
+    "linux": {
+      "label": "Linux",
+      "format": "Linux x64 Bundle (.tar.gz)",
+      "url": "https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest",
+      "minVersion": "Ubuntu / Debian / Fedora x64"
+    }
+  }
+}

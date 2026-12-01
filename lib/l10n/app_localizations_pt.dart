@@ -1264,4 +1264,44 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get specialOutOfWeekLabel => 'Fora da Semana de 7 Dias';
+
+  @override
+  String get footerDownloadsShort => 'Downloads';
+
+  @override
+  String get settingsPlatformDownloads => 'Apps e Downloads';
+
+  @override
+  String get platformDownloadsTitle => 'Obter Calendário Cotsworth';
+
+  @override
+  String get platformDownloadsSubtitle =>
+      'Use em qualquer lugar — Web Wasm no Firebase Hosting ou versões nativas para celular e desktop.';
+
+  @override
+  String get platformCopyWebLink => 'Copiar Link do Web App';
+
+  @override
+  String get platformWebLinkCopied => 'Link do aplicativo web copiado';
+
+  @override
+  String get platformOpenIntroWeb => 'Abrir Página de Introdução Web';
+
+  @override
+  String get platformOpenWeb => 'Web App (Firebase Hosting)';
+
+  @override
+  String get platformDownloadAndroid => 'Android (APK / AAB)';
+
+  @override
+  String get platformDownloadIos => 'iOS (Pacote IPA)';
+
+  @override
+  String get platformDownloadWindows => 'Windows (Desktop x64)';
+
+  @override
+  String get platformDownloadMacos => 'macOS (App Universal)';
+
+  @override
+  String get platformDownloadLinux => 'Linux (Pacote GTK x64)';
 }

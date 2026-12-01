@@ -424,5 +424,19 @@
   "specialIntercalaryEyebrow": "全球闰余假日",
   "specialYearDayDescription": "年日紧随每年 12 月 28 日之后。它独立于七天星期之外，从而保证每年 1 月 1 日永远是星期日。",
   "specialLeapDayDescription": "闰日每逢公历闰年出现在 6 月 28 日之后，不计入星期循环，使 Sol 月及后续月份永久保持周日至周六对齐。",
-  "specialOutOfWeekLabel": "独立于七日星期之外"
+  "specialOutOfWeekLabel": "独立于七日星期之外",
+
+  "footerDownloadsShort": "下载",
+  "settingsPlatformDownloads": "多平台下载",
+  "platformDownloadsTitle": "获取 13 月历应用",
+  "platformDownloadsSubtitle": "全平台运行 — 通过 Firebase Hosting 访问 Web Wasm 版，或下载各系统原生安装包。",
+  "platformCopyWebLink": "复制网页版链接",
+  "platformWebLinkCopied": "网页版链接已复制到剪贴板",
+  "platformOpenIntroWeb": "打开网页介绍页",
+  "platformOpenWeb": "网页版 (Firebase Hosting)",
+  "platformDownloadAndroid": "Android (APK / AAB)",
+  "platformDownloadIos": "iOS (IPA 安装包)",
+  "platformDownloadWindows": "Windows (x64 桌面版)",
+  "platformDownloadMacos": "macOS (通用应用)",
+  "platformDownloadLinux": "Linux (x64 GTK 包)"
 }

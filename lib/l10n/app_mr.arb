@@ -424,5 +424,19 @@
   "specialIntercalaryEyebrow": "जागतिक अतिरिक्त सुट्टी",
   "specialYearDayDescription": "इयर डे प्रत्येक कॉट्सवर्थ वर्षाच्या शेवटी २८ डिसेंबरनंतर येतो. ७-दिवसांच्या आठवड्याबाहेर असल्याने १ जानेवारी कायम रविवारी येतो.",
   "specialLeapDayDescription": "लीप डे प्रत्येक लीप वर्षात २८ जूननंतर येतो. आठवड्याबाहेर राहिल्यामुळे सोल व उर्वरित महिने रविवार–शनिवार क्रमाने अबाधित राहतात.",
-  "specialOutOfWeekLabel": "७-दिवसांच्या आठवड्याबाहेर"
+  "specialOutOfWeekLabel": "७-दिवसांच्या आठवड्याबाहेर",
+
+  "footerDownloadsShort": "डाउनलोड्स",
+  "settingsPlatformDownloads": "ॲप्स आणि डाउनलोड्स",
+  "platformDownloadsTitle": "कॉट्सवर्थ कॅलेंडर मिळवा",
+  "platformDownloadsSubtitle": "कुठेही वापरा — Firebase Hosting वर थेट वेब ॲप किंवा मोबाईल आणि डेस्कटॉप आवृत्त्या.",
+  "platformCopyWebLink": "वेब ॲप लिंक कॉपी करा",
+  "platformWebLinkCopied": "वेब ॲप लिंक क्लिपबोर्डवर कॉपी केली",
+  "platformOpenIntroWeb": "वेब परिचय पृष्ठ उघडा",
+  "platformOpenWeb": "वेब ॲप (Firebase Hosting)",
+  "platformDownloadAndroid": "Android (APK / AAB)",
+  "platformDownloadIos": "iOS (IPA पॅकेज)",
+  "platformDownloadWindows": "Windows (x64 डेस्कटॉप)",
+  "platformDownloadMacos": "macOS (युनिव्हर्सल ॲप)",
+  "platformDownloadLinux": "Linux (x64 GTK बंडल)"
 }

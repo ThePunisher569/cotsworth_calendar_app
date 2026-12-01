@@ -1256,4 +1256,44 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get specialOutOfWeekLabel => '७-दिवसांच्या आठवड्याबाहेर';
+
+  @override
+  String get footerDownloadsShort => 'डाउनलोड्स';
+
+  @override
+  String get settingsPlatformDownloads => 'ॲप्स आणि डाउनलोड्स';
+
+  @override
+  String get platformDownloadsTitle => 'कॉट्सवर्थ कॅलेंडर मिळवा';
+
+  @override
+  String get platformDownloadsSubtitle =>
+      'कुठेही वापरा — Firebase Hosting वर थेट वेब ॲप किंवा मोबाईल आणि डेस्कटॉप आवृत्त्या.';
+
+  @override
+  String get platformCopyWebLink => 'वेब ॲप लिंक कॉपी करा';
+
+  @override
+  String get platformWebLinkCopied => 'वेब ॲप लिंक क्लिपबोर्डवर कॉपी केली';
+
+  @override
+  String get platformOpenIntroWeb => 'वेब परिचय पृष्ठ उघडा';
+
+  @override
+  String get platformOpenWeb => 'वेब ॲप (Firebase Hosting)';
+
+  @override
+  String get platformDownloadAndroid => 'Android (APK / AAB)';
+
+  @override
+  String get platformDownloadIos => 'iOS (IPA पॅकेज)';
+
+  @override
+  String get platformDownloadWindows => 'Windows (x64 डेस्कटॉप)';
+
+  @override
+  String get platformDownloadMacos => 'macOS (युनिव्हर्सल ॲप)';
+
+  @override
+  String get platformDownloadLinux => 'Linux (x64 GTK बंडल)';
 }

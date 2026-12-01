@@ -1264,4 +1264,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get specialOutOfWeekLabel => 'Outside 7-Day Week';
+
+  @override
+  String get footerDownloadsShort => 'Downloads';
+
+  @override
+  String get settingsPlatformDownloads => 'Get Apps & Downloads';
+
+  @override
+  String get platformDownloadsTitle => 'Get Cotsworth Calendar';
+
+  @override
+  String get platformDownloadsSubtitle =>
+      'Run anywhere — live Web Wasm on Firebase Hosting or native builds across mobile and desktop.';
+
+  @override
+  String get platformCopyWebLink => 'Copy Web App Link';
+
+  @override
+  String get platformWebLinkCopied => 'Web app link copied to clipboard';
+
+  @override
+  String get platformOpenIntroWeb => 'Open Web Introduction Page';
+
+  @override
+  String get platformOpenWeb => 'Web App (Firebase Hosting)';
+
+  @override
+  String get platformDownloadAndroid => 'Android (APK / AAB)';
+
+  @override
+  String get platformDownloadIos => 'iOS (IPA Archive)';
+
+  @override
+  String get platformDownloadWindows => 'Windows (x64 Desktop)';
+
+  @override
+  String get platformDownloadMacos => 'macOS (Universal App)';
+
+  @override
+  String get platformDownloadLinux => 'Linux (x64 GTK Bundle)';
 }
