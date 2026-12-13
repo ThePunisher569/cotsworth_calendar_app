@@ -1,7 +1,11 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Interface for local persistence (settings via SharedPreferences, cache via Hive).
+/// Interface for local persistence (settings via SharedPreferences, cache via
+/// Hive on native platforms or JSON-encoded SharedPreferences on Web/Wasm).
 abstract interface class LocalStorageService {
   bool get isDarkMode;
   Future<void> setDarkMode(bool value);
@@ -27,6 +31,68 @@ abstract interface class LocalStorageService {
   Future<void> clearLocalCaches();
 }
 
+abstract interface class _KeyValueCacheBox {
+  dynamic get(String key);
+  Future<void> put(String key, dynamic value);
+  int get length;
+  Future<void> clear();
+}
+
+class _HiveCacheBox implements _KeyValueCacheBox {
+  _HiveCacheBox(this._box);
+
+  final Box<dynamic> _box;
+
+  @override
+  dynamic get(String key) => _box.get(key);
+
+  @override
+  Future<void> put(String key, dynamic value) => _box.put(key, value);
+
+  @override
+  int get length => _box.length;
+
+  @override
+  Future<void> clear() => _box.clear();
+}
+
+/// Web/Wasm-safe key-value cache backed by [SharedPreferences] so Flutter Web
+/// Wasm builds never hit `hive`'s legacy `dart:html` stub (`UnimplementedError`).
+class _PrefsJsonCacheBox implements _KeyValueCacheBox {
+  _PrefsJsonCacheBox(this._prefs, this._prefix);
+
+  final SharedPreferences _prefs;
+  final String _prefix;
+
+  Iterable<String> get _ownedKeys =>
+      _prefs.getKeys().where((k) => k.startsWith(_prefix));
+
+  @override
+  dynamic get(String key) {
+    final raw = _prefs.getString('$_prefix$key');
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return jsonDecode(raw);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> put(String key, dynamic value) =>
+      _prefs.setString('$_prefix$key', jsonEncode(value));
+
+  @override
+  int get length => _ownedKeys.length;
+
+  @override
+  Future<void> clear() async {
+    for (final k in _ownedKeys.toList()) {
+      await _prefs.remove(k);
+    }
+  }
+}
+
 class AppLocalStorageService implements LocalStorageService {
   AppLocalStorageService._(this._prefs, this._calendarBox, this._converterBox);
 
@@ -37,17 +103,39 @@ class AppLocalStorageService implements LocalStorageService {
   static const _kHasSeenIntro = 'onboarding.has_seen_intro';
   static const _kCalendarBoxName = 'calendar_cache';
   static const _kConverterBoxName = 'converter_history';
+  static const _kWebCalendarPrefix = 'cache.calendar.';
+  static const _kWebConverterPrefix = 'cache.converter.';
 
   final SharedPreferences _prefs;
-  final Box<dynamic> _calendarBox;
-  final Box<dynamic> _converterBox;
+  final _KeyValueCacheBox _calendarBox;
+  final _KeyValueCacheBox _converterBox;
 
-  static Future<AppLocalStorageService> initialize() async {
-    await Hive.initFlutter();
+  static Future<AppLocalStorageService> initialize({
+    @visibleForTesting bool? isWebOverride,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
-    final calendarBox = await Hive.openBox<dynamic>(_kCalendarBoxName);
-    final converterBox = await Hive.openBox<dynamic>(_kConverterBoxName);
-    return AppLocalStorageService._(prefs, calendarBox, converterBox);
+    final isWeb = isWebOverride ?? kIsWeb;
+
+    if (!isWeb) {
+      try {
+        await Hive.initFlutter();
+        final calendarBox = await Hive.openBox<dynamic>(_kCalendarBoxName);
+        final converterBox = await Hive.openBox<dynamic>(_kConverterBoxName);
+        return AppLocalStorageService._(
+          prefs,
+          _HiveCacheBox(calendarBox),
+          _HiveCacheBox(converterBox),
+        );
+      } catch (_) {
+        // Fall through to SharedPreferences-backed JSON cache if Hive cannot open.
+      }
+    }
+
+    return AppLocalStorageService._(
+      prefs,
+      _PrefsJsonCacheBox(prefs, _kWebCalendarPrefix),
+      _PrefsJsonCacheBox(prefs, _kWebConverterPrefix),
+    );
   }
 
   /// Defaults to dark mode on fresh launch to match the dark calendar theme.
@@ -84,8 +172,12 @@ class AppLocalStorageService implements LocalStorageService {
   ({int year, int monthNumber})? getLastViewedMonth() {
     final y = _calendarBox.get('last_year');
     final m = _calendarBox.get('last_month');
-    if (y is int && m is int && m >= 1 && m <= 13) {
-      return (year: y, monthNumber: m);
+    if (y is num && m is num) {
+      final year = y.toInt();
+      final month = m.toInt();
+      if (month >= 1 && month <= 13) {
+        return (year: year, monthNumber: month);
+      }
     }
     return null;
   }

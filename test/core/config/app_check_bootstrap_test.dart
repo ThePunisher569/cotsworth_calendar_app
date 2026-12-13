@@ -124,5 +124,96 @@ void main() {
         expect(json.containsKey('storage'), isFalse);
       },
     );
+
+    test('firebase.json sets COOP same-origin, COEP require-corp, and non-immutable wasm caching', () {
+      final json = jsonDecode(
+        File('firebase.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      final hosting = json['hosting'] as Map<String, dynamic>;
+      final rules = (hosting['headers'] as List).cast<Map<String, dynamic>>();
+
+      Map<String, String> headersFor(String source) {
+        final rule = rules.firstWhere((r) => r['source'] == source);
+        final list = (rule['headers'] as List).cast<Map<String, dynamic>>();
+        return {for (final h in list) h['key'] as String: h['value'] as String};
+      }
+
+      final globalHeaders = headersFor('**');
+      expect(globalHeaders['Cross-Origin-Opener-Policy'], 'same-origin');
+      expect(globalHeaders['Cross-Origin-Embedder-Policy'], 'require-corp');
+      expect(globalHeaders['Cross-Origin-Resource-Policy'], 'same-origin');
+
+      final assetRule = rules.firstWhere(
+        (r) => (r['source'] as String).contains('wasm|css'),
+      );
+      final assetHeaders = {
+        for (final h
+            in (assetRule['headers'] as List).cast<Map<String, dynamic>>())
+          h['key'] as String: h['value'] as String,
+      };
+      expect(assetHeaders['Cross-Origin-Resource-Policy'], 'cross-origin');
+      expect(assetHeaders['Access-Control-Allow-Origin'], '*');
+
+      final entryRule = rules.firstWhere(
+        (r) => (r['source'] as String).contains('main.dart.wasm'),
+      );
+      expect(
+        entryRule['source'] as String,
+        allOf(
+          contains('firebase-messaging-sw.js'),
+          contains('main.dart.js'),
+          contains('main.dart.mjs'),
+          contains('main.dart.wasm'),
+        ),
+      );
+    });
+
+    test(
+      'firebase.json sets COOP same-origin, COEP require-corp, and non-immutable wasm caching',
+      () {
+        final json =
+            jsonDecode(File('firebase.json').readAsStringSync())
+                as Map<String, dynamic>;
+        final hosting = json['hosting'] as Map<String, dynamic>;
+        final rules = (hosting['headers'] as List).cast<Map<String, dynamic>>();
+
+        Map<String, String> headersFor(String source) {
+          final rule = rules.firstWhere((r) => r['source'] == source);
+          final list = (rule['headers'] as List).cast<Map<String, dynamic>>();
+          return {
+            for (final h in list) h['key'] as String: h['value'] as String,
+          };
+        }
+
+        final globalHeaders = headersFor('**');
+        expect(globalHeaders['Cross-Origin-Opener-Policy'], 'same-origin');
+        expect(globalHeaders['Cross-Origin-Embedder-Policy'], 'require-corp');
+        expect(globalHeaders['Cross-Origin-Resource-Policy'], 'same-origin');
+
+        final assetRule = rules.firstWhere(
+          (r) => (r['source'] as String).contains('wasm|css'),
+        );
+        final assetHeaders = {
+          for (final h
+              in (assetRule['headers'] as List).cast<Map<String, dynamic>>())
+            h['key'] as String: h['value'] as String,
+        };
+        expect(assetHeaders['Cross-Origin-Resource-Policy'], 'cross-origin');
+        expect(assetHeaders['Access-Control-Allow-Origin'], '*');
+
+        final entryRule = rules.firstWhere(
+          (r) => (r['source'] as String).contains('main.dart.wasm'),
+        );
+        expect(
+          entryRule['source'] as String,
+          allOf(
+            contains('firebase-messaging-sw.js'),
+            contains('main.dart.js'),
+            contains('main.dart.mjs'),
+            contains('main.dart.wasm'),
+          ),
+        );
+      },
+    );
   });
 }

@@ -37,12 +37,21 @@ class PlatformSettingsSection extends StatelessWidget {
   bool get _isWeb => isWebOverride ?? kIsWeb;
   TargetPlatform get _platform => platformOverride ?? defaultTargetPlatform;
 
-  void _openOsAppSettings(BuildContext context) {
+  Future<void> _openOsAppSettings(BuildContext context) async {
     if (onOpenAppSettings != null) {
       onOpenAppSettings!();
       return;
     }
-    ph.openAppSettings();
+    if (_isWeb ||
+        (_platform != TargetPlatform.android &&
+            _platform != TargetPlatform.iOS)) {
+      return;
+    }
+    try {
+      await ph.openAppSettings();
+    } catch (_) {
+      // Safely ignore on unsupported targets or test bindings.
+    }
   }
 
   void _showSnack(BuildContext context, String message) {
