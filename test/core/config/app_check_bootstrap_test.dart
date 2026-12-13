@@ -105,20 +105,24 @@ void main() {
       },
     );
 
-    test('firebase.json declares firestore.rules and storage.rules', () {
-      expect(File('firestore.rules').existsSync(), isTrue);
-      expect(File('storage.rules').existsSync(), isTrue);
-      final json = jsonDecode(
-        File('firebase.json').readAsStringSync(),
-      ) as Map<String, dynamic>;
-      expect(
-        (json['firestore'] as Map<String, dynamic>)['rules'],
-        'firestore.rules',
-      );
-      expect(
-        (json['storage'] as Map<String, dynamic>)['rules'],
-        'storage.rules',
-      );
-    });
+    test(
+      'firebase.json declares firestore.rules and firestore.indexes.json',
+      () {
+        expect(File('firestore.rules').existsSync(), isTrue);
+        expect(File('firestore.indexes.json').existsSync(), isTrue);
+        final json = jsonDecode(
+          File('firebase.json').readAsStringSync(),
+        ) as Map<String, dynamic>;
+        expect(
+          (json['firestore'] as Map<String, dynamic>)['rules'],
+          'firestore.rules',
+        );
+        expect(
+          (json['firestore'] as Map<String, dynamic>)['indexes'],
+          'firestore.indexes.json',
+        );
+        expect(json.containsKey('storage'), isFalse);
+      },
+    );
   });
 }

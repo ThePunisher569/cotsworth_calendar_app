@@ -10,6 +10,7 @@ import '../../../../core/calendar_engine/cotsworth_date.dart';
 import '../../../../core/l10n/calendar_l10n_extensions.dart';
 import '../../../../core/l10n/numeral_formatter.dart';
 import '../../../../core/network/weather_service.dart';
+import '../../../../core/permissions/location_notice_handler.dart';
 import '../../../../core/permissions/location_permission_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/motion_cubit.dart';
@@ -30,9 +31,14 @@ import '../bloc/sky_cubit.dart';
 ///   Lottie animations driven by live Open-Meteo weather.
 /// - All continuous animation ticks are isolated inside [RepaintBoundary] layers.
 class SkyHeroCard extends StatefulWidget {
-  const SkyHeroCard({super.key, this.autoFetchOnMount = true});
+  const SkyHeroCard({
+    super.key,
+    this.autoFetchOnMount = true,
+    this.isWebOverride,
+  });
 
   final bool autoFetchOnMount;
+  final bool? isWebOverride;
 
   @override
   State<SkyHeroCard> createState() => _SkyHeroCardState();
@@ -104,308 +110,316 @@ class _SkyHeroCardState extends State<SkyHeroCard>
       script: settings.numeralScript,
     );
 
-    return BlocBuilder<SkyCubit, SkyState>(
-      builder: (context, sky) {
-        final isDay = sky.isDaylight;
-        final showMoonHero = !isDay || !isViewingToday;
-        final selectedGregorian = selectedDate.toGregorian();
-        final localRef = sky.astronomy.instantUtc.toLocal();
-        final selectedInstantUtc = isViewingToday
-            ? sky.astronomy.instantUtc
-            : DateTime(
-                selectedGregorian.year,
-                selectedGregorian.month,
-                selectedGregorian.day,
-                21,
-                localRef.minute,
-              ).toUtc();
-        final displayedAstronomy = isViewingToday
-            ? sky.astronomy
-            : AstronomyService.snapshot(
-                instantUtc: selectedInstantUtc,
-                latitude: sky.astronomy.latitude,
-                longitude: sky.astronomy.longitude,
-              );
-        final lunar = displayedAstronomy.lunar;
-        final solar = displayedAstronomy.solarSnapshot;
-        final weather = sky.weather;
-        final condition = sky.effectiveCondition;
+    return LocationNoticeHandler.wrapWithListener(
+      context,
+      isWebOverride: widget.isWebOverride,
+      child: BlocBuilder<SkyCubit, SkyState>(
+        builder: (context, sky) {
+          final isDay = sky.isDaylight;
+          final showMoonHero = !isDay || !isViewingToday;
+          final selectedGregorian = selectedDate.toGregorian();
+          final localRef = sky.astronomy.instantUtc.toLocal();
+          final selectedInstantUtc = isViewingToday
+              ? sky.astronomy.instantUtc
+              : DateTime(
+                  selectedGregorian.year,
+                  selectedGregorian.month,
+                  selectedGregorian.day,
+                  21,
+                  localRef.minute,
+                ).toUtc();
+          final displayedAstronomy = isViewingToday
+              ? sky.astronomy
+              : AstronomyService.snapshot(
+                  instantUtc: selectedInstantUtc,
+                  latitude: sky.astronomy.latitude,
+                  longitude: sky.astronomy.longitude,
+                );
+          final lunar = displayedAstronomy.lunar;
+          final solar = displayedAstronomy.solarSnapshot;
+          final weather = sky.weather;
+          final condition = sky.effectiveCondition;
 
-        final bool useSouthern = switch (settings.lunarHemisphere) {
-          LunarHemisphere.southern => true,
-          LunarHemisphere.northern => false,
-          LunarHemisphere.auto => sky.astronomy.latitude < 0,
-        };
-        final double adjustedSkyTiltRad =
-            useSouthern != (sky.astronomy.latitude < 0)
-            ? lunar.localSkyTiltRad + math.pi
-            : lunar.localSkyTiltRad;
+          final bool useSouthern = switch (settings.lunarHemisphere) {
+            LunarHemisphere.southern => true,
+            LunarHemisphere.northern => false,
+            LunarHemisphere.auto => sky.astronomy.latitude < 0,
+          };
+          final double adjustedSkyTiltRad =
+              useSouthern != (sky.astronomy.latitude < 0)
+              ? lunar.localSkyTiltRad + math.pi
+              : lunar.localSkyTiltRad;
 
-        final List<Color> gradientColors = !showMoonHero
-            ? switch (condition) {
-                SkyWeatherCondition.rain || SkyWeatherCondition.storm => [
-                  const Color(0xFFDBEAFE),
-                  const Color(0xFFBFDBFE),
-                ],
-                SkyWeatherCondition.autumn => [
-                  const Color(0xFFFEF3C7),
-                  const Color(0xFFFDE68A),
-                ],
-                SkyWeatherCondition.cloudy || SkyWeatherCondition.fog => [
-                  const Color(0xFFE2E8F0),
-                  const Color(0xFFCBD5E1),
-                ],
-                _ => [const Color(0xFFFFF7ED), const Color(0xFFFEF3C7)],
-              }
-            : [const Color(0xFF0E1324), const Color(0xFF1C1C2E)];
+          final isDarkTheme = theme.brightness == Brightness.dark;
+          final List<Color> gradientColors = !showMoonHero
+              ? (isDarkTheme
+                    ? switch (condition) {
+                        SkyWeatherCondition.rain || SkyWeatherCondition.storm =>
+                          [const Color(0xFF0F1B33), const Color(0xFF192B48)],
+                        SkyWeatherCondition.autumn => [
+                          const Color(0xFF231A16),
+                          const Color(0xFF332318),
+                        ],
+                        SkyWeatherCondition.cloudy || SkyWeatherCondition.fog =>
+                          [const Color(0xFF1A2130), const Color(0xFF252E40)],
+                        _ => [const Color(0xFF151E34), const Color(0xFF202B46)],
+                      }
+                    : switch (condition) {
+                        SkyWeatherCondition.rain || SkyWeatherCondition.storm =>
+                          [const Color(0xFFDBEAFE), const Color(0xFFBFDBFE)],
+                        SkyWeatherCondition.autumn => [
+                          const Color(0xFFFEF3C7),
+                          const Color(0xFFFDE68A),
+                        ],
+                        SkyWeatherCondition.cloudy || SkyWeatherCondition.fog =>
+                          [const Color(0xFFE2E8F0), const Color(0xFFCBD5E1)],
+                        _ => [const Color(0xFFFFF7ED), const Color(0xFFFEF3C7)],
+                      })
+              : const [Color(0xFF0E1324), Color(0xFF1C1C2E)];
 
-        final Color heroTextColor = !showMoonHero
-            ? const Color(0xFF1E293B)
-            : Colors.white;
-        final Color heroSubtleColor = !showMoonHero
-            ? const Color(0xFF475569)
-            : const Color(0xFFA1A1AA);
+          final bool lightSurfaceHero = !showMoonHero && !isDarkTheme;
+          final Color heroTextColor = lightSurfaceHero
+              ? const Color(0xFF1E293B)
+              : Colors.white;
+          final Color heroSubtleColor = lightSurfaceHero
+              ? const Color(0xFF475569)
+              : const Color(0xFFCBD5E1);
 
-        final needsPermissionHint =
-            sky.permissionStatus == LocationAccessStatus.denied ||
-            sky.permissionStatus == LocationAccessStatus.deniedForever;
+          final needsPermissionHint =
+              sky.permissionStatus == LocationAccessStatus.denied ||
+              sky.permissionStatus == LocationAccessStatus.deniedForever ||
+              sky.permissionStatus == LocationAccessStatus.serviceDisabled;
 
-        final String locationCaption = sky.usingLiveLocation
-            ? fmtDigits(
-                '${sky.astronomy.latitude.toStringAsFixed(2)}°, '
-                '${sky.astronomy.longitude.toStringAsFixed(2)}°',
-              )
-            : l10n.defaultSkyHint;
+          final String locationCaption = sky.usingLiveLocation
+              ? fmtDigits(sky.displayLocationLabel)
+              : l10n.defaultSkyHint;
 
-        final String solarTimingLabel;
-        if (!showMoonHero && solar.sunsetUtc != null) {
-          final formattedTime = fmtDigits(
-            DateFormat(
-              timePattern,
-              settings.localeCode.code,
-            ).format(solar.sunsetUtc!.toLocal()),
+          final String solarTimingLabel;
+          if (!showMoonHero && solar.sunsetUtc != null) {
+            final formattedTime = fmtDigits(
+              DateFormat(
+                timePattern,
+                settings.localeCode.code,
+              ).format(solar.sunsetUtc!.toLocal()),
+            );
+            solarTimingLabel = l10n.sunsetAt(formattedTime);
+          } else if (showMoonHero &&
+              isViewingToday &&
+              solar.sunriseUtc != null) {
+            final formattedTime = fmtDigits(
+              DateFormat(
+                timePattern,
+                settings.localeCode.code,
+              ).format(solar.sunriseUtc!.toLocal()),
+            );
+            solarTimingLabel = l10n.sunriseAt(formattedTime);
+          } else if (!isViewingToday) {
+            solarTimingLabel = selectedDate.localizedFullDate(
+              l10n,
+              customSolName: settings.customSolLabel,
+              localeCode: settings.localeCode,
+              script: settings.numeralScript,
+            );
+          } else {
+            solarTimingLabel = l10n.moonAltDeg(
+              fmtDigits(lunar.altitudeDeg.toStringAsFixed(0)),
+            );
+          }
+
+          final headerEyebrow = !isViewingToday
+              ? l10n.selectedDayLunarTitle
+              : showMoonHero
+              ? l10n.liveLocalSkyNight
+              : condition.label.toUpperCase();
+
+          final illumRounded = fmtDigits(
+            lunar.illuminationPercent.toStringAsFixed(0),
           );
-          solarTimingLabel = l10n.sunsetAt(formattedTime);
-        } else if (showMoonHero && isViewingToday && solar.sunriseUtc != null) {
-          final formattedTime = fmtDigits(
-            DateFormat(
-              timePattern,
-              settings.localeCode.code,
-            ).format(solar.sunriseUtc!.toLocal()),
+          final illumPrecise = fmtDigits(
+            lunar.illuminationPercent.toStringAsFixed(1),
           );
-          solarTimingLabel = l10n.sunriseAt(formattedTime);
-        } else if (!isViewingToday) {
-          solarTimingLabel = selectedDate.localizedFullDate(
-            l10n,
-            customSolName: settings.customSolLabel,
-            localeCode: settings.localeCode,
-            script: settings.numeralScript,
-          );
-        } else {
-          solarTimingLabel = l10n.moonAltDeg(
-            fmtDigits(lunar.altitudeDeg.toStringAsFixed(0)),
-          );
-        }
 
-        final headerEyebrow = !isViewingToday
-            ? l10n.selectedDayLunarTitle
-            : showMoonHero
-            ? l10n.liveLocalSkyNight
-            : condition.label.toUpperCase();
-
-        final illumRounded = fmtDigits(
-          lunar.illuminationPercent.toStringAsFixed(0),
-        );
-        final illumPrecise = fmtDigits(
-          lunar.illuminationPercent.toStringAsFixed(1),
-        );
-
-        return RepaintBoundary(
-          child: AnimatedContainer(
-            duration: reduceMotion
-                ? Duration.zero
-                : const Duration(milliseconds: 350),
-            curve: Curves.easeOutCubic,
-            margin: EdgeInsetsDirectional.fromSTEB(
-              horizontalInset,
-              4,
-              horizontalInset,
-              8,
-            ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              gradient: LinearGradient(
-                begin: AlignmentDirectional.topStart,
-                end: AlignmentDirectional.bottomEnd,
-                colors: gradientColors,
+          return RepaintBoundary(
+            child: AnimatedContainer(
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 350),
+              curve: Curves.easeOutCubic,
+              margin: EdgeInsetsDirectional.fromSTEB(
+                horizontalInset,
+                4,
+                horizontalInset,
+                8,
               ),
-              border: Border.all(
-                color: !showMoonHero
-                    ? const Color(0xFFD1D5DB).withAlpha(140)
-                    : const Color(0xFF2C2C3E),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22),
+                gradient: LinearGradient(
+                  begin: AlignmentDirectional.topStart,
+                  end: AlignmentDirectional.bottomEnd,
+                  colors: gradientColors,
+                ),
+                border: Border.all(
+                  color: lightSurfaceHero
+                      ? const Color(0xFFD1D5DB).withAlpha(140)
+                      : const Color(0xFF2C2C3E),
+                ),
               ),
-            ),
-            child: Padding(
-              padding: EdgeInsetsDirectional.all(isMobile ? 16 : 20),
-              child: Row(
-                children: [
-                  RepaintBoundary(
-                    child: SizedBox(
-                      width: isMobile ? 92 : 108,
-                      height: isMobile ? 92 : 108,
-                      child: AnimatedSwitcher(
-                        duration: reduceMotion
-                            ? Duration.zero
-                            : const Duration(milliseconds: 300),
-                        child: !showMoonHero
-                            ? _DayWeatherIllustration(
-                                key: ValueKey('day_${condition.name}'),
-                                condition: condition,
-                                reduceMotion: reduceMotion,
-                              )
-                            : _NightMoonIllustration(
-                                key: const ValueKey('moon_hero'),
-                                lunar: lunar,
-                                skyTiltRad: adjustedSkyTiltRad,
-                                glowAnimation: _moonGlowController,
-                                reduceMotion: reduceMotion,
-                              ),
+              child: Padding(
+                padding: EdgeInsetsDirectional.all(isMobile ? 16 : 20),
+                child: Row(
+                  children: [
+                    RepaintBoundary(
+                      child: SizedBox(
+                        width: isMobile ? 92 : 108,
+                        height: isMobile ? 92 : 108,
+                        child: AnimatedSwitcher(
+                          duration: reduceMotion
+                              ? Duration.zero
+                              : const Duration(milliseconds: 300),
+                          child: !showMoonHero
+                              ? _DayWeatherIllustration(
+                                  key: ValueKey('day_${condition.name}'),
+                                  condition: condition,
+                                  reduceMotion: reduceMotion,
+                                )
+                              : _NightMoonIllustration(
+                                  key: const ValueKey('moon_hero'),
+                                  lunar: lunar,
+                                  skyTiltRad: adjustedSkyTiltRad,
+                                  glowAnimation: _moonGlowController,
+                                  reduceMotion: reduceMotion,
+                                ),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                headerEyebrow,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  fontSize: 10,
-                                  letterSpacing: settings.localeCode.isRtl
-                                      ? 0.0
-                                      : 0.9,
-                                  fontWeight: FontWeight.w700,
-                                  color: !showMoonHero
-                                      ? const Color(0xFFD97706)
-                                      : AppTheme.todayRed,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            if (weather != null)
-                              Container(
-                                padding: const EdgeInsetsDirectional.symmetric(
-                                  horizontal: 8,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: heroTextColor.withAlpha(18),
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
                                 child: Text(
-                                  fmtDigits(
-                                    settings.formatTemperature(
-                                      weather.temperatureC,
-                                    ),
+                                  headerEyebrow,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    fontSize: 10,
+                                    letterSpacing: settings.localeCode.isRtl
+                                        ? 0.0
+                                        : 0.9,
+                                    fontWeight: FontWeight.w700,
+                                    color: !showMoonHero
+                                        ? const Color(0xFFFBBF24)
+                                        : AppTheme.todayRed,
                                   ),
-                                  style: AppTheme.tabular(
-                                    theme.textTheme.labelMedium?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      color: heroTextColor,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              if (weather != null)
+                                Container(
+                                  padding:
+                                      const EdgeInsetsDirectional.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
+                                  decoration: BoxDecoration(
+                                    color: heroTextColor.withAlpha(18),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(
+                                    fmtDigits(
+                                      settings.formatTemperature(
+                                        weather.temperatureC,
+                                      ),
+                                    ),
+                                    style: AppTheme.tabular(
+                                      theme.textTheme.labelMedium?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        color: heroTextColor,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          !showMoonHero
-                              ? '${lunar.phaseName} · ${l10n.pctLit(illumRounded)}'
-                              : lunar.phaseName,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontSize: isMobile ? 18 : 21,
-                            fontWeight: FontWeight.w700,
-                            color: heroTextColor,
+                            ],
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          !showMoonHero
-                              ? '$solarTimingLabel · $locationCaption'
-                              : '${l10n.illuminationPct(illumPrecise)} · $solarTimingLabel',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: heroSubtleColor,
+                          const SizedBox(height: 4),
+                          Text(
+                            !showMoonHero
+                                ? '${lunar.phaseName} · ${l10n.pctLit(illumRounded)}'
+                                : lunar.phaseName,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontSize: isMobile ? 18 : 21,
+                              fontWeight: FontWeight.w700,
+                              color: heroTextColor,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            _ActionPill(
-                              key: const Key('sync_sky_button'),
-                              icon: sky.isRefreshing
-                                  ? Icons.sync_rounded
-                                  : needsPermissionHint
-                                  ? Icons.location_off_outlined
-                                  : Icons.my_location_rounded,
-                              label: sky.isRefreshing
-                                  ? l10n.syncingLabel
-                                  : needsPermissionHint
-                                  ? l10n.enableLocationLabel
-                                  : l10n.refreshSkyLabel,
-                              textColor: heroTextColor,
-                              onTap: sky.isRefreshing
-                                  ? null
-                                  : () {
-                                      if (sky.permissionStatus ==
-                                          LocationAccessStatus.deniedForever) {
-                                        context
-                                            .read<SkyCubit>()
-                                            .openLocationSettings();
-                                      } else {
+                          const SizedBox(height: 3),
+                          Text(
+                            !showMoonHero
+                                ? '$solarTimingLabel · $locationCaption'
+                                : '${l10n.illuminationPct(illumPrecise)} · $solarTimingLabel',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: heroSubtleColor,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              _ActionPill(
+                                key: const Key('sync_sky_button'),
+                                icon: sky.isRefreshing
+                                    ? Icons.sync_rounded
+                                    : needsPermissionHint
+                                    ? Icons.location_off_outlined
+                                    : Icons.my_location_rounded,
+                                label: sky.isRefreshing
+                                    ? l10n.syncingLabel
+                                    : needsPermissionHint
+                                    ? l10n.enableLocationLabel
+                                    : l10n.refreshSkyLabel,
+                                textColor: heroTextColor,
+                                onTap: sky.isRefreshing
+                                    ? null
+                                    : () {
                                         context.read<SkyCubit>().loadLiveSky(
                                           requestPermission: true,
                                           forceWeatherRefresh: true,
                                         );
-                                      }
-                                    },
-                            ),
-                            _ActionPill(
-                              icon: sky.autoSolarTheme
-                                  ? Icons.wb_twilight_rounded
-                                  : Icons.brightness_medium_outlined,
-                              label: sky.autoSolarTheme
-                                  ? l10n.autoSolarOn
-                                  : l10n.autoSolarOff,
-                              textColor: heroTextColor,
-                              onTap: () => context
-                                  .read<SkyCubit>()
-                                  .setAutoSolarTheme(!sky.autoSolarTheme),
-                            ),
-                          ],
-                        ),
-                      ],
+                                      },
+                              ),
+                              _ActionPill(
+                                icon: sky.autoSolarTheme
+                                    ? Icons.wb_twilight_rounded
+                                    : Icons.brightness_medium_outlined,
+                                label: sky.autoSolarTheme
+                                    ? l10n.autoSolarOn
+                                    : l10n.autoSolarOff,
+                                textColor: heroTextColor,
+                                onTap: () => context
+                                    .read<SkyCubit>()
+                                    .setAutoSolarTheme(!sky.autoSolarTheme),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -580,8 +594,12 @@ class _LiveMoonPhasePainter extends CustomPainter {
 
   final Paint _haloPaint = Paint();
   final Paint _darkSidePaint = Paint()..color = const Color(0xFF1A2035);
-  final Paint _litSidePaint = Paint()..color = const Color(0xFFF8FAFC);
-  final Paint _craterPaint = Paint()..color = const Color(0xFFE2E8F0);
+  final Paint _rimPaint = Paint()
+    ..color = const Color(0x8894A3B8)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.25;
+  final Paint _litSidePaint = Paint();
+  final Paint _craterPaint = Paint();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -589,20 +607,50 @@ class _LiveMoonPhasePainter extends CustomPainter {
     final maxR = size.shortestSide / 2;
     final moonR = maxR * 0.68;
     final pulse = 0.85 + 0.15 * glowAnimation.value;
+    final fullProximity = (1.0 - (phaseFraction - 0.5).abs() * 6.0).clamp(
+      0.0,
+      1.0,
+    );
 
-    // Pre-composed radial moonlight halo (no BackdropFilter)
+    // Pre-composed radial moonlight halo (warmer gold tint near Full Moon)
+    final haloInner = Color.lerp(
+      const Color(0xFFE2E8F0),
+      const Color(0xFFFBBF24),
+      fullProximity * 0.75,
+    )!;
+    final haloMid = Color.lerp(
+      const Color(0xFF94A3B8),
+      const Color(0xFFFDE68A),
+      fullProximity * 0.65,
+    )!;
     _haloPaint.shader = RadialGradient(
       colors: [
-        Color.fromRGBO(226, 232, 240, 0.34 * pulse),
-        Color.fromRGBO(148, 163, 184, 0.12 * pulse),
+        haloInner.withAlpha(
+          ((0.34 + 0.18 * fullProximity) * pulse * 255).round(),
+        ),
+        haloMid.withAlpha(
+          ((0.12 + 0.10 * fullProximity) * pulse * 255).round(),
+        ),
         Colors.transparent,
       ],
       stops: const [0.45, 0.78, 1.0],
     ).createShader(Rect.fromCircle(center: center, radius: maxR));
     canvas.drawCircle(center, maxR, _haloPaint);
 
-    // Earthshine dark lunar hemisphere
+    // Earthshine dark lunar hemisphere + crisp lunar limb rim for New Moon
     canvas.drawCircle(center, moonR, _darkSidePaint);
+    canvas.drawCircle(center, moonR, _rimPaint);
+
+    _litSidePaint.color = Color.lerp(
+      const Color(0xFFF8FAFC),
+      const Color(0xFFFEF3C7),
+      fullProximity * 0.85,
+    )!;
+    _craterPaint.color = Color.lerp(
+      const Color(0xFFCBD5E1),
+      const Color(0xFFFDE68A),
+      fullProximity * 0.75,
+    )!;
 
     // Align bright limb with local observer horizon tilt
     canvas.save();

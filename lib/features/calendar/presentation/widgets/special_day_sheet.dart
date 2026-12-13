@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/astronomy/astronomy_service.dart';
@@ -14,6 +17,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/navigation/navigation_cubit.dart';
 import '../../../converter/presentation/bloc/converter_cubit.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
+import '../bloc/sky_cubit.dart';
 
 /// Dedicated celebratory modal sheet opened when tapping a Full Moon (Purnima)
 /// calendar cell or an Intercalary Day (`Leap Day` / `Year Day`) card.
@@ -22,15 +26,18 @@ class SpecialDaySheet extends StatefulWidget {
     super.key,
     required this.date,
     required this.isFullMoon,
+    this.isNewMoon = false,
   });
 
   final CotsworthDate date;
   final bool isFullMoon;
+  final bool isNewMoon;
 
   static Future<void> show(
     BuildContext context, {
     required CotsworthDate date,
     required bool isFullMoon,
+    bool isNewMoon = false,
   }) {
     final width = MediaQuery.sizeOf(context).width;
     if (width < 600) {
@@ -40,7 +47,11 @@ class SpecialDaySheet extends StatefulWidget {
         backgroundColor: Colors.transparent,
         builder: (sheetContext) => SafeArea(
           child: SingleChildScrollView(
-            child: SpecialDaySheet(date: date, isFullMoon: isFullMoon),
+            child: SpecialDaySheet(
+              date: date,
+              isFullMoon: isFullMoon,
+              isNewMoon: isNewMoon,
+            ),
           ),
         ),
       );
@@ -58,7 +69,11 @@ class SpecialDaySheet extends StatefulWidget {
             padding: const EdgeInsetsDirectional.all(20),
             child: Material(
               color: Colors.transparent,
-              child: SpecialDaySheet(date: date, isFullMoon: isFullMoon),
+              child: SpecialDaySheet(
+                date: date,
+                isFullMoon: isFullMoon,
+                isNewMoon: isNewMoon,
+              ),
             ),
           ),
         ),
@@ -124,12 +139,39 @@ class _SpecialDaySheetState extends State<SpecialDaySheet>
     final date = widget.date;
     final greg = date.toGregorian();
     final isIntercalary = date.isIntercalary;
+    final isNewMoonEffective =
+        !isIntercalary && !widget.isFullMoon && widget.isNewMoon;
+    final isLunarHero = widget.isFullMoon || isNewMoonEffective;
+
+    double lat = 20.5937;
+    double lon = 78.9629;
+    try {
+      final astro = context.read<SkyCubit>().state.astronomy;
+      lat = astro.latitude;
+      lon = astro.longitude;
+    } catch (_) {}
 
     final lunar = AstronomyService.snapshot(
       instantUtc: DateTime.utc(greg.year, greg.month, greg.day, 12),
-      latitude: 0,
-      longitude: 0,
+      latitude: lat,
+      longitude: lon,
     ).lunar;
+    final riseSet = AstronomyService.moonRiseSetForDay(
+      greg,
+      latitude: lat,
+      longitude: lon,
+    );
+    final timePattern = settings.use24HourFormat ? 'HH:mm' : 'h:mm a';
+    String formatClock(DateTime? utc) => utc == null
+        ? '—'
+        : NumeralFormatter.format(
+            DateFormat(
+              timePattern,
+              settings.localeCode.code,
+            ).format(utc.toLocal()),
+            localeCode: settings.localeCode,
+            script: settings.numeralScript,
+          );
     final illumPct = NumeralFormatter.format(
       lunar.illuminationPercent.toStringAsFixed(1),
       localeCode: settings.localeCode,
@@ -164,11 +206,18 @@ class _SpecialDaySheetState extends State<SpecialDaySheet>
     );
 
     const goldAccent = Color(0xFFFBBF24);
+    const newMoonAccent = Color(0xFF94A3B8);
     final intercalaryAccent = AppTheme.intercalaryAccent(context);
-    final accent = widget.isFullMoon ? goldAccent : intercalaryAccent;
+    final accent = widget.isFullMoon
+        ? goldAccent
+        : isNewMoonEffective
+        ? newMoonAccent
+        : intercalaryAccent;
 
     final heroGradient = widget.isFullMoon
         ? const [Color(0xFF0E1324), Color(0xFF1F223B)]
+        : isNewMoonEffective
+        ? const [Color(0xFF0A0D1A), Color(0xFF161B33)]
         : [
             intercalaryAccent.withAlpha(36),
             AppTheme.solAccent(context).withAlpha(24),
@@ -176,21 +225,31 @@ class _SpecialDaySheetState extends State<SpecialDaySheet>
 
     final eyebrow = isIntercalary
         ? l10n.specialIntercalaryEyebrow
+        : isNewMoonEffective
+        ? l10n.specialNewMoonEyebrow
         : l10n.specialFullMoonEyebrow;
     final headline = date is LeapDay
         ? l10n.leapDay
         : date is YearDay
         ? l10n.yearDay
+        : isNewMoonEffective
+        ? l10n.specialNewMoonHeadline
         : l10n.specialFullMoonHeadline;
     final description = date is LeapDay
         ? l10n.specialLeapDayDescription
         : date is YearDay
         ? l10n.specialYearDayDescription
+        : isNewMoonEffective
+        ? l10n.specialNewMoonDescription(illumPct)
         : l10n.specialFullMoonDescription(illumPct);
 
     return Card(
       key: Key(
-        isIntercalary ? 'special_intercalary_sheet' : 'special_full_moon_sheet',
+        isIntercalary
+            ? 'special_intercalary_sheet'
+            : isNewMoonEffective
+            ? 'special_new_moon_sheet'
+            : 'special_full_moon_sheet',
       ),
       margin: const EdgeInsetsDirectional.all(12),
       shape: RoundedRectangleBorder(
@@ -202,120 +261,149 @@ class _SpecialDaySheetState extends State<SpecialDaySheet>
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Celestial / Intercalary Hero Header
-          Container(
-            padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 12, 20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: AlignmentDirectional.topStart,
-                end: AlignmentDirectional.bottomEnd,
-                colors: heroGradient,
+          // Celestial / Intercalary Hero Header with subtle twinkling stardust
+          Stack(
+            children: [
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: AlignmentDirectional.topStart,
+                      end: AlignmentDirectional.bottomEnd,
+                      colors: heroGradient,
+                    ),
+                  ),
+                ),
               ),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                RepaintBoundary(
-                  child: SizedBox(
-                    width: 82,
-                    height: 82,
-                    child: widget.isFullMoon
-                        ? CustomPaint(
-                            painter: _SpecialFullMoonPainter(
-                              glowAnimation: _glowController,
-                            ),
-                          )
-                        : AnimatedBuilder(
-                            animation: _glowController,
-                            builder: (context, _) {
-                              final scale = reduceMotion
-                                  ? 1.0
-                                  : 0.94 + 0.08 * _glowController.value;
-                              return Transform.scale(
-                                scale: scale,
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: intercalaryAccent.withAlpha(36),
-                                    border: Border.all(
-                                      color: intercalaryAccent.withAlpha(140),
-                                      width: 2,
-                                    ),
-                                  ),
-                                  child: Icon(
-                                    date is LeapDay
-                                        ? Icons.add_circle_outline_rounded
-                                        : Icons.celebration_outlined,
-                                    size: 38,
-                                    color: intercalaryAccent,
-                                  ),
+              Positioned.fill(
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    key: Key(
+                      isIntercalary
+                          ? 'special_intercalary_celebration_painter'
+                          : 'special_lunar_stardust_painter',
+                    ),
+                    painter: _CelestialStardustPainter(
+                      animation: _glowController,
+                      accentColor: accent,
+                      isCelebratory: isIntercalary,
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 12, 20),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    RepaintBoundary(
+                      child: SizedBox(
+                        width: 82,
+                        height: 82,
+                        child: isLunarHero
+                            ? CustomPaint(
+                                painter: _SpecialLunarDiscPainter(
+                                  glowAnimation: _glowController,
+                                  isNewMoon: isNewMoonEffective,
                                 ),
-                              );
-                            },
+                              )
+                            : AnimatedBuilder(
+                                animation: _glowController,
+                                builder: (context, _) {
+                                  final scale = reduceMotion
+                                      ? 1.0
+                                      : 0.94 + 0.08 * _glowController.value;
+                                  return Transform.scale(
+                                    scale: scale,
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: intercalaryAccent.withAlpha(36),
+                                        border: Border.all(
+                                          color: intercalaryAccent.withAlpha(
+                                            140,
+                                          ),
+                                          width: 2,
+                                        ),
+                                      ),
+                                      child: Icon(
+                                        date is LeapDay
+                                            ? Icons.add_circle_outline_rounded
+                                            : Icons.celebration_outlined,
+                                        size: 38,
+                                        color: intercalaryAccent,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            eyebrow,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: accent,
+                              fontSize: 10,
+                              letterSpacing: settings.localeCode.isRtl
+                                  ? 0.0
+                                  : 0.85,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        eyebrow,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: accent,
-                          fontSize: 10,
-                          letterSpacing: settings.localeCode.isRtl ? 0.0 : 0.85,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        headline,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: widget.isFullMoon
-                              ? Colors.white
-                              : theme.colorScheme.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsetsDirectional.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: accent.withAlpha(28),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: accent.withAlpha(90)),
-                        ),
-                        child: Text(
-                          isIntercalary
-                              ? l10n.specialOutOfWeekLabel
-                              : l10n.illuminationPct(illumPct),
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: accent,
-                            fontWeight: FontWeight.w700,
+                          const SizedBox(height: 4),
+                          Text(
+                            headline,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: isLunarHero
+                                  ? Colors.white
+                                  : theme.colorScheme.onSurface,
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsetsDirectional.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: accent.withAlpha(28),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(color: accent.withAlpha(90)),
+                            ),
+                            child: Text(
+                              isIntercalary
+                                  ? l10n.specialOutOfWeekLabel
+                                  : l10n.illuminationPct(illumPct),
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: accent,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    IconButton(
+                      key: const Key('special_sheet_close_button'),
+                      tooltip: l10n.actionClose,
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: Icon(
+                        Icons.close_rounded,
+                        color: isLunarHero
+                            ? Colors.white70
+                            : theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
-                IconButton(
-                  key: const Key('special_sheet_close_button'),
-                  tooltip: l10n.actionClose,
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: Icon(
-                    Icons.close_rounded,
-                    color: widget.isFullMoon
-                        ? Colors.white70
-                        : theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
           // Details Body
           Padding(
@@ -361,6 +449,26 @@ class _SpecialDaySheetState extends State<SpecialDaySheet>
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+                if (isLunarHero) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    l10n.lunarRiseSetLabel.toUpperCase(),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontSize: 10,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${l10n.moonriseAt(formatClock(riseSet.moonriseUtc))} · '
+                    '${l10n.moonsetAt(formatClock(riseSet.moonsetUtc))}',
+                    style: AppTheme.tabular(
+                      theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 14),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -410,6 +518,8 @@ class _SpecialDaySheetState extends State<SpecialDaySheet>
                       label: Text(
                         widget.isFullMoon
                             ? l10n.fullMoonBadge
+                            : isNewMoonEffective
+                            ? l10n.newMoonBadge
                             : date.localizedCycleLabel(l10n),
                       ),
                       visualDensity: VisualDensity.compact,
@@ -444,7 +554,12 @@ class _SpecialDaySheetState extends State<SpecialDaySheet>
                           );
                       },
                       icon: const Icon(Icons.copy_rounded, size: 17),
-                      label: Text(l10n.copyBothButton),
+                      label: Text(
+                        l10n.copyBothButton,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     FilledButton.tonalIcon(
                       key: const Key('special_open_converter_button'),
@@ -456,7 +571,12 @@ class _SpecialDaySheetState extends State<SpecialDaySheet>
                         Navigator.of(context).pop();
                       },
                       icon: const Icon(Icons.swap_horiz_rounded, size: 17),
-                      label: Text(l10n.openInConverter),
+                      label: Text(
+                        l10n.openInConverter,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
@@ -469,14 +589,22 @@ class _SpecialDaySheetState extends State<SpecialDaySheet>
   }
 }
 
-class _SpecialFullMoonPainter extends CustomPainter {
-  _SpecialFullMoonPainter({required this.glowAnimation})
-    : super(repaint: glowAnimation);
+class _SpecialLunarDiscPainter extends CustomPainter {
+  _SpecialLunarDiscPainter({
+    required this.glowAnimation,
+    required this.isNewMoon,
+  }) : super(repaint: glowAnimation);
 
   final Animation<double> glowAnimation;
+  final bool isNewMoon;
   final Paint _haloPaint = Paint();
   final Paint _discPaint = Paint()..color = const Color(0xFFFEF3C7);
   final Paint _craterPaint = Paint()..color = const Color(0xFFFDE68A);
+  final Paint _darkDiscPaint = Paint()..color = const Color(0xFF14192E);
+  final Paint _rimPaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 2.0
+    ..color = const Color(0xFF94A3B8);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -484,6 +612,32 @@ class _SpecialFullMoonPainter extends CustomPainter {
     final maxR = size.shortestSide / 2;
     final moonR = maxR * 0.62;
     final pulse = 0.8 + 0.2 * glowAnimation.value;
+
+    if (isNewMoon) {
+      _haloPaint.shader = RadialGradient(
+        colors: [
+          Color.fromRGBO(148, 163, 184, 0.40 * pulse),
+          Color.fromRGBO(129, 140, 248, 0.16 * pulse),
+          Colors.transparent,
+        ],
+        stops: const [0.46, 0.78, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: maxR));
+      canvas.drawCircle(center, maxR, _haloPaint);
+      canvas.drawCircle(center, moonR, _darkDiscPaint);
+      canvas.drawCircle(center, moonR, _rimPaint);
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: moonR - 1),
+        -math.pi * 0.35,
+        math.pi * 0.75,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.6
+          ..strokeCap = StrokeCap.round
+          ..color = const Color(0xFFE2E8F0).withAlpha(180),
+      );
+      return;
+    }
 
     _haloPaint.shader = RadialGradient(
       colors: [
@@ -513,5 +667,54 @@ class _SpecialFullMoonPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _SpecialFullMoonPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _SpecialLunarDiscPainter oldDelegate) =>
+      oldDelegate.isNewMoon != isNewMoon;
+}
+
+class _CelestialStardustPainter extends CustomPainter {
+  _CelestialStardustPainter({
+    required this.animation,
+    required this.accentColor,
+    required this.isCelebratory,
+  }) : super(repaint: animation);
+
+  final Animation<double> animation;
+  final Color accentColor;
+  final bool isCelebratory;
+  final Paint _dotPaint = Paint();
+
+  static const _points = [
+    Offset(0.10, 0.22),
+    Offset(0.26, 0.76),
+    Offset(0.42, 0.18),
+    Offset(0.58, 0.82),
+    Offset(0.73, 0.28),
+    Offset(0.86, 0.66),
+    Offset(0.92, 0.20),
+    Offset(0.18, 0.46),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final phase = animation.value;
+    for (var i = 0; i < _points.length; i++) {
+      final p = _points[i];
+      final twinkle =
+          0.35 + 0.65 * (0.5 + 0.5 * math.sin(phase * math.pi * 2 + i));
+      final dx = p.dx * size.width;
+      final dy =
+          (p.dy * size.height) +
+          (isCelebratory ? math.sin(phase * math.pi * 2 + i) * 3 : 0);
+      final r = isCelebratory && i.isEven ? 2.4 : 1.6;
+      _dotPaint.color = (i % 3 == 0 ? accentColor : Colors.white).withAlpha(
+        (twinkle * (isCelebratory ? 160 : 120)).round(),
+      );
+      canvas.drawCircle(Offset(dx, dy), r, _dotPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CelestialStardustPainter oldDelegate) =>
+      oldDelegate.accentColor != accentColor ||
+      oldDelegate.isCelebratory != isCelebratory;
 }

@@ -350,7 +350,9 @@ class _MiniMonthCard extends StatelessWidget {
                                     color: isToday
                                         ? Colors.white
                                         : isWeekend
-                                        ? theme.colorScheme.onSurfaceVariant
+                                        ? theme.colorScheme.onSurface.withAlpha(
+                                            195,
+                                          )
                                         : theme.colorScheme.onSurface,
                                   ),
                                 ),

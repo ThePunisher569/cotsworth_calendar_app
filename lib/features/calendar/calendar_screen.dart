@@ -127,6 +127,12 @@ class CalendarScreen extends StatelessWidget {
                       date: date,
                       isFullMoon: true,
                     ),
+                    onNewMoonTapped: (date, _) => SpecialDaySheet.show(
+                      context,
+                      date: date,
+                      isFullMoon: false,
+                      isNewMoon: true,
+                    ),
                   ),
                 ],
               ),
@@ -255,7 +261,13 @@ class _MobileSummaryBar extends StatelessWidget {
           script: settings.numeralScript,
           pattern: 'EEE, MMM d, y',
         );
-        final cotsStr = date.localizedFullDate(
+        final cotsStr = date.localizedShortWithWeekday(
+          l10n,
+          customSolName: settings.customSolLabel,
+          localeCode: settings.localeCode,
+          script: settings.numeralScript,
+        );
+        final cotsFullStr = date.localizedWithWeekday(
           l10n,
           customSolName: settings.customSolLabel,
           localeCode: settings.localeCode,
@@ -264,69 +276,74 @@ class _MobileSummaryBar extends StatelessWidget {
         final cyclePhase = date.localizedCycleLabel(l10n);
 
         return RepaintBoundary(
-          child: Material(
-            color: theme.colorScheme.surfaceContainer,
-            child: InkWell(
-              onTap: onTap,
-              child: Container(
-                decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(
-                      color: theme.colorScheme.outlineVariant,
-                      width: 0.75,
+          child: Semantics(
+            label: '$cotsFullStr · $gregStr',
+            button: true,
+            child: Material(
+              color: theme.colorScheme.surfaceContainer,
+              child: InkWell(
+                onTap: onTap,
+                child: Container(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(
+                        color: theme.colorScheme.outlineVariant,
+                        width: 0.75,
+                      ),
                     ),
                   ),
-                ),
-                padding: const EdgeInsetsDirectional.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsetsDirectional.all(6),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primary.withAlpha(28),
-                        borderRadius: BorderRadius.circular(8),
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsetsDirectional.all(6),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary.withAlpha(28),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(
+                          Icons.event_note_rounded,
+                          size: 18,
+                          color: theme.colorScheme.primary,
+                        ),
                       ),
-                      child: Icon(
-                        Icons.event_note_rounded,
-                        size: 18,
-                        color: theme.colorScheme.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            '$cotsStr · $gregStr',
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '$cotsStr · $gregStr',
+                              key: const Key('mobile_summary_date_row'),
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            cyclePhase,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              fontWeight: FontWeight.w500,
-                              letterSpacing: 0.2,
-                              color: theme.colorScheme.onSurfaceVariant,
+                            Text(
+                              cyclePhase,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                fontWeight: FontWeight.w500,
+                                letterSpacing: 0.2,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    Icon(
-                      Icons.expand_less_rounded,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ],
+                      Icon(
+                        Icons.expand_less_rounded,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

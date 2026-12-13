@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
@@ -83,8 +83,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -92,9 +91,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -129,7 +126,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeSubheading.
   ///
   /// In en, this message translates to:
-  /// **'12 Months + Sol · 28-Day Lunar & Menstrual Cycle Aligned'**
+  /// **'12 Months + Sol · 28-Day Fixed & Lunar Cycle Aligned'**
   String get homeSubheading;
 
   /// No description provided for @monthJan.
@@ -2483,6 +2480,678 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Linux (x64 GTK Bundle)'**
   String get platformDownloadLinux;
+
+  /// No description provided for @locationManualToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is {location}. Please enable Precise Location to see live astronomical updates in your area.'**
+  String locationManualToast(String location);
+
+  /// No description provided for @locationUseGpsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Use GPS'**
+  String get locationUseGpsAction;
+
+  /// No description provided for @locationDeniedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission denied. Tap Retry to allow access or keep Manual City.'**
+  String get locationDeniedToast;
+
+  /// No description provided for @locationRetryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get locationRetryAction;
+
+  /// No description provided for @locationDeniedForeverToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is permanently denied. Open App Settings to allow access.'**
+  String get locationDeniedForeverToast;
+
+  /// No description provided for @locationOpenSettingsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get locationOpenSettingsAction;
+
+  /// No description provided for @locationServiceDisabledToast.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS / Location Services are turned off. Enable GPS for live sky updates.'**
+  String get locationServiceDisabledToast;
+
+  /// No description provided for @locationEnableGpsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable GPS'**
+  String get locationEnableGpsAction;
+
+  /// No description provided for @locationClearedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved location cleared.'**
+  String get locationClearedToast;
+
+  /// No description provided for @locationWebPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Browser Location Access'**
+  String get locationWebPermissionTitle;
+
+  /// No description provided for @locationWebPermissionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your browser blocked or disabled location access. Click the lock/settings icon in the address bar, set Location to Allow, and tap Sync GPS again.'**
+  String get locationWebPermissionBody;
+
+  /// No description provided for @locationSavedCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved Location'**
+  String get locationSavedCardTitle;
+
+  /// No description provided for @locationNotSavedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved location yet. Sync GPS or pick a city in Settings.'**
+  String get locationNotSavedHint;
+
+  /// No description provided for @locationSourceGpsBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS'**
+  String get locationSourceGpsBadge;
+
+  /// No description provided for @locationSourceManualBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get locationSourceManualBadge;
+
+  /// No description provided for @locationSyncGpsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync GPS'**
+  String get locationSyncGpsButton;
+
+  /// No description provided for @locationClearButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get locationClearButton;
+
+  /// No description provided for @settingsSyncLocationButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync / Enable Location'**
+  String get settingsSyncLocationButton;
+
+  /// No description provided for @newMoonBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'New Moon · Amavasya'**
+  String get newMoonBadge;
+
+  /// No description provided for @newMoonHighlightSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak dark phase ({percent}% lit) — fresh lunar cycle reset.'**
+  String newMoonHighlightSubtitle(String percent);
+
+  /// No description provided for @specialNewMoonEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'CELESTIAL NEW MOON · AMAVASYA'**
+  String get specialNewMoonEyebrow;
+
+  /// No description provided for @specialNewMoonHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar Cycle Origin'**
+  String get specialNewMoonHeadline;
+
+  /// No description provided for @specialNewMoonDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'At New Moon, the Moon aligns between Earth and Sun ({percent}% illuminated), beginning a new 29.5-day synodic renewal.'**
+  String specialNewMoonDescription(String percent);
+
+  /// No description provided for @moonriseAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Moonrise {time}'**
+  String moonriseAt(String time);
+
+  /// No description provided for @moonsetAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Moonset {time}'**
+  String moonsetAt(String time);
+
+  /// No description provided for @lunarRiseSetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar Rise & Set'**
+  String get lunarRiseSetLabel;
+
+  /// No description provided for @converterModeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date Bridge'**
+  String get converterModeDate;
+
+  /// No description provided for @converterModePeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Period'**
+  String get converterModePeriod;
+
+  /// No description provided for @periodStartDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Date (YYYY-MM-DD)'**
+  String get periodStartDateLabel;
+
+  /// No description provided for @periodEndDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'End Date (YYYY-MM-DD)'**
+  String get periodEndDateLabel;
+
+  /// No description provided for @periodPickStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick Start'**
+  String get periodPickStart;
+
+  /// No description provided for @periodPickEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick End'**
+  String get periodPickEnd;
+
+  /// No description provided for @periodResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'DURATION BREAKDOWN'**
+  String get periodResultTitle;
+
+  /// No description provided for @periodTotalDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Total Days'**
+  String periodTotalDays(String count);
+
+  /// No description provided for @periodCotsworthSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Cotsworth Fixed Cycle'**
+  String get periodCotsworthSection;
+
+  /// No description provided for @periodGregorianSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Gregorian Equivalent'**
+  String get periodGregorianSection;
+
+  /// No description provided for @periodMonths28Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Months (28d)'**
+  String get periodMonths28Label;
+
+  /// No description provided for @periodWeeks7Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Weeks (7d)'**
+  String get periodWeeks7Label;
+
+  /// No description provided for @periodDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get periodDaysLabel;
+
+  /// No description provided for @periodIntercalaryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Intercalary'**
+  String get periodIntercalaryLabel;
+
+  /// No description provided for @periodYearsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Years'**
+  String get periodYearsLabel;
+
+  /// No description provided for @periodCalendarMonthsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get periodCalendarMonthsLabel;
+
+  /// No description provided for @periodSwapDatesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap start and end dates'**
+  String get periodSwapDatesTooltip;
+
+  /// No description provided for @periodCopySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Duration Summary'**
+  String get periodCopySummary;
+
+  /// No description provided for @periodReversedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'End date precedes start date — showing absolute duration'**
+  String get periodReversedNote;
+
+  /// No description provided for @navTrackers.
+  ///
+  /// In en, this message translates to:
+  /// **'Trackers'**
+  String get navTrackers;
+
+  /// No description provided for @actionShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get actionShare;
+
+  /// No description provided for @trackerScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals, Habits & Trackers'**
+  String get trackerScreenTitle;
+
+  /// No description provided for @trackerScreenSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Organize 28-day sprints, milestones, time logs & custom events across every Cotsworth month.'**
+  String get trackerScreenSubtitle;
+
+  /// No description provided for @trackerNewButton.
+  ///
+  /// In en, this message translates to:
+  /// **'New Tracker'**
+  String get trackerNewButton;
+
+  /// No description provided for @trackerEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Tracker'**
+  String get trackerEditTitle;
+
+  /// No description provided for @trackerCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Tracker'**
+  String get trackerCreateTitle;
+
+  /// No description provided for @trackerViewWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Weeks'**
+  String get trackerViewWeek;
+
+  /// No description provided for @trackerViewList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get trackerViewList;
+
+  /// No description provided for @trackerViewTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get trackerViewTimeline;
+
+  /// No description provided for @trackerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search title or notes...'**
+  String get trackerSearchHint;
+
+  /// No description provided for @trackerAllFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get trackerAllFilter;
+
+  /// No description provided for @trackerSelectedDayHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected Day Schedule'**
+  String get trackerSelectedDayHeader;
+
+  /// No description provided for @trackerNoItemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No trackers match right now'**
+  String get trackerNoItemsTitle;
+
+  /// No description provided for @trackerNoItemsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a goal, habit, time block, or event tied to the 28-day cycle.'**
+  String get trackerNoItemsSubtitle;
+
+  /// No description provided for @trackerSelectPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a tracker to inspect progress, log time, or share'**
+  String get trackerSelectPrompt;
+
+  /// No description provided for @trackerCatGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get trackerCatGoal;
+
+  /// No description provided for @trackerCatHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit'**
+  String get trackerCatHabit;
+
+  /// No description provided for @trackerCatTimeEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Log'**
+  String get trackerCatTimeEstimate;
+
+  /// No description provided for @trackerCatMilestone.
+  ///
+  /// In en, this message translates to:
+  /// **'Milestone'**
+  String get trackerCatMilestone;
+
+  /// No description provided for @trackerCatSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get trackerCatSchedule;
+
+  /// No description provided for @trackerCatEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get trackerCatEvent;
+
+  /// No description provided for @trackerCatCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get trackerCatCustom;
+
+  /// No description provided for @trackerCatCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle'**
+  String get trackerCatCycle;
+
+  /// No description provided for @trackerStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get trackerStatusPending;
+
+  /// No description provided for @trackerStatusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In Progress'**
+  String get trackerStatusInProgress;
+
+  /// No description provided for @trackerStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get trackerStatusCompleted;
+
+  /// No description provided for @trackerStatusOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get trackerStatusOverdue;
+
+  /// No description provided for @trackerTitleFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get trackerTitleFieldLabel;
+
+  /// No description provided for @trackerNotesFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes & Context'**
+  String get trackerNotesFieldLabel;
+
+  /// No description provided for @trackerCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get trackerCategoryLabel;
+
+  /// No description provided for @trackerCustomTagLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Tag (e.g. Study, Fitness)'**
+  String get trackerCustomTagLabel;
+
+  /// No description provided for @trackerStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get trackerStatusLabel;
+
+  /// No description provided for @trackerStartDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Date'**
+  String get trackerStartDateLabel;
+
+  /// No description provided for @trackerDeadlineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target Deadline'**
+  String get trackerDeadlineLabel;
+
+  /// No description provided for @trackerEstMinutesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated Duration (mins)'**
+  String get trackerEstMinutesLabel;
+
+  /// No description provided for @trackerLoggedProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{logged}m logged of {est}m est.'**
+  String trackerLoggedProgress(String logged, String est);
+
+  /// No description provided for @trackerWeekBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week} · Days {range}'**
+  String trackerWeekBanner(String week, String range);
+
+  /// No description provided for @trackerMarkComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark Completed'**
+  String get trackerMarkComplete;
+
+  /// No description provided for @trackerReopenAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen'**
+  String get trackerReopenAction;
+
+  /// No description provided for @trackerLog15m.
+  ///
+  /// In en, this message translates to:
+  /// **'+15m'**
+  String get trackerLog15m;
+
+  /// No description provided for @trackerLog30m.
+  ///
+  /// In en, this message translates to:
+  /// **'+30m'**
+  String get trackerLog30m;
+
+  /// No description provided for @trackerLog1h.
+  ///
+  /// In en, this message translates to:
+  /// **'+1h'**
+  String get trackerLog1h;
+
+  /// No description provided for @trackerAnalyticsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics'**
+  String get trackerAnalyticsButton;
+
+  /// No description provided for @trackerDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this tracker?'**
+  String get trackerDeleteConfirm;
+
+  /// No description provided for @trackerShareHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Cotsworth Tracker'**
+  String get trackerShareHeader;
+
+  /// No description provided for @settingsNotificationsEnableBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Notification Alerts'**
+  String get settingsNotificationsEnableBtn;
+
+  /// No description provided for @settingsNotificationsEnabledSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification alerts enabled for Moonrise, Trackers & Year Day events.'**
+  String get settingsNotificationsEnabledSnack;
+
+  /// No description provided for @settingsNotificationsDeniedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification permission denied. Enable alerts in system or browser settings.'**
+  String get settingsNotificationsDeniedSnack;
+
+  /// No description provided for @moonriseAlertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Moonrise'**
+  String get moonriseAlertTitle;
+
+  /// No description provided for @trackerDeadlineAlertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracker Reminder'**
+  String get trackerDeadlineAlertTitle;
+
+  /// No description provided for @analyticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Productivity & Analytics'**
+  String get analyticsTitle;
+
+  /// No description provided for @analyticsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'KPI completion rates, category breakdown, 4-week cadence velocity & effort accuracy.'**
+  String get analyticsSubtitle;
+
+  /// No description provided for @analyticsExportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Export PDF'**
+  String get analyticsExportPdf;
+
+  /// No description provided for @analyticsPdfReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics PDF report generated'**
+  String get analyticsPdfReady;
+
+  /// No description provided for @analyticsKpiTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Items'**
+  String get analyticsKpiTotal;
+
+  /// No description provided for @analyticsKpiCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion'**
+  String get analyticsKpiCompletion;
+
+  /// No description provided for @analyticsKpiOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get analyticsKpiOverdue;
+
+  /// No description provided for @analyticsKpiAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Est Accuracy'**
+  String get analyticsKpiAccuracy;
+
+  /// No description provided for @analyticsCategoryChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Breakdown by Category'**
+  String get analyticsCategoryChart;
+
+  /// No description provided for @analyticsWeeklyChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Items per 7-Day Week'**
+  String get analyticsWeeklyChart;
+
+  /// No description provided for @analyticsEffortChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated vs Logged Minutes'**
+  String get analyticsEffortChart;
+
+  /// No description provided for @analyticsNoChartData.
+  ///
+  /// In en, this message translates to:
+  /// **'Add trackers to unlock visual analytics and effort comparisons.'**
+  String get analyticsNoChartData;
+
+  /// No description provided for @analyticsSortDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: Deadline'**
+  String get analyticsSortDeadline;
+
+  /// No description provided for @analyticsSortPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: Priority'**
+  String get analyticsSortPriority;
+
+  /// No description provided for @analyticsSortUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: Recent'**
+  String get analyticsSortUpdated;
+
+  /// No description provided for @analyticsWeekShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Wk {week}'**
+  String analyticsWeekShort(String week);
 }
 
 class _AppLocalizationsDelegate

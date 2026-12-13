@@ -1296,4 +1296,371 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get platformDownloadLinux => 'Linux (x64 GTK बंडल)';
+
+  @override
+  String locationManualToast(String location) {
+    return 'तुमचे ठिकाण $location आहे. तुमच्या भागातील थेट खगोलीय अद्यतने पाहण्यासाठी कृपया अचूक स्थान (Precise Location) सुरू करा.';
+  }
+
+  @override
+  String get locationUseGpsAction => 'GPS वापरा';
+
+  @override
+  String get locationDeniedToast =>
+      'स्थान परवानगी नाकारली गेली. पुन्हा प्रयत्न करा किंवा मॅन्युअल शहर ठेवा.';
+
+  @override
+  String get locationRetryAction => 'पुन्हा प्रयत्न';
+
+  @override
+  String get locationDeniedForeverToast =>
+      'स्थान परवानगी कायमची नाकारली आहे. परवानगी देण्यासाठी ॲप सेटिंग्ज उघडा.';
+
+  @override
+  String get locationOpenSettingsAction => 'सेटिंग्ज उघडा';
+
+  @override
+  String get locationServiceDisabledToast =>
+      'GPS / स्थान सेवा बंद आहेत. थेट आकाश माहितीसाठी GPS सुरू करा.';
+
+  @override
+  String get locationEnableGpsAction => 'GPS सुरू करा';
+
+  @override
+  String get locationClearedToast => 'जतन केलेले स्थान साफ केले.';
+
+  @override
+  String get locationWebPermissionTitle => 'ब्राउझर स्थान परवानगी सुरू करा';
+
+  @override
+  String get locationWebPermissionBody =>
+      'तुमच्या ब्राउझरने स्थान प्रवेश अवरोधित केला आहे. अ‍ॅड्रेस बारमधील लॉक/सेटिंग्ज आयकॉनवर क्लिक करून Location \'Allow\' करा आणि पुन्हा Sync GPS दाबा.';
+
+  @override
+  String get locationSavedCardTitle => 'जतन केलेले स्थान';
+
+  @override
+  String get locationNotSavedHint =>
+      'अद्याप स्थान जतन केलेले नाही. GPS सिंक करा किंवा सेटिंग्जमधून शहर निवडा.';
+
+  @override
+  String get locationSourceGpsBadge => 'GPS';
+
+  @override
+  String get locationSourceManualBadge => 'मॅन्युअल';
+
+  @override
+  String get locationSyncGpsButton => 'GPS सिंक करा';
+
+  @override
+  String get locationClearButton => 'साफ करा';
+
+  @override
+  String get settingsSyncLocationButton => 'स्थान सिंक / सुरू करा';
+
+  @override
+  String get newMoonBadge => 'अमावास्या · नवीन चंद्र';
+
+  @override
+  String newMoonHighlightSubtitle(String percent) {
+    return 'किमान चंद्रप्रकाश टप्पा ($percent% प्रकाशित) — नव्या चंद्रचक्राची सुरुवात.';
+  }
+
+  @override
+  String get specialNewMoonEyebrow => 'खगोलीय अमावास्या · नवीन चंद्र';
+
+  @override
+  String get specialNewMoonHeadline => 'चंद्रचक्राचा प्रारंभ';
+
+  @override
+  String specialNewMoonDescription(String percent) {
+    return 'अमावास्येला चंद्र पृथ्वी व सूर्याच्या मध्ये येतो ($percent% प्रकाशित) आणि २९.५ दिवसांचे नवे चांद्रमास चक्र सुरू होते.';
+  }
+
+  @override
+  String moonriseAt(String time) {
+    return 'चंद्रोदय $time';
+  }
+
+  @override
+  String moonsetAt(String time) {
+    return 'चंद्रास्त $time';
+  }
+
+  @override
+  String get lunarRiseSetLabel => 'चंद्रोदय व चंद्रास्त';
+
+  @override
+  String get converterModeDate => 'दिनांक रूपांतरण';
+
+  @override
+  String get converterModePeriod => 'कालावधी मोजणी';
+
+  @override
+  String get periodStartDateLabel => 'सुरुवात दिनांक (YYYY-MM-DD)';
+
+  @override
+  String get periodEndDateLabel => 'शेवट दिनांक (YYYY-MM-DD)';
+
+  @override
+  String get periodPickStart => 'सुरुवात निवडा';
+
+  @override
+  String get periodPickEnd => 'शेवट निवडा';
+
+  @override
+  String get periodResultTitle => 'कालावधी तपशील';
+
+  @override
+  String periodTotalDays(String count) {
+    return 'एकूण $count दिवस';
+  }
+
+  @override
+  String get periodCotsworthSection => 'कॉट्सवर्थ निश्चित चक्र';
+
+  @override
+  String get periodGregorianSection => 'ग्रेगोरियन समतुल्य';
+
+  @override
+  String get periodMonths28Label => 'महिने (२८ दि.)';
+
+  @override
+  String get periodWeeks7Label => 'आठवडे (७ दि.)';
+
+  @override
+  String get periodDaysLabel => 'दिवस';
+
+  @override
+  String get periodIntercalaryLabel => 'अतिरिक्त दिवस';
+
+  @override
+  String get periodYearsLabel => 'वर्षे';
+
+  @override
+  String get periodCalendarMonthsLabel => 'महिने';
+
+  @override
+  String get periodSwapDatesTooltip => 'सुरुवात आणि शेवट बदला';
+
+  @override
+  String get periodCopySummary => 'कालावधी सारांश कॉपी करा';
+
+  @override
+  String get periodReversedNote =>
+      'शेवटचा दिनांक सुरुवातीपूर्वीचा आहे — एकूण कालावधी दर्शवित आहे';
+
+  @override
+  String get navTrackers => 'ट्रॅकर्स';
+
+  @override
+  String get actionShare => 'शेअर करा';
+
+  @override
+  String get trackerScreenTitle => 'ध्येये, सवयी आणि ट्रॅकर्स';
+
+  @override
+  String get trackerScreenSubtitle =>
+      'प्रत्येक कॉट्सवर्थ महिन्यात २८-दिवसांचे स्प्रिंट्स, टप्पे, वेळ नोंद आणि इव्हेंट्स व्यवस्थापित करा.';
+
+  @override
+  String get trackerNewButton => 'नवीन ट्रॅकर';
+
+  @override
+  String get trackerEditTitle => 'ट्रॅकर संपादित करा';
+
+  @override
+  String get trackerCreateTitle => 'नवीन ट्रॅकर तयार करा';
+
+  @override
+  String get trackerViewWeek => 'आठवडे';
+
+  @override
+  String get trackerViewList => 'यादी';
+
+  @override
+  String get trackerViewTimeline => 'टाइमलाइन';
+
+  @override
+  String get trackerSearchHint => 'शीर्षक किंवा नोंदी शोधा...';
+
+  @override
+  String get trackerAllFilter => 'सर्व';
+
+  @override
+  String get trackerSelectedDayHeader => 'निवडलेल्या दिवसाचे वेळापत्रक';
+
+  @override
+  String get trackerNoItemsTitle => 'सध्या कोणताही ट्रॅकर जुळत नाही';
+
+  @override
+  String get trackerNoItemsSubtitle =>
+      '२८-दिवसांच्या चक्राशी जोडलेले ध्येय, सवय किंवा कार्यक्रम तयार करा.';
+
+  @override
+  String get trackerSelectPrompt =>
+      'तपशील पाहण्यासाठी, वेळ नोंदवण्यासाठी किंवा शेअर करण्यासाठी ट्रॅकर निवडा';
+
+  @override
+  String get trackerCatGoal => 'ध्येय';
+
+  @override
+  String get trackerCatHabit => 'सवय';
+
+  @override
+  String get trackerCatTimeEstimate => 'वेळ नोंद';
+
+  @override
+  String get trackerCatMilestone => 'टप्पा';
+
+  @override
+  String get trackerCatSchedule => 'वेळापत्रक';
+
+  @override
+  String get trackerCatEvent => 'कार्यक्रम';
+
+  @override
+  String get trackerCatCustom => 'कस्टम';
+
+  @override
+  String get trackerCatCycle => 'चक्र';
+
+  @override
+  String get trackerStatusPending => 'प्रलंबित';
+
+  @override
+  String get trackerStatusInProgress => 'सुरू आहे';
+
+  @override
+  String get trackerStatusCompleted => 'पूर्ण झाले';
+
+  @override
+  String get trackerStatusOverdue => 'मुदत संपली';
+
+  @override
+  String get trackerTitleFieldLabel => 'शीर्षक';
+
+  @override
+  String get trackerNotesFieldLabel => 'नोंदी आणि संदर्भ';
+
+  @override
+  String get trackerCategoryLabel => 'प्रकार';
+
+  @override
+  String get trackerCustomTagLabel => 'कस्टम टॅग (उदा. अभ्यास, व्यायाम)';
+
+  @override
+  String get trackerStatusLabel => 'स्थिती';
+
+  @override
+  String get trackerStartDateLabel => 'सुरुवात दिनांक';
+
+  @override
+  String get trackerDeadlineLabel => 'अंतिम मुदत';
+
+  @override
+  String get trackerEstMinutesLabel => 'अंदाजित वेळ (मिनिटे)';
+
+  @override
+  String trackerLoggedProgress(String logged, String est) {
+    return 'अंदाजे $est मिनिटांपैकी $logged मिनिटे नोंदवले';
+  }
+
+  @override
+  String trackerWeekBanner(String week, String range) {
+    return 'आठवडा $week · दिवस $range';
+  }
+
+  @override
+  String get trackerMarkComplete => 'पूर्ण झाले चिन्हांकित करा';
+
+  @override
+  String get trackerReopenAction => 'पुन्हा उघडा';
+
+  @override
+  String get trackerLog15m => '+15m';
+
+  @override
+  String get trackerLog30m => '+30m';
+
+  @override
+  String get trackerLog1h => '+1h';
+
+  @override
+  String get trackerAnalyticsButton => 'विश्लेषण';
+
+  @override
+  String get trackerDeleteConfirm => 'हा ट्रॅकर हटवायचा का?';
+
+  @override
+  String get trackerShareHeader => 'कॉट्सवर्थ ट्रॅकर';
+
+  @override
+  String get settingsNotificationsEnableBtn => 'सूचना अलर्ट सुरू करा';
+
+  @override
+  String get settingsNotificationsEnabledSnack =>
+      'चंद्रोदय, ट्रॅकर्स आणि इयर डे साठी सूचना सुरू केल्या.';
+
+  @override
+  String get settingsNotificationsDeniedSnack =>
+      'सूचना परवानगी नाकारली आहे. सिस्टीम किंवा ब्राउझर सेटिंग्जमध्ये सुरू करा.';
+
+  @override
+  String get moonriseAlertTitle => 'आगामी चंद्रोदय';
+
+  @override
+  String get trackerDeadlineAlertTitle => 'ट्रॅकर स्मरणपत्र';
+
+  @override
+  String get analyticsTitle => 'उत्पादकता आणि विश्लेषण';
+
+  @override
+  String get analyticsSubtitle =>
+      'पूर्णता दर, प्रकारनिहाय विभागणी, ४-आठवड्यांचा वेग आणि वेळेची अचूकता.';
+
+  @override
+  String get analyticsExportPdf => 'PDF निर्यात करा';
+
+  @override
+  String get analyticsPdfReady => 'विश्लेषण PDF अहवाल तयार झाला';
+
+  @override
+  String get analyticsKpiTotal => 'एकूण नोंदी';
+
+  @override
+  String get analyticsKpiCompletion => 'पूर्णता';
+
+  @override
+  String get analyticsKpiOverdue => 'मुदत संपलेले';
+
+  @override
+  String get analyticsKpiAccuracy => 'अंदाज अचूकता';
+
+  @override
+  String get analyticsCategoryChart => 'प्रकारानुसार विभागणी';
+
+  @override
+  String get analyticsWeeklyChart => 'प्रत्येक ७-दिवसांच्या आठवड्यात';
+
+  @override
+  String get analyticsEffortChart => 'अंदाजित वि. नोंदवलेली मिनिटे';
+
+  @override
+  String get analyticsNoChartData =>
+      'तक्ते व वेळेचे विश्लेषण पाहण्यासाठी ट्रॅकर्स जोडा.';
+
+  @override
+  String get analyticsSortDeadline => 'क्रमवारी: मुदत';
+
+  @override
+  String get analyticsSortPriority => 'क्रमवारी: प्राधान्य';
+
+  @override
+  String get analyticsSortUpdated => 'क्रमवारी: अलीकडील';
+
+  @override
+  String analyticsWeekShort(String week) {
+    return 'आठवडा $week';
+  }
 }

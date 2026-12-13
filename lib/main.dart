@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
@@ -11,10 +14,19 @@ Future<void> main() async {
 
   final firebaseReady = DefaultFirebaseOptions.isConfigured;
   if (firebaseReady) {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-    await AppCheckBootstrap.activateIfConfigured(isConfigured: firebaseReady);
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+      // Do not block first frame on Web reCAPTCHA/App Check network script fetches.
+      unawaited(
+        AppCheckBootstrap.activateIfConfigured(isConfigured: firebaseReady),
+      );
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('Firebase startup initialization skipped: $error');
+      }
+    }
   }
 
   final storage = await AppLocalStorageService.initialize();

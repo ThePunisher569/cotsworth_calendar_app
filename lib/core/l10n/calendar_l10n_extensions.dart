@@ -133,6 +133,29 @@ extension CotsworthDateL10n on CotsworthDate {
     };
   }
 
+  /// Compact weekday + short month date label (`Wed, Nov 25, 2026`) suited
+  /// for the sticky mobile bottom bar alongside Gregorian `EEE, MMM d, y`.
+  String localizedShortWithWeekday(
+    AppLocalizations l10n, {
+    String? customSolName,
+    AppLocaleCode localeCode = AppLocaleCode.en,
+    NumeralScript script = NumeralScript.western,
+  }) {
+    final yearStr = NumeralFormatter.formatInt(
+      year,
+      localeCode: localeCode,
+      script: script,
+    );
+    return switch (this) {
+      RegularCotsworthDate(:final month, :final day, :final weekdayIndex) =>
+        '${weekdayShortByIndex(weekdayIndex, l10n)}, '
+            '${month.localizedShortName(l10n, customSolName: customSolName)} '
+            '${NumeralFormatter.formatInt(day, localeCode: localeCode, script: script)}, $yearStr',
+      LeapDay() => '${l10n.leapDay}, $yearStr',
+      YearDay() => '${l10n.yearDay}, $yearStr',
+    };
+  }
+
   String localizedCycleLabel(AppLocalizations l10n) => switch (this) {
     RegularCotsworthDate(:final cyclePhase) => cyclePhase.localizedTitle(l10n),
     LeapDay() || YearDay() => l10n.cycleIntercalaryLabel,

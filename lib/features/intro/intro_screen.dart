@@ -5,6 +5,7 @@ import '../../core/theme/motion_cubit.dart';
 import '../../core/utils/responsive_layout.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/widgets/cotsworth_logo.dart';
+import '../../shared/widgets/launcher_brand_logo.dart';
 import '../settings/presentation/cubit/settings_cubit.dart';
 
 /// Interactive multi-section Introduction & Guide screen presenting general
@@ -111,9 +112,10 @@ class _IntroScreenState extends State<IntroScreen> {
                 children: [
                   // Brand Logo + Header Promo + Section Selector Pills
                   Center(
-                    child: _IntroBrandLogo(
+                    child: LauncherBrandLogo(
                       key: const Key('intro_brand_logo'),
-                      size: isWide ? 68 : 56,
+                      size: isWide ? 88 : 74,
+                      animate: true,
                     ),
                   ),
                   SizedBox(height: isWide ? 12 : 8),
@@ -136,32 +138,28 @@ class _IntroScreenState extends State<IntroScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(tabLabels.length, (i) {
-                        final selected = i == _currentPage;
-                        final tab = tabLabels[i];
-                        return Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 8),
-                          child: ChoiceChip(
-                            key: Key('intro_tab_$i'),
-                            avatar: Icon(
-                              tab.icon,
-                              size: 16,
-                              color: selected
-                                  ? theme.colorScheme.primary
-                                  : theme.colorScheme.onSurfaceVariant,
-                            ),
-                            label: Text(tab.label),
-                            selected: selected,
-                            onSelected: (_) =>
-                                _goToPage(i, reduceMotion: reduceMotion),
-                          ),
-                        );
-                      }),
-                    ),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: List.generate(tabLabels.length, (i) {
+                      final selected = i == _currentPage;
+                      final tab = tabLabels[i];
+                      return ChoiceChip(
+                        key: Key('intro_tab_$i'),
+                        avatar: Icon(
+                          tab.icon,
+                          size: 16,
+                          color: selected
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.onSurfaceVariant,
+                        ),
+                        label: Text(tab.label),
+                        selected: selected,
+                        onSelected: (_) =>
+                            _goToPage(i, reduceMotion: reduceMotion),
+                      );
+                    }),
                   ),
                   const SizedBox(height: 14),
                   // Main Interactive Content Pages
@@ -580,45 +578,6 @@ class _CardGridSection extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Framed brand emblem derived from `assets/images/logo.png` shown across
-/// every step of the Introduction & Get Started walkthrough.
-class _IntroBrandLogo extends StatelessWidget {
-  const _IntroBrandLogo({super.key, required this.size});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final radius = BorderRadius.circular(size * 0.24);
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.primary.withAlpha(48),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: Image.asset(
-          'assets/images/logo_badge.png',
-          width: size,
-          height: size,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) =>
-              CotsworthLogo(size: size, animate: false),
         ),
       ),
     );

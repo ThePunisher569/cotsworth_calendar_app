@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/notifications/notification_service.dart';
 import '../../core/theme/motion_cubit.dart';
 import '../../core/theme/theme_cubit.dart';
 import '../../core/utils/responsive_layout.dart';
@@ -12,6 +15,8 @@ import '../../features/calendar/calendar_screen.dart';
 import '../../features/converter/converter_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
+import '../../features/tracker/presentation/analytics/tracker_analytics_page.dart';
+import '../../features/tracker/presentation/pages/tracker_screen.dart';
 import '../../features/year_overview/year_overview_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../navigation/navigation_cubit.dart';
@@ -36,6 +41,7 @@ class AdaptiveScaffold extends StatelessWidget {
     (icon: Icons.calendar_month_rounded, label: l10n.navCalendar),
     (icon: Icons.swap_horiz_rounded, label: l10n.navConverter),
     (icon: Icons.grid_view_rounded, label: l10n.navYearOverview),
+    (icon: Icons.track_changes_rounded, label: l10n.navTrackers),
     (icon: Icons.settings_rounded, label: l10n.navSettings),
   ];
 
@@ -127,7 +133,9 @@ class AdaptiveScaffold extends StatelessWidget {
       return s is AuthAuthenticated ? s.user : null;
     });
 
-    final body = SmoothViewSwitcher(child: _buildBody(selectedIndex));
+    final body = _ForegroundNotificationWatcher(
+      child: SmoothViewSwitcher(child: _buildBody(context, selectedIndex)),
+    );
     final usesHomeSliverAppBar =
         screen != ScreenSizeClass.desktop && selectedIndex == 0;
 
@@ -278,7 +286,8 @@ class AdaptiveScaffold extends StatelessWidget {
     );
   }
 
-  Widget _buildBody(int index) {
+  Widget _buildBody(BuildContext context, int index) {
+    final reduce = MotionCubit.shouldReduceMotion(context, listen: false);
     return switch (index) {
       0 => CalendarScreen(
         key: const ValueKey('calendar'),
@@ -286,7 +295,18 @@ class AdaptiveScaffold extends StatelessWidget {
       ),
       1 => const ConverterScreen(key: ValueKey('converter')),
       2 => const YearOverviewScreen(key: ValueKey('year_overview')),
-      3 => const SettingsPage(key: ValueKey('settings')),
+      3 => TrackerScreen(
+        key: const ValueKey('trackers'),
+        onOpenAnalytics: () {
+          Navigator.of(context).push(
+            SmoothSlideFadeRoute<void>(
+              reduceMotion: reduce,
+              builder: (_) => const TrackerAnalyticsPage(),
+            ),
+          );
+        },
+      ),
+      4 => const SettingsPage(key: ValueKey('settings')),
       _ => CalendarScreen(
         key: const ValueKey('calendar'),
         enableAutoSkyFetch: enableAutoSkyFetch,
@@ -484,4 +504,49 @@ class _RailActionButton extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ForegroundNotificationWatcher extends StatefulWidget {
+  const _ForegroundNotificationWatcher({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ForegroundNotificationWatcher> createState() =>
+      _ForegroundNotificationWatcherState();
+}
+
+class _ForegroundNotificationWatcherState
+    extends State<_ForegroundNotificationWatcher> {
+  StreamSubscription<NotificationBannerMessage>? _sub;
+
+  @override
+  void initState() {
+    super.initState();
+    try {
+      final service = context.read<NotificationService>();
+      _sub = service.foregroundBanners.listen((msg) {
+        if (!mounted) return;
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              behavior: SnackBarBehavior.floating,
+              content: Text(
+                msg.body.isEmpty ? msg.title : '${msg.title}: ${msg.body}',
+              ),
+            ),
+          );
+      });
+    } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

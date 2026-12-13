@@ -7,6 +7,7 @@ import '../../../../core/theme/theme_cubit.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cotsworth_logo.dart';
 import '../../../../shared/widgets/guest_account_badge.dart';
+import '../../../../shared/widgets/launcher_brand_logo.dart';
 import '../../../../shared/widgets/smooth_page_transitions.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
@@ -121,7 +122,11 @@ class _LoginScreenState extends State<LoginScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               const Center(
-                                child: CotsworthLogo(size: 72, animate: false),
+                                child: LauncherBrandLogo(
+                                  key: Key('login_brand_logo'),
+                                  size: 96,
+                                  animate: true,
+                                ),
                               ),
                               const SizedBox(height: 16),
                               Semantics(
@@ -263,49 +268,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ],
                                 ),
                                 const SizedBox(height: 12),
-                                Container(
-                                  padding:
-                                      const EdgeInsetsDirectional.symmetric(
-                                        horizontal: 12,
-                                        vertical: 8,
-                                      ),
-                                  decoration: BoxDecoration(
-                                    color:
-                                        theme.colorScheme.surfaceContainerHigh,
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: theme.colorScheme.outlineVariant,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.info_outline_rounded,
-                                        size: 18,
-                                        color: theme.colorScheme.primary,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          '${AppEnv.tempGuestUsername} / ${AppEnv.tempGuestPassword}',
-                                          style: theme.textTheme.bodySmall,
-                                        ),
-                                      ),
-                                      TextButton(
-                                        onPressed: isLoading
-                                            ? null
-                                            : () {
-                                                _userCtrl.text =
-                                                    AppEnv.tempGuestUsername;
-                                                _passCtrl.text =
-                                                    AppEnv.tempGuestPassword;
-                                              },
-                                        child: Text(l10n.authAutoFill),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
                                 OutlinedButton.icon(
                                   key: const Key('login_guest_shortcut'),
                                   onPressed: isLoading

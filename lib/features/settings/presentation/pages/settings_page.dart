@@ -7,6 +7,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/numeral_formatter.dart';
 import '../../../../core/network/location_geocoding_service.dart';
+import '../../../../core/notifications/notification_service.dart';
+import '../../../../core/permissions/location_notice_handler.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/motion_cubit.dart';
 import '../../../../core/utils/responsive_layout.dart';
@@ -19,7 +21,9 @@ import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/cubit/auth_state.dart';
 import '../../../calendar/presentation/bloc/sky_cubit.dart';
 import '../../../intro/intro_screen.dart';
+import '../../../profile/presentation/widgets/saved_location_card.dart';
 import '../../../profile/profile_screen.dart';
+import '../../../tracker/presentation/bloc/tracker_cubit.dart';
 import '../../data/legal_content.dart';
 import '../../domain/entities/app_settings.dart';
 import '../cubit/settings_cubit.dart';
@@ -116,6 +120,7 @@ class _SettingsPageState extends State<SettingsPage> {
       await context.read<SkyCubit>().applyManualLocation(
         latitude: option.latitude,
         longitude: option.longitude,
+        label: option.displayName,
       );
     } catch (_) {
       // SkyCubit may not be mounted in standalone widget tests.
@@ -303,153 +308,161 @@ class _SettingsPageState extends State<SettingsPage> {
     final isWide = screen != ScreenSizeClass.mobile;
     final horizontalPad = screen == ScreenSizeClass.mobile ? 12.0 : 24.0;
 
-    return BlocBuilder<SettingsCubit, SettingsState>(
-      builder: (context, settingsState) {
-        final cubit = context.read<SettingsCubit>();
-        final s = settingsState.settings;
-        final authState = context.watch<AuthCubit>().state;
-        final AuthUser? user = authState is AuthAuthenticated
-            ? authState.user
-            : null;
+    return LocationNoticeHandler.wrapWithListener(
+      context,
+      isWebOverride: widget.isWebOverride,
+      child: BlocBuilder<SettingsCubit, SettingsState>(
+        builder: (context, settingsState) {
+          final cubit = context.read<SettingsCubit>();
+          final s = settingsState.settings;
+          final authState = context.watch<AuthCubit>().state;
+          final AuthUser? user = authState is AuthAuthenticated
+              ? authState.user
+              : null;
 
-        final accountSection = _buildAccountSection(
-          context,
-          user: user,
-          settingsState: settingsState,
-          cubit: cubit,
-        );
-        final displaySection = _buildCalendarDisplaySection(context, s, cubit);
-        final skySection = _buildSkySection(context, s, cubit);
-        final appearanceSection = _buildAppearanceSection(context, s, cubit);
-        final languageSection = _buildLanguageSection(context, s, cubit);
-        final trackersAiSection = _buildTrackersAiSection(context, s, cubit);
-        final notificationsSection = _buildNotificationsSection(
-          context,
-          s,
-          cubit,
-        );
-        final platformSection = PlatformSettingsSection(
-          settings: s,
-          cachedEntryCount: settingsState.cachedEntryCount,
-          onChanged: (next) => cubit.updateSettings((_) => next),
-          onClearCache: () => cubit.clearLocalCache(),
-          onSyncWidgetOrSky: () => context.read<SkyCubit>().loadLiveSky(
-            requestPermission: true,
-            forceWeatherRefresh: true,
-          ),
-          isWebOverride: widget.isWebOverride,
-          platformOverride: widget.platformOverride,
-        );
-        final legalSection = _buildHelpLegalSection(context);
+          final accountSection = _buildAccountSection(
+            context,
+            user: user,
+            settingsState: settingsState,
+            cubit: cubit,
+          );
+          final displaySection = _buildCalendarDisplaySection(
+            context,
+            s,
+            cubit,
+          );
+          final skySection = _buildSkySection(context, s, cubit);
+          final appearanceSection = _buildAppearanceSection(context, s, cubit);
+          final languageSection = _buildLanguageSection(context, s, cubit);
+          final trackersAiSection = _buildTrackersAiSection(context, s, cubit);
+          final notificationsSection = _buildNotificationsSection(
+            context,
+            s,
+            cubit,
+          );
+          final platformSection = PlatformSettingsSection(
+            settings: s,
+            cachedEntryCount: settingsState.cachedEntryCount,
+            onChanged: (next) => cubit.updateSettings((_) => next),
+            onClearCache: () => cubit.clearLocalCache(),
+            onSyncWidgetOrSky: () => context.read<SkyCubit>().loadLiveSky(
+              requestPermission: true,
+              forceWeatherRefresh: true,
+            ),
+            isWebOverride: widget.isWebOverride,
+            platformOverride: widget.platformOverride,
+          );
+          final legalSection = _buildHelpLegalSection(context);
 
-        return SingleChildScrollView(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            horizontalPad,
-            16,
-            horizontalPad,
-            20,
-          ),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1120),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      l10n.settingsPageTitle,
-                      style: theme.textTheme.headlineLarge?.copyWith(
-                        fontSize: screen == ScreenSizeClass.desktop ? 26 : 22,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.settingsPageSubtitle,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  if (settingsState.statusMessage != null) ...[
-                    const SizedBox(height: 10),
-                    Container(
-                      key: const Key('settings_status_banner'),
-                      padding: const EdgeInsetsDirectional.all(12),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.tertiary.withAlpha(24),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: theme.colorScheme.tertiary.withAlpha(90),
+          return SingleChildScrollView(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              horizontalPad,
+              16,
+              horizontalPad,
+              20,
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1120),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        l10n.settingsPageTitle,
+                        style: theme.textTheme.headlineLarge?.copyWith(
+                          fontSize: screen == ScreenSizeClass.desktop ? 26 : 22,
                         ),
                       ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.check_circle_outline,
-                            size: 18,
-                            color: theme.colorScheme.tertiary,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.settingsPageSubtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    if (settingsState.statusMessage != null) ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        key: const Key('settings_status_banner'),
+                        padding: const EdgeInsetsDirectional.all(12),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.tertiary.withAlpha(24),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: theme.colorScheme.tertiary.withAlpha(90),
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              settingsState.statusMessage!,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.tertiary,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.check_circle_outline,
+                              size: 18,
+                              color: theme.colorScheme.tertiary,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                settingsState.statusMessage!,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.tertiary,
+                                ),
                               ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 14),
+                    if (!isWide) ...[
+                      accountSection,
+                      appearanceSection,
+                      displaySection,
+                      skySection,
+                      languageSection,
+                      trackersAiSection,
+                      notificationsSection,
+                      platformSection,
+                      legalSection,
+                    ] else
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              children: [
+                                accountSection,
+                                appearanceSection,
+                                languageSection,
+                                trackersAiSection,
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              children: [
+                                displaySection,
+                                skySection,
+                                notificationsSection,
+                                platformSection,
+                                legalSection,
+                              ],
                             ),
                           ),
                         ],
                       ),
-                    ),
+                    const SizedBox(height: 16),
+                    const AppFooter(),
                   ],
-                  const SizedBox(height: 14),
-                  if (!isWide) ...[
-                    accountSection,
-                    appearanceSection,
-                    displaySection,
-                    skySection,
-                    languageSection,
-                    trackersAiSection,
-                    notificationsSection,
-                    platformSection,
-                    legalSection,
-                  ] else
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            children: [
-                              accountSection,
-                              appearanceSection,
-                              languageSection,
-                              trackersAiSection,
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            children: [
-                              displaySection,
-                              skySection,
-                              notificationsSection,
-                              platformSection,
-                              legalSection,
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  const SizedBox(height: 16),
-                  const AppFooter(),
-                ],
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -539,6 +552,8 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
         ],
+        const SizedBox(height: 10),
+        const SavedLocationCard(keyPrefix: 'settings_location'),
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
@@ -789,6 +804,23 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ],
         ],
+        const SizedBox(height: 10),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: OutlinedButton.icon(
+            key: const Key('settings_sync_location_button'),
+            onPressed: () {
+              try {
+                context.read<SkyCubit>().loadLiveSky(
+                  requestPermission: true,
+                  forceWeatherRefresh: true,
+                );
+              } catch (_) {}
+            },
+            icon: const Icon(Icons.my_location_rounded, size: 17),
+            label: Text(l10n.settingsSyncLocationButton),
+          ),
+        ),
         const SizedBox(height: 12),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1073,6 +1105,57 @@ class _SettingsPageState extends State<SettingsPage> {
           value: s.specialDayAlerts,
           onChanged: (v) =>
               cubit.updateSettings((x) => x.copyWith(specialDayAlerts: v)),
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: OutlinedButton.icon(
+            key: const Key('settings_enable_notifications_button'),
+            onPressed: () async {
+              NotificationService? notif;
+              SkyState? skyState;
+              TrackerCubit? trackerCubit;
+              try {
+                notif = context.read<NotificationService>();
+              } catch (_) {
+                notif = null;
+              }
+              if (notif == null) return;
+              try {
+                skyState = context.read<SkyCubit>().state;
+              } catch (_) {}
+              try {
+                trackerCubit = context.read<TrackerCubit>();
+              } catch (_) {}
+              final messenger = ScaffoldMessenger.of(context);
+              final enabledMsg = l10n.settingsNotificationsEnabledSnack;
+              final deniedMsg = l10n.settingsNotificationsDeniedSnack;
+
+              final ok = await notif.requestPermission();
+              if (ok) {
+                await notif.syncSpecialDayTopic(s.specialDayAlerts);
+                if (skyState != null && trackerCubit != null) {
+                  await notif.syncScheduledAlerts(
+                    trackers: trackerCubit.state.items,
+                    latitude: skyState.astronomy.latitude,
+                    longitude: skyState.astronomy.longitude,
+                    enableMoonrise: s.specialDayAlerts,
+                    leadMinutes: s.trackerDefaultLeadMinutes,
+                  );
+                }
+              }
+              messenger
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    behavior: SnackBarBehavior.floating,
+                    content: Text(ok ? enabledMsg : deniedMsg),
+                  ),
+                );
+            },
+            icon: const Icon(Icons.notifications_outlined, size: 17),
+            label: Text(l10n.settingsNotificationsEnableBtn),
+          ),
         ),
       ],
     );

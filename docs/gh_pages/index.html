@@ -51,6 +51,29 @@
       border: 1px solid rgba(255, 255, 255, 0.1);
       backdrop-filter: blur(18px);
     }
+    .icon-glow-amber {
+      background: radial-gradient(circle at 30% 30%, rgba(251, 191, 36, 0.25), rgba(217, 119, 6, 0.08));
+      border: 1px solid rgba(252, 211, 77, 0.35);
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.28), inset 0 0 10px rgba(252, 211, 77, 0.12);
+    }
+    .icon-glow-lunar {
+      background: radial-gradient(circle at 30% 30%, rgba(56, 189, 248, 0.24), rgba(99, 102, 241, 0.08));
+      border: 1px solid rgba(165, 243, 252, 0.35);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.28), inset 0 0 10px rgba(165, 243, 252, 0.12);
+    }
+    .icon-glow-emerald {
+      background: radial-gradient(circle at 30% 30%, rgba(16, 185, 129, 0.24), rgba(45, 212, 191, 0.08));
+      border: 1px solid rgba(110, 231, 183, 0.35);
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.28), inset 0 0 10px rgba(45, 212, 191, 0.12);
+    }
+    .icon-glow-purple {
+      background: radial-gradient(circle at 30% 30%, rgba(192, 132, 252, 0.24), rgba(139, 92, 246, 0.08));
+      border: 1px solid rgba(216, 180, 254, 0.35);
+      box-shadow: 0 0 22px rgba(168, 85, 247, 0.28), inset 0 0 10px rgba(216, 180, 254, 0.12);
+    }
+    .svg-glow {
+      filter: drop-shadow(0 0 8px currentColor);
+    }
   </style>
 </head>
 <body class="text-slate-100 font-sans antialiased selection:bg-amber-400/30 selection:text-amber-100">
@@ -184,21 +207,38 @@
 
         <div class="mt-8 grid gap-5 md:grid-cols-3">
           <div class="glass-card rounded-2xl p-6">
-            <div class="text-2xl mb-3">🗓️</div>
+            <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl icon-glow-amber text-amber-300">
+              <svg class="h-5 w-5 svg-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="3" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+                <circle cx="12" cy="16" r="1.5" fill="currentColor" />
+              </svg>
+            </div>
             <h3 class="text-lg font-bold text-white">Month 7: Midsummer Sol</h3>
             <p class="mt-2 text-sm text-slate-300 leading-relaxed">
               January through June, followed by <strong class="text-amber-300">Sol</strong> (Solstice month), then July through December—13 equal slices of the solar year.
             </p>
           </div>
           <div class="glass-card rounded-2xl p-6">
-            <div class="text-2xl mb-3">🌕</div>
+            <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl icon-glow-lunar text-lunar-300">
+              <svg class="h-5 w-5 svg-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                <circle cx="18" cy="6" r="1" fill="currentColor" />
+              </svg>
+            </div>
             <h3 class="text-lg font-bold text-white">Synced 28-Day Lunar Rhythm</h3>
             <p class="mt-2 text-sm text-slate-300 leading-relaxed">
-              Select any cell to update the live astronomical moon disc rotated to your latitude, with animated Full Moon (Purnima) celebration highlights.
+              Select any cell to update the live astronomical moon disc rotated to your latitude, with animated Full Moon (Purnima) &amp; New Moon highlights.
             </p>
           </div>
           <div class="glass-card rounded-2xl p-6">
-            <div class="text-2xl mb-3">✨</div>
+            <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl icon-glow-emerald text-emerald-300">
+              <svg class="h-5 w-5 svg-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+              </svg>
+            </div>
             <h3 class="text-lg font-bold text-white">Leap Day &amp; Year Day</h3>
             <p class="mt-2 text-sm text-slate-300 leading-relaxed">
               Two global intercalary holidays sit outside the 7-day week—after June 28 in leap years and December 28 annually—locking Sunday on the 1st forever.
@@ -218,20 +258,43 @@
 
         <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <article class="glass-card rounded-2xl p-5">
-            <h3 class="font-bold text-amber-200">4-Week Sprint &amp; Habit Cycles</h3>
-            <p class="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">Run bi-weekly or 28-day study blocks and fitness streaks with identical weekdays every single month.</p>
+            <div class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl icon-glow-amber text-amber-300">
+              <svg class="h-5 w-5 svg-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" />
+              </svg>
+            </div>
+            <h3 class="font-bold text-amber-200">4-Week Sprints &amp; Trackers</h3>
+            <p class="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">Plan goals, habits, time estimates, and milestones grouped automatically into fixed 7-day weeks with PDF analytics.</p>
           </article>
           <article class="glass-card rounded-2xl p-5">
-            <h3 class="font-bold text-lunar-300">Lunar Phase &amp; Purnima Tracking</h3>
-            <p class="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">Explore day-by-day lunar illumination, local sky tilt, and interactive Full Moon insights in a single tap.</p>
+            <div class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl icon-glow-lunar text-lunar-300">
+              <svg class="h-5 w-5 svg-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" opacity="0.35" />
+              </svg>
+            </div>
+            <h3 class="font-bold text-lunar-300">Lunar Phase &amp; Moonrise Alerts</h3>
+            <p class="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">Explore day-by-day lunar illumination, local sky tilt, Full/New Moon badges, and upcoming moonrise reminders.</p>
           </article>
           <article class="glass-card rounded-2xl p-5">
-            <h3 class="font-bold text-emerald-300">Finance, Payroll &amp; Operations</h3>
-            <p class="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">Compare revenue, attendance, and payroll periods fairly—every month holds 20 workdays and 4 weekends.</p>
+            <div class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl icon-glow-emerald text-emerald-300">
+              <svg class="h-5 w-5 svg-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 3v18h18" />
+                <path d="m19 9-5 5-4-4-3 3" />
+              </svg>
+            </div>
+            <h3 class="font-bold text-emerald-300">Finance, KPI &amp; Time Periods</h3>
+            <p class="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">Compare workdays fairly across 28-day months and calculate exact Gregorian ↔ Cotsworth duration breakdowns.</p>
           </article>
           <article class="glass-card rounded-2xl p-5">
+            <div class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl icon-glow-purple text-purple-300">
+              <svg class="h-5 w-5 svg-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 3 4 7l4 4" /><path d="M4 7h16" />
+                <path d="m16 21 4-4-4-4" /><path d="M20 17H4" />
+              </svg>
+            </div>
             <h3 class="font-bold text-purple-300">Instant Dual-Date Converter</h3>
-            <p class="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">Translate any date between Gregorian and Cotsworth (1900–2100) and copy dual-format lines cleanly.</p>
+            <p class="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">Translate any date between Gregorian and Cotsworth (1900–2100) and share dual-format milestone cards cleanly.</p>
           </article>
         </div>
       </div>
@@ -344,14 +407,24 @@
         grid.appendChild(cell);
       }
 
-      // Hydrate Platform Releases from /releases/manifest.json
+      // Furnished Glowing Vector Icons (Lucide SVG strokes)
+      const svgIcons = {
+        web: '<span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl icon-glow-amber text-amber-300"><svg class="h-5 w-5 svg-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>',
+        android: '<span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl icon-glow-emerald text-emerald-300"><svg class="h-5 w-5 svg-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="9" width="14" height="10" rx="2"/><path d="M7.5 9V7a4.5 4.5 0 0 1 9 0v2"/><path d="m7 4 2 2.5"/><path d="m17 4-2 2.5"/><circle cx="9.5" cy="13" r="0.8" fill="currentColor"/><circle cx="14.5" cy="13" r="0.8" fill="currentColor"/></svg></span>',
+        ios: '<span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl icon-glow-lunar text-lunar-300"><svg class="h-5 w-5 svg-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>',
+        windows: '<span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl icon-glow-lunar text-sky-300"><svg class="h-5 w-5 svg-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg></span>',
+        macos: '<span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl icon-glow-purple text-purple-300"><svg class="h-5 w-5 svg-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg></span>',
+        linux: '<span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl icon-glow-amber text-amber-200"><svg class="h-5 w-5 svg-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>',
+        fallback: '<span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl icon-glow-purple text-purple-300"><svg class="h-5 w-5 svg-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span>'
+      };
+
       const fallbackPlatforms = [
-        { key: 'web', icon: '🌐', title: 'Web App (Wasm + CanvasKit)', sub: 'Instant zero-install PWA on Firebase Hosting', href: 'https://cotsworth-calendar-app.web.app/', cta: 'Open Live App', primary: true },
-        { key: 'android', icon: '🤖', title: 'Android', sub: 'GitHub Release APK (.apk)', href: 'https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest/download/app-release.apk', cta: 'Download APK' },
-        { key: 'ios', icon: '📱', title: 'iOS', sub: 'iPhone & iPad Archive (.ipa)', href: 'https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest', cta: 'View iOS Release' },
-        { key: 'windows', icon: '🪟', title: 'Windows', sub: 'Desktop x64 Release (.zip)', href: 'https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest', cta: 'Download Windows' },
-        { key: 'macos', icon: '🍎', title: 'macOS', sub: 'Universal Desktop App (.zip / .dmg)', href: 'https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest', cta: 'Download macOS' },
-        { key: 'linux', icon: '🐧', title: 'Linux', sub: 'Desktop GTK x64 Bundle (.tar.gz)', href: 'https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest', cta: 'Download Linux' },
+        { key: 'web', icon: svgIcons.web, title: 'Web App (Wasm + CanvasKit)', sub: 'Instant zero-install PWA on Firebase Hosting', href: 'https://cotsworth-calendar-app.web.app/', cta: 'Open Live App', primary: true },
+        { key: 'android', icon: svgIcons.android, title: 'Android', sub: 'GitHub Release APK (.apk)', href: 'https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest/download/app-release.apk', cta: 'Download APK' },
+        { key: 'ios', icon: svgIcons.ios, title: 'iOS', sub: 'iPhone & iPad Archive (.ipa)', href: 'https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest', cta: 'View iOS Release' },
+        { key: 'windows', icon: svgIcons.windows, title: 'Windows', sub: 'Desktop x64 Release (.zip)', href: 'https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest', cta: 'Download Windows' },
+        { key: 'macos', icon: svgIcons.macos, title: 'macOS', sub: 'Universal Desktop App (.zip / .dmg)', href: 'https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest', cta: 'Download macOS' },
+        { key: 'linux', icon: svgIcons.linux, title: 'Linux', sub: 'Desktop GTK x64 Bundle (.tar.gz)', href: 'https://github.com/ThePunisher569/cotsworth_calendar_app/releases/latest', cta: 'Download Linux' },
       ];
 
       function renderCards(items) {
@@ -360,7 +433,7 @@
           <a href="${item.href}" ${item.key === 'web' ? '' : 'target="_blank" rel="noopener noreferrer"'}
              class="glass-card rounded-2xl p-5 flex items-center justify-between gap-4 transition hover:border-amber-300/40 hover:-translate-y-0.5">
             <div class="flex items-center gap-3.5">
-              <span class="text-2xl">${item.icon}</span>
+              ${item.icon}
               <div>
                 <h3 class="font-bold text-white text-sm sm:text-base">${item.title}</h3>
                 <p class="text-xs text-slate-400 mt-0.5">${item.sub}</p>
@@ -381,10 +454,9 @@
           if (data.latestVersion) {
             document.getElementById('manifest-version').textContent = `Release v${data.latestVersion}`;
           }
-          const icons = { web: '🌐', android: '🤖', ios: '📱', windows: '🪟', macos: '🍎', linux: '🐧' };
           const updated = Object.entries(data.platforms).map(([key, info]) => ({
             key,
-            icon: icons[key] || '📦',
+            icon: svgIcons[key] || svgIcons.fallback,
             title: info.label || key,
             sub: info.format || '',
             href: info.url || data.releasesPageUrl,

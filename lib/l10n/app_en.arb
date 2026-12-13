@@ -3,7 +3,7 @@
   "appTitle": "13-Months Calendar",
   "appSubtitleShort": "13 × 28 Cycle",
   "homeHeading": "Cotsworth 13-Months Calendar",
-  "homeSubheading": "12 Months + Sol · 28-Day Lunar & Menstrual Cycle Aligned",
+  "homeSubheading": "12 Months + Sol · 28-Day Fixed & Lunar Cycle Aligned",
 
   "monthJan": "January",
   "monthFeb": "February",
@@ -519,5 +519,170 @@
   "platformDownloadIos": "iOS (IPA Archive)",
   "platformDownloadWindows": "Windows (x64 Desktop)",
   "platformDownloadMacos": "macOS (Universal App)",
-  "platformDownloadLinux": "Linux (x64 GTK Bundle)"
+  "platformDownloadLinux": "Linux (x64 GTK Bundle)",
+
+  "locationManualToast": "Your location is {location}. Please enable Precise Location to see live astronomical updates in your area.",
+  "@locationManualToast": {
+    "placeholders": {
+      "location": {"type": "String"}
+    }
+  },
+  "locationUseGpsAction": "Use GPS",
+  "locationDeniedToast": "Location permission denied. Tap Retry to allow access or keep Manual City.",
+  "locationRetryAction": "Retry",
+  "locationDeniedForeverToast": "Location permission is permanently denied. Open App Settings to allow access.",
+  "locationOpenSettingsAction": "Open Settings",
+  "locationServiceDisabledToast": "GPS / Location Services are turned off. Enable GPS for live sky updates.",
+  "locationEnableGpsAction": "Enable GPS",
+  "locationClearedToast": "Saved location cleared.",
+  "locationWebPermissionTitle": "Enable Browser Location Access",
+  "locationWebPermissionBody": "Your browser blocked or disabled location access. Click the lock/settings icon in the address bar, set Location to Allow, and tap Sync GPS again.",
+  "locationSavedCardTitle": "Saved Location",
+  "locationNotSavedHint": "No saved location yet. Sync GPS or pick a city in Settings.",
+  "locationSourceGpsBadge": "GPS",
+  "locationSourceManualBadge": "Manual",
+  "locationSyncGpsButton": "Sync GPS",
+  "locationClearButton": "Clear",
+  "settingsSyncLocationButton": "Sync / Enable Location",
+
+  "newMoonBadge": "New Moon · Amavasya",
+  "newMoonHighlightSubtitle": "Peak dark phase ({percent}% lit) — fresh lunar cycle reset.",
+  "@newMoonHighlightSubtitle": {
+    "placeholders": {
+      "percent": {"type": "String"}
+    }
+  },
+  "specialNewMoonEyebrow": "CELESTIAL NEW MOON · AMAVASYA",
+  "specialNewMoonHeadline": "Lunar Cycle Origin",
+  "specialNewMoonDescription": "At New Moon, the Moon aligns between Earth and Sun ({percent}% illuminated), beginning a new 29.5-day synodic renewal.",
+  "@specialNewMoonDescription": {
+    "placeholders": {
+      "percent": {"type": "String"}
+    }
+  },
+  "moonriseAt": "Moonrise {time}",
+  "@moonriseAt": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "moonsetAt": "Moonset {time}",
+  "@moonsetAt": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "lunarRiseSetLabel": "Lunar Rise & Set",
+
+  "converterModeDate": "Date Bridge",
+  "converterModePeriod": "Time Period",
+  "periodStartDateLabel": "Start Date (YYYY-MM-DD)",
+  "periodEndDateLabel": "End Date (YYYY-MM-DD)",
+  "periodPickStart": "Pick Start",
+  "periodPickEnd": "Pick End",
+  "periodResultTitle": "DURATION BREAKDOWN",
+  "periodTotalDays": "{count} Total Days",
+  "@periodTotalDays": {
+    "placeholders": {
+      "count": {"type": "String"}
+    }
+  },
+  "periodCotsworthSection": "Cotsworth Fixed Cycle",
+  "periodGregorianSection": "Gregorian Equivalent",
+  "periodMonths28Label": "Months (28d)",
+  "periodWeeks7Label": "Weeks (7d)",
+  "periodDaysLabel": "Days",
+  "periodIntercalaryLabel": "Intercalary",
+  "periodYearsLabel": "Years",
+  "periodCalendarMonthsLabel": "Months",
+  "periodSwapDatesTooltip": "Swap start and end dates",
+  "periodCopySummary": "Copy Duration Summary",
+  "periodReversedNote": "End date precedes start date — showing absolute duration",
+
+  "navTrackers": "Trackers",
+  "actionShare": "Share",
+  "trackerScreenTitle": "Goals, Habits & Trackers",
+  "trackerScreenSubtitle": "Organize 28-day sprints, milestones, time logs & custom events across every Cotsworth month.",
+  "trackerNewButton": "New Tracker",
+  "trackerEditTitle": "Edit Tracker",
+  "trackerCreateTitle": "Create Tracker",
+  "trackerViewWeek": "Weeks",
+  "trackerViewList": "List",
+  "trackerViewTimeline": "Timeline",
+  "trackerSearchHint": "Search title or notes...",
+  "trackerAllFilter": "All",
+  "trackerSelectedDayHeader": "Selected Day Schedule",
+  "trackerNoItemsTitle": "No trackers match right now",
+  "trackerNoItemsSubtitle": "Create a goal, habit, time block, or event tied to the 28-day cycle.",
+  "trackerSelectPrompt": "Select a tracker to inspect progress, log time, or share",
+  "trackerCatGoal": "Goal",
+  "trackerCatHabit": "Habit",
+  "trackerCatTimeEstimate": "Time Log",
+  "trackerCatMilestone": "Milestone",
+  "trackerCatSchedule": "Schedule",
+  "trackerCatEvent": "Event",
+  "trackerCatCustom": "Custom",
+  "trackerCatCycle": "Cycle",
+  "trackerStatusPending": "Pending",
+  "trackerStatusInProgress": "In Progress",
+  "trackerStatusCompleted": "Completed",
+  "trackerStatusOverdue": "Overdue",
+  "trackerTitleFieldLabel": "Title",
+  "trackerNotesFieldLabel": "Notes & Context",
+  "trackerCategoryLabel": "Category",
+  "trackerCustomTagLabel": "Custom Tag (e.g. Study, Fitness)",
+  "trackerStatusLabel": "Status",
+  "trackerStartDateLabel": "Start Date",
+  "trackerDeadlineLabel": "Target Deadline",
+  "trackerEstMinutesLabel": "Estimated Duration (mins)",
+  "trackerLoggedProgress": "{logged}m logged of {est}m est.",
+  "@trackerLoggedProgress": {
+    "placeholders": {
+      "logged": {"type": "String"},
+      "est": {"type": "String"}
+    }
+  },
+  "trackerWeekBanner": "Week {week} · Days {range}",
+  "@trackerWeekBanner": {
+    "placeholders": {
+      "week": {"type": "String"},
+      "range": {"type": "String"}
+    }
+  },
+  "trackerMarkComplete": "Mark Completed",
+  "trackerReopenAction": "Reopen",
+  "trackerLog15m": "+15m",
+  "trackerLog30m": "+30m",
+  "trackerLog1h": "+1h",
+  "trackerAnalyticsButton": "Analytics",
+  "trackerDeleteConfirm": "Delete this tracker?",
+  "trackerShareHeader": "Cotsworth Tracker",
+
+  "settingsNotificationsEnableBtn": "Enable Notification Alerts",
+  "settingsNotificationsEnabledSnack": "Notification alerts enabled for Moonrise, Trackers & Year Day events.",
+  "settingsNotificationsDeniedSnack": "Notification permission denied. Enable alerts in system or browser settings.",
+  "moonriseAlertTitle": "Upcoming Moonrise",
+  "trackerDeadlineAlertTitle": "Tracker Reminder",
+
+  "analyticsTitle": "Productivity & Analytics",
+  "analyticsSubtitle": "KPI completion rates, category breakdown, 4-week cadence velocity & effort accuracy.",
+  "analyticsExportPdf": "Export PDF",
+  "analyticsPdfReady": "Analytics PDF report generated",
+  "analyticsKpiTotal": "Total Items",
+  "analyticsKpiCompletion": "Completion",
+  "analyticsKpiOverdue": "Overdue",
+  "analyticsKpiAccuracy": "Est Accuracy",
+  "analyticsCategoryChart": "Breakdown by Category",
+  "analyticsWeeklyChart": "Items per 7-Day Week",
+  "analyticsEffortChart": "Estimated vs Logged Minutes",
+  "analyticsNoChartData": "Add trackers to unlock visual analytics and effort comparisons.",
+  "analyticsSortDeadline": "Sort: Deadline",
+  "analyticsSortPriority": "Sort: Priority",
+  "analyticsSortUpdated": "Sort: Recent",
+  "analyticsWeekShort": "Wk {week}",
+  "@analyticsWeekShort": {
+    "placeholders": {
+      "week": {"type": "String"}
+    }
+  }
 }

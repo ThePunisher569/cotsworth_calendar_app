@@ -112,13 +112,26 @@ class _CotsworthLogoState extends State<CotsworthLogo>
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                widget.title ?? l10n.appTitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+              Builder(
+                builder: (context) {
+                  final rawTitle = widget.title ?? l10n.appTitle;
+                  final isAsciiTitle = !RegExp(
+                    r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]',
+                  ).hasMatch(rawTitle);
+                  return Text(
+                    rawTitle,
+                    textDirection:
+                        Directionality.of(context) == TextDirection.rtl &&
+                            isAsciiTitle
+                        ? TextDirection.ltr
+                        : null,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  );
+                },
               ),
               Text(
                 l10n.appSubtitleShort,

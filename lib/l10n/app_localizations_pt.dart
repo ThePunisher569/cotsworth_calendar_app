@@ -1304,4 +1304,372 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get platformDownloadLinux => 'Linux (Pacote GTK x64)';
+
+  @override
+  String locationManualToast(String location) {
+    return 'Sua localização é $location. Ative a Localização Precisa para ver atualizações astronômicas ao vivo na sua área.';
+  }
+
+  @override
+  String get locationUseGpsAction => 'Usar GPS';
+
+  @override
+  String get locationDeniedToast =>
+      'Permissão de localização negada. Toque em Tentar novamente ou mantenha a Cidade Manual.';
+
+  @override
+  String get locationRetryAction => 'Tentar novamente';
+
+  @override
+  String get locationDeniedForeverToast =>
+      'Permissão negada permanentemente. Abra as Configurações do App para permitir acesso.';
+
+  @override
+  String get locationOpenSettingsAction => 'Abrir Config.';
+
+  @override
+  String get locationServiceDisabledToast =>
+      'Serviços de GPS estão desligados. Ative o GPS para dados do céu ao vivo.';
+
+  @override
+  String get locationEnableGpsAction => 'Ativar GPS';
+
+  @override
+  String get locationClearedToast => 'Localização salva removida.';
+
+  @override
+  String get locationWebPermissionTitle => 'Permitir Localização no Navegador';
+
+  @override
+  String get locationWebPermissionBody =>
+      'Seu navegador bloqueou a localização. Clique no ícone de cadeado/configurações na barra de endereço, selecione Permitir e toque em Sincronizar GPS novamente.';
+
+  @override
+  String get locationSavedCardTitle => 'Localização Salva';
+
+  @override
+  String get locationNotSavedHint =>
+      'Nenhuma localização salva ainda. Sincronize o GPS ou escolha uma cidade.';
+
+  @override
+  String get locationSourceGpsBadge => 'GPS';
+
+  @override
+  String get locationSourceManualBadge => 'Manual';
+
+  @override
+  String get locationSyncGpsButton => 'Sincronizar GPS';
+
+  @override
+  String get locationClearButton => 'Limpar';
+
+  @override
+  String get settingsSyncLocationButton => 'Sincronizar / Ativar Localização';
+
+  @override
+  String get newMoonBadge => 'Lua Nova · Amavasya';
+
+  @override
+  String newMoonHighlightSubtitle(String percent) {
+    return 'Fase escura mínima ($percent% ilum.) — reinício do ciclo lunar.';
+  }
+
+  @override
+  String get specialNewMoonEyebrow => 'LUA NOVA CELESTIAL · AMAVASYA';
+
+  @override
+  String get specialNewMoonHeadline => 'Origem do Ciclo Lunar';
+
+  @override
+  String specialNewMoonDescription(String percent) {
+    return 'Na Lua Nova, a Lua alinha-se entre a Terra e o Sol ($percent% iluminada), iniciando um novo ciclo sinódico de 29,5 dias.';
+  }
+
+  @override
+  String moonriseAt(String time) {
+    return 'Nascer da Lua $time';
+  }
+
+  @override
+  String moonsetAt(String time) {
+    return 'Pôr da Lua $time';
+  }
+
+  @override
+  String get lunarRiseSetLabel => 'Nascer e Pôr da Lua';
+
+  @override
+  String get converterModeDate => 'Conversor de Data';
+
+  @override
+  String get converterModePeriod => 'Período / Duração';
+
+  @override
+  String get periodStartDateLabel => 'Data Inicial (YYYY-MM-DD)';
+
+  @override
+  String get periodEndDateLabel => 'Data Final (YYYY-MM-DD)';
+
+  @override
+  String get periodPickStart => 'Escolher Início';
+
+  @override
+  String get periodPickEnd => 'Escolher Fim';
+
+  @override
+  String get periodResultTitle => 'DETALHAMENTO DA DURAÇÃO';
+
+  @override
+  String periodTotalDays(String count) {
+    return '$count Dias no Total';
+  }
+
+  @override
+  String get periodCotsworthSection => 'Ciclo Fixo Cotsworth';
+
+  @override
+  String get periodGregorianSection => 'Equivalente Gregoriano';
+
+  @override
+  String get periodMonths28Label => 'Meses (28d)';
+
+  @override
+  String get periodWeeks7Label => 'Semanas (7d)';
+
+  @override
+  String get periodDaysLabel => 'Dias';
+
+  @override
+  String get periodIntercalaryLabel => 'Intercalares';
+
+  @override
+  String get periodYearsLabel => 'Anos';
+
+  @override
+  String get periodCalendarMonthsLabel => 'Meses';
+
+  @override
+  String get periodSwapDatesTooltip => 'Inverter datas inicial e final';
+
+  @override
+  String get periodCopySummary => 'Copiar Resumo do Período';
+
+  @override
+  String get periodReversedNote =>
+      'A data final é anterior à inicial — exibindo duração absoluta';
+
+  @override
+  String get navTrackers => 'Rastreadores';
+
+  @override
+  String get actionShare => 'Compartilhar';
+
+  @override
+  String get trackerScreenTitle => 'Metas, Hábitos e Rastreadores';
+
+  @override
+  String get trackerScreenSubtitle =>
+      'Organize sprints de 28 dias, marcos, registros de tempo e eventos em cada mês Cotsworth.';
+
+  @override
+  String get trackerNewButton => 'Novo Item';
+
+  @override
+  String get trackerEditTitle => 'Editar Rastreador';
+
+  @override
+  String get trackerCreateTitle => 'Criar Rastreador';
+
+  @override
+  String get trackerViewWeek => 'Semanas';
+
+  @override
+  String get trackerViewList => 'Lista';
+
+  @override
+  String get trackerViewTimeline => 'Linha do Tempo';
+
+  @override
+  String get trackerSearchHint => 'Buscar título ou notas...';
+
+  @override
+  String get trackerAllFilter => 'Todos';
+
+  @override
+  String get trackerSelectedDayHeader => 'Agenda do Dia Selecionado';
+
+  @override
+  String get trackerNoItemsTitle => 'Nenhum item corresponde no momento';
+
+  @override
+  String get trackerNoItemsSubtitle =>
+      'Crie uma meta, hábito, bloco de tempo ou evento ligado ao ciclo de 28 dias.';
+
+  @override
+  String get trackerSelectPrompt =>
+      'Selecione um item para inspecionar, registrar tempo ou compartilhar';
+
+  @override
+  String get trackerCatGoal => 'Meta';
+
+  @override
+  String get trackerCatHabit => 'Hábito';
+
+  @override
+  String get trackerCatTimeEstimate => 'Tempo';
+
+  @override
+  String get trackerCatMilestone => 'Marco';
+
+  @override
+  String get trackerCatSchedule => 'Agenda';
+
+  @override
+  String get trackerCatEvent => 'Evento';
+
+  @override
+  String get trackerCatCustom => 'Personalizado';
+
+  @override
+  String get trackerCatCycle => 'Ciclo';
+
+  @override
+  String get trackerStatusPending => 'Pendente';
+
+  @override
+  String get trackerStatusInProgress => 'Em Progresso';
+
+  @override
+  String get trackerStatusCompleted => 'Concluído';
+
+  @override
+  String get trackerStatusOverdue => 'Atrasado';
+
+  @override
+  String get trackerTitleFieldLabel => 'Título';
+
+  @override
+  String get trackerNotesFieldLabel => 'Notas e Contexto';
+
+  @override
+  String get trackerCategoryLabel => 'Categoria';
+
+  @override
+  String get trackerCustomTagLabel =>
+      'Etiqueta Personalizada (ex: Estudo, Saúde)';
+
+  @override
+  String get trackerStatusLabel => 'Status';
+
+  @override
+  String get trackerStartDateLabel => 'Data Inicial';
+
+  @override
+  String get trackerDeadlineLabel => 'Prazo Final';
+
+  @override
+  String get trackerEstMinutesLabel => 'Duração Estimada (min)';
+
+  @override
+  String trackerLoggedProgress(String logged, String est) {
+    return '${logged}m registrados de ${est}m est.';
+  }
+
+  @override
+  String trackerWeekBanner(String week, String range) {
+    return 'Semana $week · Dias $range';
+  }
+
+  @override
+  String get trackerMarkComplete => 'Concluir';
+
+  @override
+  String get trackerReopenAction => 'Reabrir';
+
+  @override
+  String get trackerLog15m => '+15m';
+
+  @override
+  String get trackerLog30m => '+30m';
+
+  @override
+  String get trackerLog1h => '+1h';
+
+  @override
+  String get trackerAnalyticsButton => 'Análises';
+
+  @override
+  String get trackerDeleteConfirm => 'Excluir este item?';
+
+  @override
+  String get trackerShareHeader => 'Rastreador Cotsworth';
+
+  @override
+  String get settingsNotificationsEnableBtn => 'Ativar Alertas e Notificações';
+
+  @override
+  String get settingsNotificationsEnabledSnack =>
+      'Alertas ativados para Nascer da Lua, Rastreadores e Dia do Ano.';
+
+  @override
+  String get settingsNotificationsDeniedSnack =>
+      'Permissão de notificação negada. Ative nas configurações do sistema ou navegador.';
+
+  @override
+  String get moonriseAlertTitle => 'Próximo Nascer da Lua';
+
+  @override
+  String get trackerDeadlineAlertTitle => 'Lembrete de Rastreador';
+
+  @override
+  String get analyticsTitle => 'Produtividade e Análises';
+
+  @override
+  String get analyticsSubtitle =>
+      'Taxas de conclusão, categorias, ritmo das 4 semanas e precisão de tempo.';
+
+  @override
+  String get analyticsExportPdf => 'Exportar PDF';
+
+  @override
+  String get analyticsPdfReady => 'Relatório de análises em PDF gerado';
+
+  @override
+  String get analyticsKpiTotal => 'Total';
+
+  @override
+  String get analyticsKpiCompletion => 'Conclusão';
+
+  @override
+  String get analyticsKpiOverdue => 'Atrasados';
+
+  @override
+  String get analyticsKpiAccuracy => 'Precisão Est.';
+
+  @override
+  String get analyticsCategoryChart => 'Distribuição por Categoria';
+
+  @override
+  String get analyticsWeeklyChart => 'Itens por Semana (7 dias)';
+
+  @override
+  String get analyticsEffortChart => 'Minutos Estimados vs Registrados';
+
+  @override
+  String get analyticsNoChartData =>
+      'Adicione rastreadores para ver análises e gráficos de esforço.';
+
+  @override
+  String get analyticsSortDeadline => 'Ordem: Prazo';
+
+  @override
+  String get analyticsSortPriority => 'Ordem: Prioridade';
+
+  @override
+  String get analyticsSortUpdated => 'Ordem: Recentes';
+
+  @override
+  String analyticsWeekShort(String week) {
+    return 'Sem $week';
+  }
 }

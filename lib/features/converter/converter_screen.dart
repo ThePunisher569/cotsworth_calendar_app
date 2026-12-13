@@ -45,6 +45,21 @@ class ConverterScreen extends StatelessWidget {
     return l10n.errInvalidCotsworthDate;
   }
 
+  ButtonStyle _segmentedStyle(ThemeData theme) => ButtonStyle(
+    backgroundColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.selected)) {
+        return theme.colorScheme.primary;
+      }
+      return theme.colorScheme.surfaceContainer;
+    }),
+    foregroundColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.selected)) {
+        return theme.colorScheme.onPrimary;
+      }
+      return theme.colorScheme.onSurface;
+    }),
+  );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -85,162 +100,207 @@ class ConverterScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  StaggeredEntrance(
-                    index: 1,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: SegmentedButton<ConversionDirection>(
-                            segments: [
-                              ButtonSegment(
-                                value: ConversionDirection.gregorianToCotsworth,
-                                label: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(l10n.dirGregToCots, maxLines: 1),
-                                ),
-                              ),
-                              ButtonSegment(
-                                value: ConversionDirection.cotsworthToGregorian,
-                                label: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(l10n.dirCotsToGreg, maxLines: 1),
-                                ),
-                              ),
-                            ],
-                            selected: {state.direction},
-                            onSelectionChanged: (s) => context
-                                .read<ConverterCubit>()
-                                .setDirection(s.first),
-                          ),
+                  const SizedBox(height: 14),
+                  SegmentedButton<ConverterToolMode>(
+                    key: const Key('converter_mode_switcher'),
+                    style: _segmentedStyle(theme),
+                    segments: [
+                      ButtonSegment(
+                        value: ConverterToolMode.dateBridge,
+                        icon: const Icon(Icons.swap_horiz_rounded, size: 17),
+                        label: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(l10n.converterModeDate, maxLines: 1),
                         ),
-                        const SizedBox(width: 8),
-                        IconButton.filledTonal(
-                          key: const Key('converter_swap_button'),
-                          tooltip: l10n.swapDirectionTooltip,
-                          style: IconButton.styleFrom(
-                            backgroundColor: theme.colorScheme.surfaceContainer,
-                            foregroundColor: theme.colorScheme.primary,
-                            side: BorderSide(
-                              color: theme.colorScheme.outlineVariant,
-                            ),
-                          ),
-                          onPressed: () =>
-                              context.read<ConverterCubit>().swapDirection(),
-                          icon: const Icon(Icons.swap_horiz_rounded),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  StaggeredEntrance(
-                    index: 2,
-                    child: RepaintBoundary(
-                      child:
-                          state.direction ==
-                              ConversionDirection.gregorianToCotsworth
-                          ? _GregorianInputPanel(
-                              initialValue: state.gregorianInput,
-                            )
-                          : const _CotsworthInputPanel(),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  if (state.error != null)
-                    Container(
-                      padding: const EdgeInsetsDirectional.all(12),
-                      margin: const EdgeInsetsDirectional.only(bottom: 12),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.errorContainer,
-                        borderRadius: BorderRadius.circular(14),
                       ),
+                      ButtonSegment(
+                        value: ConverterToolMode.timePeriod,
+                        icon: const Icon(Icons.date_range_rounded, size: 17),
+                        label: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(l10n.converterModePeriod, maxLines: 1),
+                        ),
+                      ),
+                    ],
+                    selected: {state.toolMode},
+                    onSelectionChanged: (s) =>
+                        context.read<ConverterCubit>().setToolMode(s.first),
+                  ),
+                  const SizedBox(height: 16),
+                  if (state.toolMode == ConverterToolMode.timePeriod) ...[
+                    _PeriodDurationSection(
+                      state: state,
+                      localizeError: (e) => _localizeError(e, l10n, settings),
+                    ),
+                  ] else ...[
+                    StaggeredEntrance(
+                      index: 1,
                       child: Row(
                         children: [
-                          Icon(
-                            Icons.error_outline_rounded,
-                            size: 18,
-                            color: theme.colorScheme.onErrorContainer,
+                          Expanded(
+                            child: SegmentedButton<ConversionDirection>(
+                              style: _segmentedStyle(theme),
+                              segments: [
+                                ButtonSegment(
+                                  value:
+                                      ConversionDirection.gregorianToCotsworth,
+                                  label: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      l10n.dirGregToCots,
+                                      maxLines: 1,
+                                    ),
+                                  ),
+                                ),
+                                ButtonSegment(
+                                  value:
+                                      ConversionDirection.cotsworthToGregorian,
+                                  label: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      l10n.dirCotsToGreg,
+                                      maxLines: 1,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              selected: {state.direction},
+                              onSelectionChanged: (s) => context
+                                  .read<ConverterCubit>()
+                                  .setDirection(s.first),
+                            ),
                           ),
                           const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              _localizeError(state.error!, l10n, settings),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onErrorContainer,
+                          IconButton.filledTonal(
+                            key: const Key('converter_swap_button'),
+                            tooltip: l10n.swapDirectionTooltip,
+                            style: IconButton.styleFrom(
+                              backgroundColor:
+                                  theme.colorScheme.surfaceContainer,
+                              foregroundColor: theme.colorScheme.primary,
+                              side: BorderSide(
+                                color: theme.colorScheme.outlineVariant,
                               ),
                             ),
+                            onPressed: () =>
+                                context.read<ConverterCubit>().swapDirection(),
+                            icon: const Icon(Icons.swap_horiz_rounded),
                           ),
                         ],
                       ),
                     ),
-                  if (state.result != null)
-                    RepaintBoundary(child: _ResultCard(result: state.result!)),
-                  if (state.history.isNotEmpty) ...[
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Text(
-                          l10n.recentConversions.toUpperCase(),
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            letterSpacing: settings.localeCode.isRtl
-                                ? 0.0
-                                : 0.8,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const Spacer(),
-                        TextButton(
-                          onPressed: () =>
-                              context.read<ConverterCubit>().clearHistory(),
-                          child: Text(l10n.clearHistory),
-                        ),
-                      ],
+                    const SizedBox(height: 16),
+                    StaggeredEntrance(
+                      index: 2,
+                      child: RepaintBoundary(
+                        child:
+                            state.direction ==
+                                ConversionDirection.gregorianToCotsworth
+                            ? _GregorianInputPanel(
+                                initialValue: state.gregorianInput,
+                              )
+                            : const _CotsworthInputPanel(),
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    ...state.history.map(
-                      (h) => Card(
-                        child: ListTile(
-                          dense: true,
-                          title: Text(
-                            h.cotsworth.localizedFullDate(
-                              l10n,
-                              customSolName: settings.customSolLabel,
-                              localeCode: settings.localeCode,
-                              script: settings.numeralScript,
+                    const SizedBox(height: 16),
+                    if (state.error != null)
+                      Container(
+                        padding: const EdgeInsetsDirectional.all(12),
+                        margin: const EdgeInsetsDirectional.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.errorContainer,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.error_outline_rounded,
+                              size: 18,
+                              color: theme.colorScheme.onErrorContainer,
                             ),
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _localizeError(state.error!, l10n, settings),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onErrorContainer,
+                                ),
+                              ),
                             ),
-                          ),
-                          subtitle: Text(
-                            CotsworthDateL10n.formatGregorian(
-                              h.gregorian,
-                              localeCode: settings.localeCode,
-                              script: settings.numeralScript,
-                              pattern: 'EEEE, MMM d, y',
-                            ),
-                            style: theme.textTheme.bodySmall?.copyWith(
+                          ],
+                        ),
+                      ),
+                    if (state.result != null)
+                      RepaintBoundary(
+                        child: _ResultCard(result: state.result!),
+                      ),
+                    if (state.history.isNotEmpty) ...[
+                      const SizedBox(height: 20),
+                      Row(
+                        children: [
+                          Text(
+                            l10n.recentConversions.toUpperCase(),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              letterSpacing: settings.localeCode.isRtl
+                                  ? 0.0
+                                  : 0.8,
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
-                          trailing: IconButton(
-                            tooltip: l10n.viewOnCalendarButton,
-                            icon: Icon(
-                              Icons.calendar_month_outlined,
-                              color: theme.colorScheme.primary,
+                          const Spacer(),
+                          TextButton(
+                            onPressed: () =>
+                                context.read<ConverterCubit>().clearHistory(),
+                            child: Text(l10n.clearHistory),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      ...state.history.map(
+                        (h) => Card(
+                          child: ListTile(
+                            dense: true,
+                            title: Text(
+                              h.cotsworth.localizedFullDate(
+                                l10n,
+                                customSolName: settings.customSolLabel,
+                                localeCode: settings.localeCode,
+                                script: settings.numeralScript,
+                              ),
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                            onPressed: () {
-                              context.read<CalendarBloc>().add(
-                                CalendarJumpToDate(h.cotsworth),
-                              );
-                              context.read<NavigationCubit>().select(
-                                AppDestination.home,
-                              );
-                            },
+                            subtitle: Text(
+                              CotsworthDateL10n.formatGregorian(
+                                h.gregorian,
+                                localeCode: settings.localeCode,
+                                script: settings.numeralScript,
+                                pattern: 'EEEE, MMM d, y',
+                              ),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            trailing: IconButton(
+                              tooltip: l10n.viewOnCalendarButton,
+                              icon: Icon(
+                                Icons.calendar_month_outlined,
+                                color: theme.colorScheme.primary,
+                              ),
+                              onPressed: () {
+                                context.read<CalendarBloc>().add(
+                                  CalendarJumpToDate(h.cotsworth),
+                                );
+                                context.read<NavigationCubit>().select(
+                                  AppDestination.home,
+                                );
+                              },
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
                 ],
               ),
@@ -248,6 +308,368 @@ class ConverterScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _PeriodDurationSection extends StatefulWidget {
+  const _PeriodDurationSection({
+    required this.state,
+    required this.localizeError,
+  });
+
+  final ConverterState state;
+  final String Function(String raw) localizeError;
+
+  @override
+  State<_PeriodDurationSection> createState() => _PeriodDurationSectionState();
+}
+
+class _PeriodDurationSectionState extends State<_PeriodDurationSection> {
+  late final TextEditingController _startCtrl;
+  late final TextEditingController _endCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _startCtrl = TextEditingController(text: widget.state.periodStartInput);
+    _endCtrl = TextEditingController(text: widget.state.periodEndInput);
+  }
+
+  @override
+  void didUpdateWidget(covariant _PeriodDurationSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.state.periodStartInput != _startCtrl.text) {
+      _startCtrl.text = widget.state.periodStartInput;
+    }
+    if (widget.state.periodEndInput != _endCtrl.text) {
+      _endCtrl.text = widget.state.periodEndInput;
+    }
+  }
+
+  @override
+  void dispose() {
+    _startCtrl.dispose();
+    _endCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate({required bool isStart}) async {
+    final cubit = context.read<ConverterCubit>();
+    final now = cubit.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: now,
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null || !mounted) return;
+    if (isStart) {
+      cubit.setPeriodDates(start: picked);
+    } else {
+      cubit.setPeriodDates(end: picked);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final settings = SettingsCubit.of(context);
+    final result = widget.state.periodResult;
+
+    String fmtInt(int value) => NumeralFormatter.formatInt(
+      value,
+      localeCode: settings.localeCode,
+      script: settings.numeralScript,
+    );
+
+    return Column(
+      key: const Key('period_duration_panel'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  key: const Key('period_start_field'),
+                  controller: _startCtrl,
+                  keyboardType: TextInputType.datetime,
+                  decoration: InputDecoration(
+                    labelText: l10n.periodStartDateLabel,
+                    prefixIcon: const Icon(Icons.play_circle_outline_rounded),
+                    suffixIcon: IconButton(
+                      key: const Key('period_pick_start_button'),
+                      tooltip: l10n.periodPickStart,
+                      icon: const Icon(Icons.calendar_today_outlined, size: 18),
+                      onPressed: () => _pickDate(isStart: true),
+                    ),
+                  ),
+                  onChanged: (v) =>
+                      context.read<ConverterCubit>().setPeriodStart(v),
+                ),
+                const SizedBox(height: 10),
+                Align(
+                  alignment: AlignmentDirectional.center,
+                  child: IconButton.filledTonal(
+                    key: const Key('period_swap_button'),
+                    tooltip: l10n.periodSwapDatesTooltip,
+                    onPressed: () =>
+                        context.read<ConverterCubit>().swapPeriodDates(),
+                    icon: const Icon(Icons.swap_vert_rounded),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  key: const Key('period_end_field'),
+                  controller: _endCtrl,
+                  keyboardType: TextInputType.datetime,
+                  decoration: InputDecoration(
+                    labelText: l10n.periodEndDateLabel,
+                    prefixIcon: const Icon(Icons.flag_outlined),
+                    suffixIcon: IconButton(
+                      key: const Key('period_pick_end_button'),
+                      tooltip: l10n.periodPickEnd,
+                      icon: const Icon(Icons.calendar_today_outlined, size: 18),
+                      onPressed: () => _pickDate(isStart: false),
+                    ),
+                  ),
+                  onChanged: (v) =>
+                      context.read<ConverterCubit>().setPeriodEnd(v),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (widget.state.periodError != null) ...[
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsetsDirectional.all(12),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.errorContainer,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Text(
+              widget.localizeError(widget.state.periodError!),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onErrorContainer,
+              ),
+            ),
+          ),
+        ],
+        if (result != null) ...[
+          const SizedBox(height: 16),
+          Card(
+            key: const Key('period_result_card'),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+              side: BorderSide(
+                color: theme.colorScheme.primary.withAlpha(110),
+                width: 1.25,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      Text(
+                        l10n.periodResultTitle,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontSize: 10,
+                          letterSpacing: settings.localeCode.isRtl ? 0.0 : 0.9,
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsetsDirectional.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          l10n.periodTotalDays(fmtInt(result.totalDays)),
+                          key: const Key('period_total_days_badge'),
+                          style: AppTheme.tabular(
+                            theme.textTheme.labelMedium?.copyWith(
+                              color: theme.colorScheme.onPrimaryContainer,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (result.isReversed) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.periodReversedNote,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.periodCotsworthSection,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _MetricPill(
+                        label: l10n.periodMonths28Label,
+                        value: fmtInt(result.cotsworthMonths),
+                        accent: theme.colorScheme.primary,
+                      ),
+                      _MetricPill(
+                        label: l10n.periodWeeks7Label,
+                        value: fmtInt(result.cotsworthWeeks),
+                        accent: theme.colorScheme.primary,
+                      ),
+                      _MetricPill(
+                        label: l10n.periodDaysLabel,
+                        value: fmtInt(result.cotsworthRemainingDays),
+                        accent: theme.colorScheme.primary,
+                      ),
+                      _MetricPill(
+                        label: l10n.periodIntercalaryLabel,
+                        value: fmtInt(result.intercalaryDayCount),
+                        accent: AppTheme.intercalaryAccent(context),
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 24),
+                  Text(
+                    l10n.periodGregorianSection,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _MetricPill(
+                        label: l10n.periodYearsLabel,
+                        value: fmtInt(result.gregorianYears),
+                        accent: theme.colorScheme.secondary,
+                      ),
+                      _MetricPill(
+                        label: l10n.periodCalendarMonthsLabel,
+                        value: fmtInt(result.gregorianMonths),
+                        accent: theme.colorScheme.secondary,
+                      ),
+                      _MetricPill(
+                        label: l10n.periodDaysLabel,
+                        value: fmtInt(result.gregorianDays),
+                        accent: theme.colorScheme.secondary,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    key: const Key('period_copy_summary_button'),
+                    onPressed: () {
+                      final summary =
+                          '${l10n.periodTotalDays(fmtInt(result.totalDays))}\n'
+                          '${l10n.periodCotsworthSection}: '
+                          '${fmtInt(result.cotsworthMonths)} ${l10n.periodMonths28Label}, '
+                          '${fmtInt(result.cotsworthWeeks)} ${l10n.periodWeeks7Label}, '
+                          '${fmtInt(result.cotsworthRemainingDays)} ${l10n.periodDaysLabel}, '
+                          '${fmtInt(result.intercalaryDayCount)} ${l10n.periodIntercalaryLabel}\n'
+                          '${l10n.periodGregorianSection}: '
+                          '${fmtInt(result.gregorianYears)} ${l10n.periodYearsLabel}, '
+                          '${fmtInt(result.gregorianMonths)} ${l10n.periodCalendarMonthsLabel}, '
+                          '${fmtInt(result.gregorianDays)} ${l10n.periodDaysLabel}';
+                      Clipboard.setData(ClipboardData(text: summary));
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(
+                            content: Text(l10n.copiedToClipboardSnack),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                    },
+                    icon: const Icon(Icons.copy_rounded, size: 17),
+                    label: Text(l10n.periodCopySummary),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _MetricPill extends StatelessWidget {
+  const _MetricPill({
+    required this.label,
+    required this.value,
+    required this.accent,
+  });
+
+  final String label;
+  final String value;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      constraints: const BoxConstraints(minWidth: 92),
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: 12,
+        vertical: 10,
+      ),
+      decoration: BoxDecoration(
+        color: accent.withAlpha(20),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: accent.withAlpha(70)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            value,
+            style: AppTheme.tabular(
+              theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: accent,
+              ),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

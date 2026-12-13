@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/l10n/app_l10n_config.dart';
+import 'core/notifications/notification_service.dart';
 import 'core/storage/local_storage_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/motion_cubit.dart';
@@ -18,6 +19,7 @@ import 'features/calendar/presentation/bloc/sky_cubit.dart';
 import 'features/converter/data/converter_history_repository.dart';
 import 'features/converter/presentation/bloc/converter_cubit.dart';
 import 'features/intro/intro_screen.dart';
+import 'features/profile/data/profile_location_repository.dart';
 import 'features/settings/data/datasources/local_settings_datasource.dart';
 import 'features/settings/data/datasources/remote_settings_datasource.dart';
 import 'features/settings/data/repositories/settings_repository_impl.dart';
@@ -26,6 +28,9 @@ import 'features/settings/domain/repositories/settings_repository.dart';
 import 'features/settings/presentation/cubit/settings_cubit.dart';
 import 'features/settings/presentation/cubit/settings_state.dart';
 import 'features/splash/splash_screen.dart';
+import 'features/tracker/data/tracker_repository.dart';
+import 'features/tracker/domain/tracker_item.dart';
+import 'features/tracker/presentation/bloc/tracker_cubit.dart';
 import 'l10n/app_localizations.dart';
 import 'shared/navigation/navigation_cubit.dart';
 import 'shared/widgets/adaptive_scaffold.dart';
@@ -56,6 +61,9 @@ class _CotsworthAppState extends State<CotsworthApp> {
   late final CalendarCacheRepository _calendarCache;
   late final ConverterHistoryRepository _converterHistory;
   late final SettingsRepository _settingsRepository;
+  late final ProfileLocationRepository _profileLocationRepo;
+  late final TrackerRepository _trackerRepo;
+  late final NotificationService _notificationService;
 
   @override
   void initState() {
@@ -65,10 +73,20 @@ class _CotsworthAppState extends State<CotsworthApp> {
     _authRepo = AuthRepository(widget.storage);
     _calendarCache = CalendarCacheRepository(widget.storage);
     _converterHistory = ConverterHistoryRepository(widget.storage);
+    _profileLocationRepo = ProfileLocationRepository(widget.storage);
+    _trackerRepo = TrackerRepository(widget.storage);
+    _notificationService = NotificationService();
     _settingsRepository = SettingsRepositoryImpl(
       local: LocalSettingsDataSource(widget.storage),
       remote: RemoteSettingsDataSource(),
     );
+  }
+
+  @override
+  void dispose() {
+    _trackerRepo.dispose();
+    _notificationService.dispose();
+    super.dispose();
   }
 
   @override
@@ -83,8 +101,15 @@ class _CotsworthAppState extends State<CotsworthApp> {
         RepositoryProvider<ConverterHistoryRepository>.value(
           value: _converterHistory,
         ),
+        RepositoryProvider<ProfileLocationRepository>.value(
+          value: _profileLocationRepo,
+        ),
         RepositoryProvider<SettingsRepository>.value(
           value: _settingsRepository,
+        ),
+        RepositoryProvider<TrackerRepository>.value(value: _trackerRepo),
+        RepositoryProvider<NotificationService>.value(
+          value: _notificationService,
         ),
       ],
       child: MultiBlocProvider(
@@ -95,6 +120,7 @@ class _CotsworthAppState extends State<CotsworthApp> {
             create: (ctx) => SkyCubit(
               storage: widget.storage,
               themeCubit: ctx.read<ThemeCubit>(),
+              locationRepository: _profileLocationRepo,
             ),
           ),
           BlocProvider(
@@ -103,12 +129,47 @@ class _CotsworthAppState extends State<CotsworthApp> {
               themeCubit: ctx.read<ThemeCubit>(),
               motionCubit: ctx.read<MotionCubit>(),
               skyCubit: ctx.read<SkyCubit>(),
+              initialAuthUser: _authRepo.getCurrentUser(),
+              authChanges: _authRepo.authStateChanges(),
+              onSpecialDayAlertsChanged: (enabled) async {
+                await _notificationService.syncSpecialDayTopic(enabled);
+                if (!ctx.mounted) return;
+                final sky = ctx.read<SkyCubit>().state;
+                await _notificationService.syncScheduledAlerts(
+                  trackers: _trackerRepo.loadLocal(),
+                  latitude: sky.astronomy.latitude,
+                  longitude: sky.astronomy.longitude,
+                  enableMoonrise: enabled,
+                  leadMinutes: _settingsRepository
+                      .loadLocal()
+                      .trackerDefaultLeadMinutes,
+                );
+              },
             ),
           ),
           BlocProvider(create: (_) => AuthCubit(_authRepo)),
           BlocProvider(create: (_) => NavigationCubit()),
           BlocProvider(create: (_) => CalendarBloc(_calendarCache)),
           BlocProvider(create: (_) => ConverterCubit(_converterHistory)),
+          BlocProvider(
+            create: (ctx) => TrackerCubit(
+              repository: _trackerRepo,
+              initialAuthUser: _authRepo.getCurrentUser(),
+              authChanges: _authRepo.authStateChanges(),
+              onTrackersSynced: (List<TrackerItem> items) async {
+                if (!ctx.mounted) return;
+                final sky = ctx.read<SkyCubit>().state;
+                final s = _settingsRepository.loadLocal();
+                await _notificationService.syncScheduledAlerts(
+                  trackers: items,
+                  latitude: sky.astronomy.latitude,
+                  longitude: sky.astronomy.longitude,
+                  enableMoonrise: s.specialDayAlerts,
+                  leadMinutes: s.trackerDefaultLeadMinutes,
+                );
+              },
+            ),
+          ),
         ],
         child: _VerificationLifecycleWatcher(
           child: BlocListener<AuthCubit, AuthState>(
@@ -118,8 +179,16 @@ class _CotsworthAppState extends State<CotsworthApp> {
                   uid: authState.user.uid,
                   isGuest: authState.user.isGuest,
                 );
+                context.read<TrackerCubit>().setAuthContext(
+                  uid: authState.user.uid,
+                  isGuest: authState.user.isGuest,
+                );
               } else {
                 context.read<SettingsCubit>().syncAuthUser(
+                  uid: null,
+                  isGuest: true,
+                );
+                context.read<TrackerCubit>().setAuthContext(
                   uid: null,
                   isGuest: true,
                 );

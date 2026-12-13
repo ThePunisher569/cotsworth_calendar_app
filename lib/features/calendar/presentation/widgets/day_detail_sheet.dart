@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/astronomy/astronomy_service.dart';
@@ -10,11 +11,13 @@ import '../../../../core/l10n/numeral_formatter.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/motion_cubit.dart';
 import '../../../../core/utils/date_clipboard_formatter.dart';
+import '../../../../core/utils/share_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/navigation/navigation_cubit.dart';
 import '../../../converter/presentation/bloc/converter_cubit.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../bloc/calendar_bloc.dart';
+import '../bloc/sky_cubit.dart';
 
 /// Detail panel showing full Cotsworth & 28-day cycle metadata for the selected day.
 ///
@@ -35,16 +38,43 @@ class DayDetailSheet extends StatelessWidget {
       (bloc) => bloc.state.selectedDate,
     );
     final greg = date.toGregorian();
+    double lat = 20.5937;
+    double lon = 78.9629;
+    try {
+      final astro = context.read<SkyCubit>().state.astronomy;
+      lat = astro.latitude;
+      lon = astro.longitude;
+    } catch (_) {}
+
     final isFullMoon =
         settings.showIndianFestivalsAndPurnima &&
         AstronomyService.isFullMoonDay(greg);
-    final fullMoonIllum = isFullMoon
-        ? AstronomyService.snapshot(
-            instantUtc: DateTime.utc(greg.year, greg.month, greg.day, 12),
-            latitude: 0,
-            longitude: 0,
-          ).lunar.illuminationPercent
-        : 0.0;
+    final isNewMoon =
+        settings.showIndianFestivalsAndPurnima &&
+        !isFullMoon &&
+        AstronomyService.isNewMoonDay(greg);
+    final dayLunar = AstronomyService.snapshot(
+      instantUtc: DateTime.utc(greg.year, greg.month, greg.day, 12),
+      latitude: lat,
+      longitude: lon,
+    ).lunar;
+    final lunarIllum = dayLunar.illuminationPercent;
+    final riseSet = AstronomyService.moonRiseSetForDay(
+      greg,
+      latitude: lat,
+      longitude: lon,
+    );
+    final timePattern = settings.use24HourFormat ? 'HH:mm' : 'h:mm a';
+    String formatClock(DateTime? utc) => utc == null
+        ? '—'
+        : NumeralFormatter.format(
+            DateFormat(
+              timePattern,
+              settings.localeCode.code,
+            ).format(utc.toLocal()),
+            localeCode: settings.localeCode,
+            script: settings.numeralScript,
+          );
 
     final cotsFormatted = date.isIntercalary
         ? '${date.localizedFullDate(l10n, customSolName: settings.customSolLabel, localeCode: settings.localeCode, script: settings.numeralScript)} · ${l10n.blankDay}'
@@ -108,6 +138,22 @@ class DayDetailSheet extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                IconButton(
+                  key: const Key('day_detail_share_button'),
+                  tooltip: l10n.actionShare,
+                  icon: const Icon(Icons.share_rounded, size: 19),
+                  onPressed: () {
+                    final shareText = DateClipboardFormatter.formatCopyBoth(
+                      gregorian: greg,
+                      cotsworth: date,
+                      actualDateLabel: l10n.actualCalendarDateHeader,
+                      fixedDateLabel: l10n.fixedCalendarDateHeader,
+                      formattedGregorian: gregFormatted,
+                      formattedCotsworth: cotsFormatted,
+                    );
+                    ShareService.shareText(shareText);
+                  },
+                ),
               ],
             ),
             const SizedBox(height: 18),
@@ -125,6 +171,14 @@ class DayDetailSheet extends StatelessWidget {
               label: l10n.gregorianEquivalentLabel,
               value: gregFormatted,
             ),
+            const SizedBox(height: 12),
+            _InfoRow(
+              label: l10n.lunarRiseSetLabel,
+              value:
+                  '${l10n.moonriseAt(formatClock(riseSet.moonriseUtc))} · '
+                  '${l10n.moonsetAt(formatClock(riseSet.moonsetUtc))} · '
+                  '${l10n.illuminationPct(NumeralFormatter.format(lunarIllum.toStringAsFixed(0), localeCode: settings.localeCode, script: settings.numeralScript))}',
+            ),
             AnimatedSwitcher(
               duration: reduceMotion
                   ? Duration.zero
@@ -141,15 +195,37 @@ class DayDetailSheet extends StatelessWidget {
                   ? Padding(
                       key: const ValueKey('full_moon_detail_banner'),
                       padding: const EdgeInsetsDirectional.only(top: 14),
-                      child: _FullMoonDetailBanner(
+                      child: _LunarPhaseDetailBanner(
+                        cardKey: const Key('full_moon_detail_card'),
                         title: l10n.fullMoonBadge,
                         subtitle: l10n.fullMoonHighlightSubtitle(
                           NumeralFormatter.format(
-                            fullMoonIllum.toStringAsFixed(1),
+                            lunarIllum.toStringAsFixed(1),
                             localeCode: settings.localeCode,
                             script: settings.numeralScript,
                           ),
                         ),
+                        accent: const Color(0xFFFBBF24),
+                        icon: Icons.brightness_3_rounded,
+                        reduceMotion: reduceMotion,
+                      ),
+                    )
+                  : isNewMoon
+                  ? Padding(
+                      key: const ValueKey('new_moon_detail_banner'),
+                      padding: const EdgeInsetsDirectional.only(top: 14),
+                      child: _LunarPhaseDetailBanner(
+                        cardKey: const Key('new_moon_detail_card'),
+                        title: l10n.newMoonBadge,
+                        subtitle: l10n.newMoonHighlightSubtitle(
+                          NumeralFormatter.format(
+                            lunarIllum.toStringAsFixed(1),
+                            localeCode: settings.localeCode,
+                            script: settings.numeralScript,
+                          ),
+                        ),
+                        accent: const Color(0xFF818CF8),
+                        icon: Icons.dark_mode_rounded,
                         reduceMotion: reduceMotion,
                       ),
                     )
@@ -228,7 +304,14 @@ class DayDetailSheet extends StatelessWidget {
                       );
                   },
                   icon: const Icon(Icons.copy_rounded, size: 17),
-                  label: Text(l10n.copyBothButton),
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      l10n.copyBothButton,
+                      maxLines: 1,
+                      softWrap: false,
+                    ),
+                  ),
                 );
                 final convertBtn = FilledButton.tonalIcon(
                   style: FilledButton.styleFrom(
@@ -243,10 +326,17 @@ class DayDetailSheet extends StatelessWidget {
                     onAfterNavigate?.call();
                   },
                   icon: const Icon(Icons.swap_horiz_rounded, size: 17),
-                  label: Text(l10n.openInConverter),
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      l10n.openInConverter,
+                      maxLines: 1,
+                      softWrap: false,
+                    ),
+                  ),
                 );
 
-                if (constraints.maxWidth < 330) {
+                if (constraints.maxWidth < 360) {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [copyBtn, const SizedBox(height: 8), convertBtn],
@@ -275,22 +365,29 @@ class DayDetailSheet extends StatelessWidget {
   }
 }
 
-class _FullMoonDetailBanner extends StatefulWidget {
-  const _FullMoonDetailBanner({
+class _LunarPhaseDetailBanner extends StatefulWidget {
+  const _LunarPhaseDetailBanner({
+    required this.cardKey,
     required this.title,
     required this.subtitle,
+    required this.accent,
+    required this.icon,
     required this.reduceMotion,
   });
 
+  final Key cardKey;
   final String title;
   final String subtitle;
+  final Color accent;
+  final IconData icon;
   final bool reduceMotion;
 
   @override
-  State<_FullMoonDetailBanner> createState() => _FullMoonDetailBannerState();
+  State<_LunarPhaseDetailBanner> createState() =>
+      _LunarPhaseDetailBannerState();
 }
 
-class _FullMoonDetailBannerState extends State<_FullMoonDetailBanner>
+class _LunarPhaseDetailBannerState extends State<_LunarPhaseDetailBanner>
     with SingleTickerProviderStateMixin {
   late final AnimationController _pulse;
 
@@ -309,7 +406,7 @@ class _FullMoonDetailBannerState extends State<_FullMoonDetailBanner>
   }
 
   @override
-  void didUpdateWidget(covariant _FullMoonDetailBanner oldWidget) {
+  void didUpdateWidget(covariant _LunarPhaseDetailBanner oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.reduceMotion && _pulse.isAnimating) {
       _pulse.stop();
@@ -328,14 +425,14 @@ class _FullMoonDetailBannerState extends State<_FullMoonDetailBanner>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    const gold = Color(0xFFFBBF24);
+    final accent = widget.accent;
     return RepaintBoundary(
       child: AnimatedBuilder(
         animation: _pulse,
         builder: (context, child) {
           final alpha = (24 + 28 * _pulse.value).round();
           return Container(
-            key: const Key('full_moon_detail_card'),
+            key: widget.cardKey,
             padding: const EdgeInsetsDirectional.symmetric(
               horizontal: 12,
               vertical: 10,
@@ -346,11 +443,11 @@ class _FullMoonDetailBannerState extends State<_FullMoonDetailBanner>
                 begin: AlignmentDirectional.centerStart,
                 end: AlignmentDirectional.centerEnd,
                 colors: [
-                  gold.withAlpha(alpha),
+                  accent.withAlpha(alpha),
                   const Color(0xFF94A3B8).withAlpha(18),
                 ],
               ),
-              border: Border.all(color: gold.withAlpha(110)),
+              border: Border.all(color: accent.withAlpha(110)),
             ),
             child: Row(
               children: [
@@ -358,11 +455,7 @@ class _FullMoonDetailBannerState extends State<_FullMoonDetailBanner>
                   scale: widget.reduceMotion
                       ? 1.0
                       : (0.94 + 0.12 * _pulse.value),
-                  child: const Icon(
-                    Icons.brightness_3_rounded,
-                    size: 20,
-                    color: gold,
-                  ),
+                  child: Icon(widget.icon, size: 20, color: accent),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -372,7 +465,7 @@ class _FullMoonDetailBannerState extends State<_FullMoonDetailBanner>
                       Text(
                         widget.title,
                         style: theme.textTheme.labelLarge?.copyWith(
-                          color: gold,
+                          color: accent,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

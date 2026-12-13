@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/motion_cubit.dart';
 import '../../../../core/theme/theme_cubit.dart';
+import '../../../auth/domain/auth_user.dart';
 import '../../../calendar/presentation/bloc/sky_cubit.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../domain/repositories/settings_repository.dart';
@@ -18,6 +19,9 @@ class SettingsCubit extends Cubit<SettingsState> {
     required ThemeCubit themeCubit,
     required MotionCubit motionCubit,
     required SkyCubit skyCubit,
+    AuthUser? initialAuthUser,
+    Stream<AuthUser?>? authChanges,
+    this.onSpecialDayAlertsChanged,
     this.statusAutoHideDuration = const Duration(seconds: 4),
   }) : _repo = repository,
        _themes = themeCubit,
@@ -28,14 +32,33 @@ class SettingsCubit extends Cubit<SettingsState> {
            settings: repository.loadLocal(),
            cachedEntryCount: repository.cachedEntryCount,
          ),
-       );
+       ) {
+    _sky.setLocationConfig(
+      isManual: current.locationMode == SkyLocationMode.manualCity,
+      manualCity: current.manualCity,
+    );
+    if (initialAuthUser != null && !initialAuthUser.isGuest) {
+      unawaited(syncAuthUser(uid: initialAuthUser.uid, isGuest: false));
+    }
+    if (authChanges != null) {
+      _authSub = authChanges.listen((user) {
+        if (user == null) {
+          syncAuthUser(uid: null, isGuest: true);
+        } else {
+          syncAuthUser(uid: user.uid, isGuest: user.isGuest);
+        }
+      });
+    }
+  }
 
   final SettingsRepository _repo;
   final ThemeCubit _themes;
   final MotionCubit _motion;
   final SkyCubit _sky;
+  final Future<void> Function(bool enabled)? onSpecialDayAlertsChanged;
   final Duration statusAutoHideDuration;
 
+  StreamSubscription<AuthUser?>? _authSub;
   String? _activeUid;
   bool _isGuest = true;
   Timer? _statusTimer;
@@ -93,7 +116,9 @@ class SettingsCubit extends Cubit<SettingsState> {
     _emitWithAutoClear(state.copyWith(isSyncing: true));
     final merged = await _repo.loadForUser(uid: uid, isGuest: false);
     if (isClosed) return;
-    await _applySideEffects(current, merged);
+    await _applySideEffects(current, merged, forceThemeSync: true);
+    await _sky.setAuthContext(uid: uid, isGuest: false);
+    if (isClosed) return;
     _emitWithAutoClear(
       state.copyWith(
         settings: merged,
@@ -137,11 +162,25 @@ class SettingsCubit extends Cubit<SettingsState> {
     );
   }
 
-  Future<void> _applySideEffects(AppSettings prev, AppSettings next) async {
-    if (prev.reduceMotion != next.reduceMotion) {
+  Future<void> _applySideEffects(
+    AppSettings prev,
+    AppSettings next, {
+    bool forceThemeSync = false,
+  }) async {
+    _sky.setLocationConfig(
+      isManual: next.locationMode == SkyLocationMode.manualCity,
+      manualCity: next.manualCity,
+    );
+    if (prev.reduceMotion != next.reduceMotion || forceThemeSync) {
       await _motion.setReduceMotion(next.reduceMotion);
     }
-    if (prev.themeModePref != next.themeModePref) {
+    if (prev.specialDayAlerts != next.specialDayAlerts || forceThemeSync) {
+      final cb = onSpecialDayAlertsChanged;
+      if (cb != null) {
+        unawaited(cb(next.specialDayAlerts));
+      }
+    }
+    if (prev.themeModePref != next.themeModePref || forceThemeSync) {
       switch (next.themeModePref) {
         case AppThemePreference.autoDaylight:
           await _sky.setAutoSolarTheme(true);
@@ -223,6 +262,7 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   @override
   Future<void> close() {
+    _authSub?.cancel();
     _statusTimer?.cancel();
     return super.close();
   }

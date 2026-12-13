@@ -28,4 +28,29 @@ abstract final class DateClipboardFormatter {
     final fixedHeader = fixedDateLabel ?? '13-Months Calendar Date';
     return '$actualHeader -> $gregLabel\n\n$fixedHeader -> $cotsLabel';
   }
+
+  /// Formats a clean dual-calendar summary snippet for sharing trackers across
+  /// SMS, WhatsApp, email, or system share sheets.
+  static String formatTrackerShareCard({
+    required String header,
+    required String title,
+    required String categoryLabel,
+    required String statusLabel,
+    required DateTime deadlineGregorian,
+    required CotsworthDate deadlineCotsworth,
+    String? formattedGregorian,
+    String? formattedCotsworth,
+    String notes = '',
+  }) {
+    final dualDate = formatCopyBoth(
+      gregorian: deadlineGregorian,
+      cotsworth: deadlineCotsworth,
+      formattedGregorian: formattedGregorian,
+      formattedCotsworth: formattedCotsworth,
+    );
+    final notesLine = notes.trim().isNotEmpty
+        ? '\n\nNotes: ${notes.trim()}'
+        : '';
+    return '$header — $title\n[$categoryLabel · $statusLabel]\n\n$dualDate$notesLine';
+  }
 }

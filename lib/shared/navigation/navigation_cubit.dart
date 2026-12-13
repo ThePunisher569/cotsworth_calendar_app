@@ -4,7 +4,8 @@ enum AppDestination {
   home(0, 'Home', 'Home'),
   convert(1, 'Convert', 'Convert'),
   yearView(2, 'Year View', 'Year View'),
-  settings(3, 'Settings', 'Settings');
+  trackers(3, 'Trackers', 'Trackers'),
+  settings(4, 'Settings', 'Settings');
 
   const AppDestination(this.tabIndex, this.label, this.tooltip);
   final int tabIndex;

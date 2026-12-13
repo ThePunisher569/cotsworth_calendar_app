@@ -332,4 +332,78 @@ void main() {
       expect(solDays.last.gregorian, equals(DateTime(2026, 7, 15)));
     });
   });
+
+  group('Time Period / Duration Breakdown', () {
+    test(
+      'exact common year yields 13 Cotsworth months + 1 Year Day = 365 days',
+      () {
+        final res = CotsworthConverter.calculatePeriodDuration(
+          DateTime(2026, 1, 1),
+          DateTime(2027, 1, 1),
+        );
+        expect(res.totalDays, equals(365));
+        expect(res.isReversed, isFalse);
+        expect(res.gregorianYears, equals(1));
+        expect(res.gregorianMonths, equals(0));
+        expect(res.gregorianDays, equals(0));
+        expect(res.cotsworthMonths, equals(13));
+        expect(res.cotsworthWeeks, equals(0));
+        expect(res.cotsworthRemainingDays, equals(0));
+        expect(res.leapDayCount, equals(0));
+        expect(res.yearDayCount, equals(1));
+        expect(res.intercalaryDayCount, equals(1));
+      },
+    );
+
+    test('exact leap year yields 13 Cotsworth months + 1 Leap Day + 1 Year Day = 366 days', () {
+      final res = CotsworthConverter.calculatePeriodDuration(
+        DateTime(2024, 1, 1),
+        DateTime(2025, 1, 1),
+      );
+      expect(res.totalDays, equals(366));
+      expect(res.gregorianYears, equals(1));
+      expect(res.cotsworthMonths, equals(13));
+      expect(res.cotsworthWeeks, equals(0));
+      expect(res.cotsworthRemainingDays, equals(0));
+      expect(res.leapDayCount, equals(1));
+      expect(res.yearDayCount, equals(1));
+    });
+
+    test(
+      'handles arbitrary ranges and preserves 28/7/intercalary invariant',
+      () {
+        final res = CotsworthConverter.calculatePeriodDuration(
+          DateTime(2024, 6, 15),
+          DateTime(2026, 11, 29),
+        );
+        final reconstructed =
+            res.cotsworthMonths * 28 +
+            res.cotsworthWeeks * 7 +
+            res.cotsworthRemainingDays +
+            res.intercalaryDayCount;
+        expect(reconstructed, equals(res.totalDays));
+        expect(
+          res.intercalaryDayCount,
+          equals(3),
+        ); // Leap Day 24, Year Day 24, Year Day 25
+      },
+    );
+
+    test('reversed start/end dates mark isReversed true and return identical counts', () {
+      final forward = CotsworthConverter.calculatePeriodDuration(
+        DateTime(2026, 1, 1),
+        DateTime(2026, 1, 29),
+      );
+      final backward = CotsworthConverter.calculatePeriodDuration(
+        DateTime(2026, 1, 29),
+        DateTime(2026, 1, 1),
+      );
+      expect(forward.cotsworthMonths, equals(1));
+      expect(forward.cotsworthWeeks, equals(0));
+      expect(forward.cotsworthRemainingDays, equals(0));
+      expect(backward.isReversed, isTrue);
+      expect(backward.totalDays, equals(forward.totalDays));
+      expect(backward.cotsworthMonths, equals(forward.cotsworthMonths));
+    });
+  });
 }

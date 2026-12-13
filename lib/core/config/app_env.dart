@@ -70,6 +70,7 @@ abstract final class AppEnv {
   static const appCheckWindowsDebugToken = String.fromEnvironment(
     'APP_CHECK_WINDOWS_DEBUG_TOKEN',
   );
+  static const firebaseVapidKey = String.fromEnvironment('FIREBASE_VAPID_KEY');
 
   // ─── App / Backend Runtime Controls ──────────────────────────────
   static const appPublicBaseUrl = String.fromEnvironment(

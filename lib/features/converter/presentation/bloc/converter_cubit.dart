@@ -9,18 +9,93 @@ import 'converter_state.dart';
 class ConverterCubit extends Cubit<ConverterState> {
   ConverterCubit(this._historyRepo, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now,
-      super(
-        ConverterState(
-          cotsworthYear: (clock ?? DateTime.now)().year,
-          cotsworthMonth: CotsworthMonth.january,
-          history: _historyRepo.loadHistory(),
-        ),
-      );
+      super(_initialState(_historyRepo, clock ?? DateTime.now));
+
+  static ConverterState _initialState(
+    ConverterHistoryRepository historyRepo,
+    DateTime Function() clock,
+  ) {
+    final today = clock();
+    final start = DateTime(today.year, 1, 1);
+    return ConverterState(
+      cotsworthYear: today.year,
+      cotsworthMonth: CotsworthMonth.january,
+      history: historyRepo.loadHistory(),
+      periodStartInput: _formatIsoStatic(start),
+      periodEndInput: _formatIsoStatic(today),
+      periodResult: CotsworthConverter.calculatePeriodDuration(start, today),
+    );
+  }
 
   final ConverterHistoryRepository _historyRepo;
   final DateTime Function() _clock;
 
   DateTime now() => _clock();
+
+  void setToolMode(ConverterToolMode mode) {
+    emit(state.copyWith(toolMode: mode));
+    if (mode == ConverterToolMode.timePeriod) {
+      _recomputePeriod();
+    }
+  }
+
+  void setPeriodStart(String value) {
+    emit(state.copyWith(periodStartInput: value, clearPeriodError: true));
+    _recomputePeriod();
+  }
+
+  void setPeriodEnd(String value) {
+    emit(state.copyWith(periodEndInput: value, clearPeriodError: true));
+    _recomputePeriod();
+  }
+
+  void setPeriodDates({DateTime? start, DateTime? end}) {
+    emit(
+      state.copyWith(
+        periodStartInput: start != null ? _formatIso(start) : null,
+        periodEndInput: end != null ? _formatIso(end) : null,
+        clearPeriodError: true,
+      ),
+    );
+    _recomputePeriod();
+  }
+
+  void swapPeriodDates() {
+    final prevStart = state.periodStartInput;
+    final prevEnd = state.periodEndInput;
+    emit(
+      state.copyWith(
+        periodStartInput: prevEnd,
+        periodEndInput: prevStart,
+        clearPeriodError: true,
+      ),
+    );
+    _recomputePeriod();
+  }
+
+  void _recomputePeriod() {
+    final startRes = _parseIsoDate(state.periodStartInput);
+    if (startRes.error != null) {
+      emit(
+        state.copyWith(periodError: startRes.error, clearPeriodResult: true),
+      );
+      return;
+    }
+    final endRes = _parseIsoDate(state.periodEndInput);
+    if (endRes.error != null) {
+      emit(state.copyWith(periodError: endRes.error, clearPeriodResult: true));
+      return;
+    }
+    final s = startRes.date;
+    final e = endRes.date;
+    if (s == null || e == null) return;
+    emit(
+      state.copyWith(
+        periodResult: CotsworthConverter.calculatePeriodDuration(s, e),
+        clearPeriodError: true,
+      ),
+    );
+  }
 
   void setDirection(ConversionDirection dir) {
     emit(state.copyWith(direction: dir, clearResult: true, clearError: true));
@@ -178,10 +253,38 @@ class ConverterCubit extends Cubit<ConverterState> {
     emit(state.copyWith(history: const []));
   }
 
-  String _formatIso(DateTime d) {
+  static String _formatIsoStatic(DateTime d) {
     return '${d.year.toString().padLeft(4, '0')}-'
         '${d.month.toString().padLeft(2, '0')}-'
         '${d.day.toString().padLeft(2, '0')}';
+  }
+
+  String _formatIso(DateTime d) => _formatIsoStatic(d);
+
+  ({DateTime? date, String? error}) _parseIsoDate(String input) {
+    final trimmed = input.trim();
+    if (trimmed.isEmpty) return (date: null, error: null);
+    final match = RegExp(r'^(\d{4})-(\d{1,2})-(\d{1,2})$').firstMatch(trimmed);
+    if (match == null) {
+      if (trimmed.length >= 10) {
+        return (date: null, error: 'Use YYYY-MM-DD format (e.g., 2026-06-18).');
+      }
+      return (date: null, error: null);
+    }
+    final y = int.parse(match.group(1)!);
+    final m = int.parse(match.group(2)!);
+    final d = int.parse(match.group(3)!);
+    if (y < 1 || y > 9999 || m < 1 || m > 12 || d < 1 || d > 31) {
+      return (date: null, error: 'Invalid date values.');
+    }
+    final date = DateTime(y, m, d);
+    if (date.year != y || date.month != m || date.day != d) {
+      return (
+        date: null,
+        error: 'Invalid calendar date (e.g. Feb 29 in a non-leap year).',
+      );
+    }
+    return (date: date, error: null);
   }
 
   void _recordHistory(
@@ -201,38 +304,13 @@ class ConverterCubit extends Cubit<ConverterState> {
   }
 
   void _tryConvertGregorian(String input) {
-    final trimmed = input.trim();
-    if (trimmed.isEmpty) return;
-
-    final match = RegExp(r'^(\d{4})-(\d{1,2})-(\d{1,2})$').firstMatch(trimmed);
-    if (match == null) {
-      if (trimmed.length >= 10) {
-        emit(
-          state.copyWith(error: 'Use YYYY-MM-DD format (e.g., 2026-06-18).'),
-        );
-      }
+    final parsed = _parseIsoDate(input);
+    if (parsed.error != null) {
+      emit(state.copyWith(error: parsed.error));
       return;
     }
-
-    final y = int.parse(match.group(1)!);
-    final m = int.parse(match.group(2)!);
-    final d = int.parse(match.group(3)!);
-
-    if (y < 1 || y > 9999 || m < 1 || m > 12 || d < 1 || d > 31) {
-      emit(state.copyWith(error: 'Invalid date values.'));
-      return;
-    }
-
-    final date = DateTime(y, m, d);
-    if (date.year != y || date.month != m || date.day != d) {
-      emit(
-        state.copyWith(
-          error: 'Invalid calendar date (e.g. Feb 29 in a non-leap year).',
-        ),
-      );
-      return;
-    }
-
+    final date = parsed.date;
+    if (date == null) return;
     final cotsworth = CotsworthConverter.fromGregorian(date);
     _recordHistory((cotsworth: cotsworth, gregorian: date));
   }

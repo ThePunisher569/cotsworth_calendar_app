@@ -87,6 +87,7 @@ class IntercalaryBanner extends StatelessWidget {
     required bool isSelected,
   }) {
     final theme = Theme.of(context);
+    final settings = SettingsCubit.of(context);
     final accent = AppTheme.intercalaryAccent(context);
     final isRtl = Directionality.of(context) == TextDirection.rtl;
 
@@ -105,11 +106,28 @@ class IntercalaryBanner extends StatelessWidget {
             padding: const EdgeInsetsDirectional.all(14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              color: isSelected
+              gradient: settings.celebrateIntercalaryDays
+                  ? LinearGradient(
+                      begin: AlignmentDirectional.topStart,
+                      end: AlignmentDirectional.bottomEnd,
+                      colors: [
+                        accent.withAlpha(isSelected ? 48 : 26),
+                        AppTheme.solAccent(context)
+                            .withAlpha(isSelected ? 34 : 18),
+                      ],
+                    )
+                  : null,
+              color: settings.celebrateIntercalaryDays
+                  ? null
+                  : isSelected
                   ? accent.withAlpha(32)
                   : theme.colorScheme.surfaceContainer,
               border: Border.all(
-                color: isSelected ? accent : theme.colorScheme.outlineVariant,
+                color: isSelected
+                    ? accent
+                    : settings.celebrateIntercalaryDays
+                    ? accent.withAlpha(110)
+                    : theme.colorScheme.outlineVariant,
                 width: isSelected ? 1.5 : 1,
               ),
             ),

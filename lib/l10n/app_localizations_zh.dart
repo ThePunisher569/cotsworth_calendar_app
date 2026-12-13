@@ -1243,4 +1243,360 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get platformDownloadLinux => 'Linux (x64 GTK 包)';
+
+  @override
+  String locationManualToast(String location) {
+    return '您当前的位置是 $location。请开启精确定位以查看所在地区的实时天文更新。';
+  }
+
+  @override
+  String get locationUseGpsAction => '使用 GPS';
+
+  @override
+  String get locationDeniedToast => '定位权限被拒绝。点击重试以授权或继续使用手动城市。';
+
+  @override
+  String get locationRetryAction => '重试';
+
+  @override
+  String get locationDeniedForeverToast => '定位权限已被永久拒绝。请打开应用设置开启定位权限。';
+
+  @override
+  String get locationOpenSettingsAction => '打开设置';
+
+  @override
+  String get locationServiceDisabledToast =>
+      '定位服务 (GPS) 已关闭。请开启 GPS 以获取实时天象更新。';
+
+  @override
+  String get locationEnableGpsAction => '开启 GPS';
+
+  @override
+  String get locationClearedToast => '已清除保存的位置。';
+
+  @override
+  String get locationWebPermissionTitle => '开启浏览器定位权限';
+
+  @override
+  String get locationWebPermissionBody =>
+      '您的浏览器已阻止定位访问。请点击地址栏的锁形或设置图标，将位置权限设为“允许”，然后再次点击同步 GPS。';
+
+  @override
+  String get locationSavedCardTitle => '已保存的位置';
+
+  @override
+  String get locationNotSavedHint => '尚无保存的位置。请在设置中同步 GPS 或选择城市。';
+
+  @override
+  String get locationSourceGpsBadge => 'GPS';
+
+  @override
+  String get locationSourceManualBadge => '手动';
+
+  @override
+  String get locationSyncGpsButton => '同步 GPS';
+
+  @override
+  String get locationClearButton => '清除';
+
+  @override
+  String get settingsSyncLocationButton => '同步 / 开启定位';
+
+  @override
+  String get newMoonBadge => '新月 · 朔日';
+
+  @override
+  String newMoonHighlightSubtitle(String percent) {
+    return '极暗月相 ($percent% 照度) — 开启新一轮月相周期。';
+  }
+
+  @override
+  String get specialNewMoonEyebrow => '天文新月 · 朔日';
+
+  @override
+  String get specialNewMoonHeadline => '月相周期起点';
+
+  @override
+  String specialNewMoonDescription(String percent) {
+    return '新月时月球运行至地球与太阳之间（照度 $percent%），标志着 29.5 天朔望周期的全新开始。';
+  }
+
+  @override
+  String moonriseAt(String time) {
+    return '月出 $time';
+  }
+
+  @override
+  String moonsetAt(String time) {
+    return '月落 $time';
+  }
+
+  @override
+  String get lunarRiseSetLabel => '月出与月落';
+
+  @override
+  String get converterModeDate => '日期转换';
+
+  @override
+  String get converterModePeriod => '时间跨度';
+
+  @override
+  String get periodStartDateLabel => '开始日期 (YYYY-MM-DD)';
+
+  @override
+  String get periodEndDateLabel => '结束日期 (YYYY-MM-DD)';
+
+  @override
+  String get periodPickStart => '选择开始';
+
+  @override
+  String get periodPickEnd => '选择结束';
+
+  @override
+  String get periodResultTitle => '时长明细';
+
+  @override
+  String periodTotalDays(String count) {
+    return '共 $count 天';
+  }
+
+  @override
+  String get periodCotsworthSection => '科茨沃斯固定历周期';
+
+  @override
+  String get periodGregorianSection => '公历等效时长';
+
+  @override
+  String get periodMonths28Label => '月 (28天)';
+
+  @override
+  String get periodWeeks7Label => '周 (7天)';
+
+  @override
+  String get periodDaysLabel => '天';
+
+  @override
+  String get periodIntercalaryLabel => '置闰/年日';
+
+  @override
+  String get periodYearsLabel => '年';
+
+  @override
+  String get periodCalendarMonthsLabel => '月';
+
+  @override
+  String get periodSwapDatesTooltip => '交换起止日期';
+
+  @override
+  String get periodCopySummary => '复制时长摘要';
+
+  @override
+  String get periodReversedNote => '结束日期早于开始日期 — 显示绝对时长';
+
+  @override
+  String get navTrackers => '追踪器';
+
+  @override
+  String get actionShare => '分享';
+
+  @override
+  String get trackerScreenTitle => '目标、习惯与追踪器';
+
+  @override
+  String get trackerScreenSubtitle => '在每个科茨沃斯月规划 28 天冲刺、里程碑、耗时记录与自定义事件。';
+
+  @override
+  String get trackerNewButton => '新建追踪';
+
+  @override
+  String get trackerEditTitle => '编辑追踪';
+
+  @override
+  String get trackerCreateTitle => '创建追踪';
+
+  @override
+  String get trackerViewWeek => '按周';
+
+  @override
+  String get trackerViewList => '列表';
+
+  @override
+  String get trackerViewTimeline => '时间线';
+
+  @override
+  String get trackerSearchHint => '搜索标题或备注...';
+
+  @override
+  String get trackerAllFilter => '全部';
+
+  @override
+  String get trackerSelectedDayHeader => '所选日期日程';
+
+  @override
+  String get trackerNoItemsTitle => '暂无匹配的追踪项目';
+
+  @override
+  String get trackerNoItemsSubtitle => '创建与 28 天周期同步的目标、习惯、时间块或事件。';
+
+  @override
+  String get trackerSelectPrompt => '选择一个项目查看详情、记录时长或分享';
+
+  @override
+  String get trackerCatGoal => '目标';
+
+  @override
+  String get trackerCatHabit => '习惯';
+
+  @override
+  String get trackerCatTimeEstimate => '耗时估算';
+
+  @override
+  String get trackerCatMilestone => '里程碑';
+
+  @override
+  String get trackerCatSchedule => '日程';
+
+  @override
+  String get trackerCatEvent => '事件';
+
+  @override
+  String get trackerCatCustom => '自定义';
+
+  @override
+  String get trackerCatCycle => '周期';
+
+  @override
+  String get trackerStatusPending => '待处理';
+
+  @override
+  String get trackerStatusInProgress => '进行中';
+
+  @override
+  String get trackerStatusCompleted => '已完成';
+
+  @override
+  String get trackerStatusOverdue => '已逾期';
+
+  @override
+  String get trackerTitleFieldLabel => '标题';
+
+  @override
+  String get trackerNotesFieldLabel => '备注与详情';
+
+  @override
+  String get trackerCategoryLabel => '分类';
+
+  @override
+  String get trackerCustomTagLabel => '自定义标签（如：学习、健身）';
+
+  @override
+  String get trackerStatusLabel => '状态';
+
+  @override
+  String get trackerStartDateLabel => '开始日期';
+
+  @override
+  String get trackerDeadlineLabel => '目标截止日期';
+
+  @override
+  String get trackerEstMinutesLabel => '预计时长（分钟）';
+
+  @override
+  String trackerLoggedProgress(String logged, String est) {
+    return '已记录 $logged 分钟 / 预计 $est 分钟';
+  }
+
+  @override
+  String trackerWeekBanner(String week, String range) {
+    return '第 $week 周 · 第 $range 天';
+  }
+
+  @override
+  String get trackerMarkComplete => '标记完成';
+
+  @override
+  String get trackerReopenAction => '重新打开';
+
+  @override
+  String get trackerLog15m => '+15m';
+
+  @override
+  String get trackerLog30m => '+30m';
+
+  @override
+  String get trackerLog1h => '+1h';
+
+  @override
+  String get trackerAnalyticsButton => '统计分析';
+
+  @override
+  String get trackerDeleteConfirm => '确定删除该追踪项目？';
+
+  @override
+  String get trackerShareHeader => '科茨沃斯追踪记录';
+
+  @override
+  String get settingsNotificationsEnableBtn => '开启通知提醒';
+
+  @override
+  String get settingsNotificationsEnabledSnack => '已开启月出、追踪截止与年日提醒。';
+
+  @override
+  String get settingsNotificationsDeniedSnack => '通知权限被拒绝。请在系统或浏览器设置中开启。';
+
+  @override
+  String get moonriseAlertTitle => '即将月出';
+
+  @override
+  String get trackerDeadlineAlertTitle => '追踪提醒';
+
+  @override
+  String get analyticsTitle => '效率与数据分析';
+
+  @override
+  String get analyticsSubtitle => '完成率 KPI、分类分布、4 周节奏及预估与实际耗时对比。';
+
+  @override
+  String get analyticsExportPdf => '导出 PDF';
+
+  @override
+  String get analyticsPdfReady => '已生成数据分析 PDF 报告';
+
+  @override
+  String get analyticsKpiTotal => '总计';
+
+  @override
+  String get analyticsKpiCompletion => '完成率';
+
+  @override
+  String get analyticsKpiOverdue => '已逾期';
+
+  @override
+  String get analyticsKpiAccuracy => '预估准确率';
+
+  @override
+  String get analyticsCategoryChart => '按分类占比';
+
+  @override
+  String get analyticsWeeklyChart => '每 7 天周期项目数';
+
+  @override
+  String get analyticsEffortChart => '预计与实际分钟对比';
+
+  @override
+  String get analyticsNoChartData => '添加追踪项目即可查看可视化图表与投入分析。';
+
+  @override
+  String get analyticsSortDeadline => '排序：截止时间';
+
+  @override
+  String get analyticsSortPriority => '排序：优先级';
+
+  @override
+  String get analyticsSortUpdated => '排序：最近更新';
+
+  @override
+  String analyticsWeekShort(String week) {
+    return '第$week周';
+  }
 }

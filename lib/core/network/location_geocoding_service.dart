@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:http/http.dart' as http;
 
@@ -274,5 +275,54 @@ class LocationGeocodingService {
     } catch (_) {
       return offline;
     }
+  }
+
+  /// Finds the nearest known curated city within [maxDistanceKm] using spherical
+  /// distance so GPS coordinates quickly resolve to a readable city label offline.
+  CityLocationOption? nearestCuratedCity(
+    double latitude,
+    double longitude, {
+    double maxDistanceKm = 85.0,
+  }) {
+    CityLocationOption? best;
+    var bestDist = double.infinity;
+    for (final city in _curatedCities) {
+      final dKm = _haversineKm(
+        latitude,
+        longitude,
+        city.latitude,
+        city.longitude,
+      );
+      if (dKm < bestDist && dKm <= maxDistanceKm) {
+        bestDist = dKm;
+        best = city;
+      }
+    }
+    return best;
+  }
+
+  /// Produces a readable display label for resolved GPS coordinates.
+  String reverseGeocodeLabel(double latitude, double longitude) {
+    final near = nearestCuratedCity(latitude, longitude);
+    if (near != null) return near.displayName;
+    return '${latitude.toStringAsFixed(2)}°, ${longitude.toStringAsFixed(2)}°';
+  }
+
+  static double _haversineKm(
+    double lat1,
+    double lon1,
+    double lat2,
+    double lon2,
+  ) {
+    const rKm = 6371.0;
+    final dLat = (lat2 - lat1) * math.pi / 180.0;
+    final dLon = (lon2 - lon1) * math.pi / 180.0;
+    final a =
+        math.sin(dLat / 2) * math.sin(dLat / 2) +
+        math.cos(lat1 * math.pi / 180.0) *
+            math.cos(lat2 * math.pi / 180.0) *
+            math.sin(dLon / 2) *
+            math.sin(dLon / 2);
+    return 2 * rKm * math.atan2(math.sqrt(a), math.sqrt(1 - a));
   }
 }

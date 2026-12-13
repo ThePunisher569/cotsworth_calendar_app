@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/theme_cubit.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cotsworth_logo.dart';
+import '../../../../shared/widgets/launcher_brand_logo.dart';
 import '../../../../shared/widgets/smooth_page_transitions.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
@@ -118,9 +119,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 const Center(
-                                  child: CotsworthLogo(
-                                    size: 60,
-                                    animate: false,
+                                  child: LauncherBrandLogo(
+                                    key: Key('register_brand_logo'),
+                                    size: 76,
+                                    animate: true,
                                   ),
                                 ),
                                 const SizedBox(height: 16),

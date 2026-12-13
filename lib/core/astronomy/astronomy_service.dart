@@ -109,6 +109,113 @@ abstract final class AstronomyService {
     return todayIllum >= prevIllum && todayIllum > nextIllum;
   }
 
+  /// Returns `true` when the Gregorian calendar day containing [dateUtc]
+  /// corresponds to the astronomical New Moon (Amavasya) lowest illumination
+  /// day within its lunar cycle.
+  static bool isNewMoonDay(DateTime dateUtc) {
+    final dayNoon = DateTime.utc(dateUtc.year, dateUtc.month, dateUtc.day, 12);
+    final todayIllum = moon.getMoonIllumination(dayNoon).fraction * 100.0;
+    if (todayIllum > 3.5) return false;
+    final prevIllum =
+        moon
+            .getMoonIllumination(dayNoon.subtract(const Duration(days: 1)))
+            .fraction *
+        100.0;
+    final nextIllum =
+        moon
+            .getMoonIllumination(dayNoon.add(const Duration(days: 1)))
+            .fraction *
+        100.0;
+    return todayIllum <= prevIllum && todayIllum < nextIllum;
+  }
+
+  static const double _moonHorizonDeg = -0.3;
+
+  /// Scans UTC [dateUtc]'s 24-hour span in 15-minute steps with linear
+  /// interpolation to compute topocentric moonrise and moonset times.
+  static ({DateTime? moonriseUtc, DateTime? moonsetUtc}) moonRiseSetForDay(
+    DateTime dateUtc, {
+    required double latitude,
+    required double longitude,
+  }) {
+    final dayStart = DateTime.utc(dateUtc.year, dateUtc.month, dateUtc.day);
+    return _scanHorizonCrossings(
+      startUtc: dayStart,
+      steps: 96,
+      latitude: latitude,
+      longitude: longitude,
+    );
+  }
+
+  /// Finds the next moonrise UTC instant after [fromUtc] within a 28-hour lookahead.
+  static DateTime? nextMoonriseUtc({
+    required DateTime fromUtc,
+    required double latitude,
+    required double longitude,
+  }) {
+    return _scanHorizonCrossings(
+      startUtc: fromUtc.toUtc(),
+      steps: 112,
+      latitude: latitude,
+      longitude: longitude,
+      stopOnFirstRise: true,
+    ).moonriseUtc;
+  }
+
+  static ({DateTime? moonriseUtc, DateTime? moonsetUtc}) _scanHorizonCrossings({
+    required DateTime startUtc,
+    required int steps,
+    required double latitude,
+    required double longitude,
+    bool stopOnFirstRise = false,
+  }) {
+    final safeLat = latitude.clamp(-89.9, 89.9);
+    final safeLon = longitude.clamp(-180.0, 180.0);
+    const step = Duration(minutes: 15);
+
+    var prevTime = startUtc;
+    var prevAlt = moon.getMoonPosition(prevTime, safeLat, safeLon).altitude;
+    DateTime? rise;
+    DateTime? set;
+
+    for (var i = 1; i <= steps; i++) {
+      final currTime = startUtc.add(step * i);
+      final currAlt = moon.getMoonPosition(currTime, safeLat, safeLon).altitude;
+
+      if (rise == null &&
+          prevAlt <= _moonHorizonDeg &&
+          currAlt > _moonHorizonDeg) {
+        final denom = currAlt - prevAlt;
+        final frac = denom.abs() < 1e-6
+            ? 0.5
+            : ((_moonHorizonDeg - prevAlt) / denom).clamp(0.0, 1.0);
+        rise = prevTime.add(
+          Duration(milliseconds: (frac * step.inMilliseconds).round()),
+        );
+        if (stopOnFirstRise) {
+          return (moonriseUtc: rise, moonsetUtc: set);
+        }
+      }
+
+      if (set == null &&
+          prevAlt >= _moonHorizonDeg &&
+          currAlt < _moonHorizonDeg) {
+        final denom = prevAlt - currAlt;
+        final frac = denom.abs() < 1e-6
+            ? 0.5
+            : ((prevAlt - _moonHorizonDeg) / denom).clamp(0.0, 1.0);
+        set = prevTime.add(
+          Duration(milliseconds: (frac * step.inMilliseconds).round()),
+        );
+      }
+
+      prevTime = currTime;
+      prevAlt = currAlt;
+    }
+
+    return (moonriseUtc: rise, moonsetUtc: set);
+  }
+
   static SkyAstronomySnapshot snapshot({
     required DateTime instantUtc,
     required double latitude,

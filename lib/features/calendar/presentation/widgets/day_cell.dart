@@ -10,6 +10,7 @@ import '../../../../core/theme/motion_cubit.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../settings/domain/entities/app_settings.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
+import '../../../tracker/presentation/bloc/tracker_cubit.dart';
 import '../bloc/calendar_bloc.dart';
 import '../bloc/calendar_event.dart';
 
@@ -26,6 +27,7 @@ class DayCell extends StatefulWidget {
     required this.isSelected,
     this.onTap,
     this.onFullMoonTapped,
+    this.onNewMoonTapped,
   });
 
   final RegularCotsworthDate cotsworth;
@@ -34,6 +36,7 @@ class DayCell extends StatefulWidget {
   final bool isSelected;
   final VoidCallback? onTap;
   final VoidCallback? onFullMoonTapped;
+  final VoidCallback? onNewMoonTapped;
 
   @override
   State<DayCell> createState() => _DayCellState();
@@ -74,6 +77,16 @@ class _DayCellState extends State<DayCell> {
     final isFullMoon =
         settings.showIndianFestivalsAndPurnima &&
         AstronomyService.isFullMoonDay(widget.gregorian);
+    final isNewMoon =
+        settings.showIndianFestivalsAndPurnima &&
+        !isFullMoon &&
+        AstronomyService.isNewMoonDay(widget.gregorian);
+    int trackerCount = 0;
+    try {
+      trackerCount = context.select<TrackerCubit, int>(
+        (c) => c.state.countForDate(widget.gregorian),
+      );
+    } catch (_) {}
 
     // Gregorian month transition occurs on the 1st of a Gregorian month.
     final isMonthBoundary =
@@ -87,10 +100,12 @@ class _DayCellState extends State<DayCell> {
     );
     final semanticLabel =
         '$cotsFull. ${l10n.gregorianEquivalentLabel}: $fullGregLabel.'
-        '${isFullMoon ? ' ${l10n.fullMoonBadge}.' : ''}';
+        '${isFullMoon ? ' ${l10n.fullMoonBadge}.' : ''}'
+        '${isNewMoon ? ' ${l10n.newMoonBadge}.' : ''}';
 
     final todayColor = AppTheme.todayAccent(context);
     const purnimaColor = Color(0xFFFBBF24);
+    const newMoonColor = Color(0xFF818CF8);
 
     final Color tileBg;
     final Color numberColor;
@@ -108,6 +123,12 @@ class _DayCellState extends State<DayCell> {
       gregColor = theme.colorScheme.onSurfaceVariant;
     } else if (isFullMoon && !widget.isToday) {
       tileBg = purnimaColor.withAlpha(22);
+      numberColor = isSol
+          ? AppTheme.solAccent(context)
+          : theme.colorScheme.onSurface;
+      gregColor = theme.colorScheme.onSurfaceVariant.withAlpha(210);
+    } else if (isNewMoon && !widget.isToday) {
+      tileBg = newMoonColor.withAlpha(20);
       numberColor = isSol
           ? AppTheme.solAccent(context)
           : theme.colorScheme.onSurface;
@@ -155,6 +176,8 @@ class _DayCellState extends State<DayCell> {
                 );
                 if (isFullMoon && widget.onFullMoonTapped != null) {
                   widget.onFullMoonTapped!();
+                } else if (isNewMoon && widget.onNewMoonTapped != null) {
+                  widget.onNewMoonTapped!();
                 } else {
                   widget.onTap?.call();
                 }
@@ -172,14 +195,24 @@ class _DayCellState extends State<DayCell> {
                           color: purnimaColor.withAlpha(115),
                           width: 1.1,
                         )
+                      : isNewMoon && !widget.isToday
+                      ? Border.all(
+                          color: newMoonColor.withAlpha(115),
+                          width: 1.1,
+                        )
                       : null,
                 ),
                 child: Stack(
                   alignment: AlignmentDirectional.center,
                   children: [
-                    if (isFullMoon)
+                    if (isFullMoon || isNewMoon)
                       Positioned.fill(
-                        child: _FullMoonCellGlow(reduceMotion: reduceMotion),
+                        child: _LunarCellGlow(
+                          reduceMotion: reduceMotion,
+                          color: isFullMoon
+                              ? const Color(0xFFFDE68A)
+                              : newMoonColor,
+                        ),
                       ),
                     Padding(
                       padding: EdgeInsetsDirectional.symmetric(
@@ -200,10 +233,39 @@ class _DayCellState extends State<DayCell> {
                                 child: Icon(
                                   Icons.circle,
                                   key: const Key('full_moon_cell_badge'),
-                                  size: 5,
+                                  size: 6,
                                   color: widget.isToday
                                       ? Colors.white
                                       : purnimaColor,
+                                ),
+                              )
+                            else if (isNewMoon)
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  bottom: 1,
+                                ),
+                                child: Icon(
+                                  Icons.dark_mode_rounded,
+                                  key: const Key('new_moon_cell_badge'),
+                                  size: 8,
+                                  color: widget.isToday
+                                      ? Colors.white
+                                      : newMoonColor,
+                                ),
+                              )
+                            else if (trackerCount > 0)
+                              Container(
+                                key: const Key('tracker_cell_dot'),
+                                width: 5,
+                                height: 5,
+                                margin: const EdgeInsetsDirectional.only(
+                                  bottom: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: widget.isToday
+                                      ? Colors.white
+                                      : theme.colorScheme.primary,
                                 ),
                               )
                             else if (isMonthBoundary)
@@ -282,16 +344,17 @@ class _DayCellState extends State<DayCell> {
   }
 }
 
-class _FullMoonCellGlow extends StatefulWidget {
-  const _FullMoonCellGlow({required this.reduceMotion});
+class _LunarCellGlow extends StatefulWidget {
+  const _LunarCellGlow({required this.reduceMotion, required this.color});
 
   final bool reduceMotion;
+  final Color color;
 
   @override
-  State<_FullMoonCellGlow> createState() => _FullMoonCellGlowState();
+  State<_LunarCellGlow> createState() => _LunarCellGlowState();
 }
 
-class _FullMoonCellGlowState extends State<_FullMoonCellGlow>
+class _LunarCellGlowState extends State<_LunarCellGlow>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
@@ -310,7 +373,7 @@ class _FullMoonCellGlowState extends State<_FullMoonCellGlow>
   }
 
   @override
-  void didUpdateWidget(covariant _FullMoonCellGlow oldWidget) {
+  void didUpdateWidget(covariant _LunarCellGlow oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.reduceMotion && _controller.isAnimating) {
       _controller.stop();
@@ -337,10 +400,7 @@ class _FullMoonCellGlowState extends State<_FullMoonCellGlow>
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               gradient: RadialGradient(
-                colors: [
-                  const Color(0xFFFDE68A).withAlpha(alpha),
-                  Colors.transparent,
-                ],
+                colors: [widget.color.withAlpha(alpha), Colors.transparent],
                 radius: 0.85,
               ),
             ),

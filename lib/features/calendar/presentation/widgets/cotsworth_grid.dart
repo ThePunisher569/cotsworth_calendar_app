@@ -23,11 +23,18 @@ import 'day_cell.dart';
 /// Memoizes the 28 paired month days by `(year, month)` and wraps the grid
 /// in a [RepaintBoundary] so nearby animations never invalidate day tiles.
 class CotsworthGrid extends StatefulWidget {
-  const CotsworthGrid({super.key, this.onDayTapped, this.onFullMoonTapped});
+  const CotsworthGrid({
+    super.key,
+    this.onDayTapped,
+    this.onFullMoonTapped,
+    this.onNewMoonTapped,
+  });
 
   final VoidCallback? onDayTapped;
   final void Function(RegularCotsworthDate date, DateTime gregorian)?
   onFullMoonTapped;
+  final void Function(RegularCotsworthDate date, DateTime gregorian)?
+  onNewMoonTapped;
 
   @override
   State<CotsworthGrid> createState() => _CotsworthGridState();
@@ -136,6 +143,12 @@ class _CotsworthGridState extends State<CotsworthGrid> {
                         onFullMoonTapped: widget.onFullMoonTapped == null
                             ? null
                             : () => widget.onFullMoonTapped!(
+                                entry.cotsworth,
+                                entry.gregorian,
+                              ),
+                        onNewMoonTapped: widget.onNewMoonTapped == null
+                            ? null
+                            : () => widget.onNewMoonTapped!(
                                 entry.cotsworth,
                                 entry.gregorian,
                               ),

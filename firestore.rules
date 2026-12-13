@@ -10,7 +10,7 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid;
     }
 
-    function isValidUserPayload(uid) {
+    function isValidUserRoot(uid) {
       let data = request.resource.data;
       return data.keys().hasOnly([
           'uid',
@@ -31,14 +31,76 @@ service cloud.firestore {
           data.calendarSystem == 'cotsworth_13x28');
     }
 
-    // Per-user private profile & calendar records
+    function isValidLocationDoc() {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'label',
+          'latitude',
+          'longitude',
+          'source',
+          'updatedAtUtc',
+          'updatedAt'
+        ]) &&
+        data.label is string && data.label.size() > 0 && data.label.size() <= 160 &&
+        data.latitude is number && data.latitude >= -90 && data.latitude <= 90 &&
+        data.longitude is number && data.longitude >= -180 && data.longitude <= 180 &&
+        data.source in ['gps', 'manual'];
+    }
+
+    function isValidTrackerDoc(trackerId) {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'id',
+          'title',
+          'notes',
+          'category',
+          'status',
+          'startDateUtc',
+          'deadlineUtc',
+          'estimatedMinutes',
+          'loggedMinutes',
+          'customCategoryLabel',
+          'updatedAtUtc',
+          'updatedAt'
+        ]) &&
+        data.id == trackerId &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 140 &&
+        (!('notes' in data) || data.notes == null ||
+          (data.notes is string && data.notes.size() <= 2000)) &&
+        (!('customCategoryLabel' in data) || data.customCategoryLabel == null ||
+          (data.customCategoryLabel is string && data.customCategoryLabel.size() <= 60)) &&
+        data.category in [
+          'goal', 'habit', 'timeEstimate', 'milestone', 'schedule', 'event', 'custom', 'cycle'
+        ] &&
+        data.status in ['pending', 'inProgress', 'completed', 'overdue'] &&
+        (!('estimatedMinutes' in data) || data.estimatedMinutes == null ||
+          (data.estimatedMinutes is int && data.estimatedMinutes >= 0 && data.estimatedMinutes <= 525600)) &&
+        (!('loggedMinutes' in data) || data.loggedMinutes == null ||
+          (data.loggedMinutes is int && data.loggedMinutes >= 0 && data.loggedMinutes <= 525600));
+    }
+
+    // Per-user private profile, settings, location, and custom tracker records
     match /users/{uid} {
       allow read: if isOwner(uid);
-      allow create, update: if isOwner(uid) && isValidUserPayload(uid);
+      allow create, update: if isOwner(uid) && isValidUserRoot(uid);
       allow delete: if isOwner(uid);
 
-      match /{subcollection}/{docId} {
+      match /settings/{docId} {
         allow read, write: if isOwner(uid);
+      }
+
+      match /profile/location {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidLocationDoc();
+      }
+
+      match /profile/{docId} {
+        allow read, write: if isOwner(uid) && docId != 'location';
+      }
+
+      match /trackers/{trackerId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidTrackerDoc(trackerId);
       }
     }
 

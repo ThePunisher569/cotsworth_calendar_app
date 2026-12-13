@@ -1289,4 +1289,371 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get platformDownloadLinux => 'Linux (حزمة GTK x64)';
+
+  @override
+  String locationManualToast(String location) {
+    return 'موقعك الحالي هو $location. يُرجى تفعيل الموقع الدقيق لعرض التحديثات الفلكية الحية في منطقتك.';
+  }
+
+  @override
+  String get locationUseGpsAction => 'استخدام GPS';
+
+  @override
+  String get locationDeniedToast =>
+      'تم رفض إذن الموقع. اضغط إعادة المحاولة للسماح أو استمر بالمدينة اليدوية.';
+
+  @override
+  String get locationRetryAction => 'إعادة المحاولة';
+
+  @override
+  String get locationDeniedForeverToast =>
+      'إذن الموقع مرفوض بشكل دائم. افتح إعدادات التطبيق لتفعيله.';
+
+  @override
+  String get locationOpenSettingsAction => 'فتح الإعدادات';
+
+  @override
+  String get locationServiceDisabledToast =>
+      'خدمات الموقع (GPS) متوقفة. فعّل GPS للحصول على تحديثات السماء الحية.';
+
+  @override
+  String get locationEnableGpsAction => 'تفعيل GPS';
+
+  @override
+  String get locationClearedToast => 'تم مسح الموقع المحفوظ.';
+
+  @override
+  String get locationWebPermissionTitle => 'تفعيل الوصول للموقع في المتصفح';
+
+  @override
+  String get locationWebPermissionBody =>
+      'قام متصفحك بحظر الوصول للموقع. انقر على أيقونة القفل/الإعدادات في شريط العنوان، واضبط الموقع على السماح، ثم أعد مزامنة GPS.';
+
+  @override
+  String get locationSavedCardTitle => 'الموقع المحفوظ';
+
+  @override
+  String get locationNotSavedHint =>
+      'لا يوجد موقع محفوظ بعد. قم بمزامنة GPS أو اختر مدينة من الإعدادات.';
+
+  @override
+  String get locationSourceGpsBadge => 'GPS';
+
+  @override
+  String get locationSourceManualBadge => 'يدوي';
+
+  @override
+  String get locationSyncGpsButton => 'مزامنة GPS';
+
+  @override
+  String get locationClearButton => 'مسح';
+
+  @override
+  String get settingsSyncLocationButton => 'مزامنة / تفعيل الموقع';
+
+  @override
+  String get newMoonBadge => 'محاق · قمر جديد';
+
+  @override
+  String newMoonHighlightSubtitle(String percent) {
+    return 'أدنى إضاءة قمرية ($percent% مضاء) — بداية دورة قمرية جديدة.';
+  }
+
+  @override
+  String get specialNewMoonEyebrow => 'القمر الجديد · المحاق';
+
+  @override
+  String get specialNewMoonHeadline => 'بداية الدورة القمرية';
+
+  @override
+  String specialNewMoonDescription(String percent) {
+    return 'في طور المحاق يصطف القمر بين الأرض والشمس (إضاءة $percent%) ليبدأ دورة اقترانية جديدة مدتها ٢٩.٥ يومًا.';
+  }
+
+  @override
+  String moonriseAt(String time) {
+    return 'شروق القمر $time';
+  }
+
+  @override
+  String moonsetAt(String time) {
+    return 'غروب القمر $time';
+  }
+
+  @override
+  String get lunarRiseSetLabel => 'شروق وغروب القمر';
+
+  @override
+  String get converterModeDate => 'تحويل التاريخ';
+
+  @override
+  String get converterModePeriod => 'المدة الزمنية';
+
+  @override
+  String get periodStartDateLabel => 'تاريخ البدء (YYYY-MM-DD)';
+
+  @override
+  String get periodEndDateLabel => 'تاريخ الانتهاء (YYYY-MM-DD)';
+
+  @override
+  String get periodPickStart => 'اختر البدء';
+
+  @override
+  String get periodPickEnd => 'اختر الانتهاء';
+
+  @override
+  String get periodResultTitle => 'تفصيل المدة';
+
+  @override
+  String periodTotalDays(String count) {
+    return 'إجمالي $count يوم';
+  }
+
+  @override
+  String get periodCotsworthSection => 'دورة كوتسورث الثابتة';
+
+  @override
+  String get periodGregorianSection => 'المعادل الميلادي';
+
+  @override
+  String get periodMonths28Label => 'أشهر (٢٨ يوم)';
+
+  @override
+  String get periodWeeks7Label => 'أسابيع (٧ أيام)';
+
+  @override
+  String get periodDaysLabel => 'أيام';
+
+  @override
+  String get periodIntercalaryLabel => 'أيام إضافية';
+
+  @override
+  String get periodYearsLabel => 'سنوات';
+
+  @override
+  String get periodCalendarMonthsLabel => 'أشهر';
+
+  @override
+  String get periodSwapDatesTooltip => 'تبديل تاريخي البدء والانتهاء';
+
+  @override
+  String get periodCopySummary => 'نسخ ملخص المدة';
+
+  @override
+  String get periodReversedNote =>
+      'تاريخ الانتهاء يسبق البدء — يتم عرض المدة المطلقة';
+
+  @override
+  String get navTrackers => 'المتتبعات';
+
+  @override
+  String get actionShare => 'مشاركة';
+
+  @override
+  String get trackerScreenTitle => 'الأهداف والعادات والمتتبعات';
+
+  @override
+  String get trackerScreenSubtitle =>
+      'نظّم دورات الـ ٢٨ يومًا والمعالم وسجلات الوقت والأحداث المخصصة عبر كل شهر كوتسورث.';
+
+  @override
+  String get trackerNewButton => 'متتبع جديد';
+
+  @override
+  String get trackerEditTitle => 'تعديل المتتبع';
+
+  @override
+  String get trackerCreateTitle => 'إنشاء متتبع';
+
+  @override
+  String get trackerViewWeek => 'الأسابيع';
+
+  @override
+  String get trackerViewList => 'القائمة';
+
+  @override
+  String get trackerViewTimeline => 'الخط الزمني';
+
+  @override
+  String get trackerSearchHint => 'ابحث بالعنوان أو الملاحظات...';
+
+  @override
+  String get trackerAllFilter => 'الكل';
+
+  @override
+  String get trackerSelectedDayHeader => 'جدول اليوم المحدد';
+
+  @override
+  String get trackerNoItemsTitle => 'لا توجد متتبعات مطابقة حاليًا';
+
+  @override
+  String get trackerNoItemsSubtitle =>
+      'أنشئ هدفًا أو عادة أو حدثًا مرتبطًا بدورة الـ ٢٨ يومًا.';
+
+  @override
+  String get trackerSelectPrompt =>
+      'اختر متتبعًا لمعاينة التقدم أو تسجيل الوقت أو المشاركة';
+
+  @override
+  String get trackerCatGoal => 'هدف';
+
+  @override
+  String get trackerCatHabit => 'عادة';
+
+  @override
+  String get trackerCatTimeEstimate => 'تقدير وقت';
+
+  @override
+  String get trackerCatMilestone => 'معلم رئيسي';
+
+  @override
+  String get trackerCatSchedule => 'جدول';
+
+  @override
+  String get trackerCatEvent => 'حدث';
+
+  @override
+  String get trackerCatCustom => 'مخصص';
+
+  @override
+  String get trackerCatCycle => 'دورة';
+
+  @override
+  String get trackerStatusPending => 'قيد الانتظار';
+
+  @override
+  String get trackerStatusInProgress => 'قيد التنفيذ';
+
+  @override
+  String get trackerStatusCompleted => 'مكتمل';
+
+  @override
+  String get trackerStatusOverdue => 'متأخر';
+
+  @override
+  String get trackerTitleFieldLabel => 'العنوان';
+
+  @override
+  String get trackerNotesFieldLabel => 'ملاحظات وسياق';
+
+  @override
+  String get trackerCategoryLabel => 'الفئة';
+
+  @override
+  String get trackerCustomTagLabel => 'وسم مخصص (مثل: دراسة، لياقة)';
+
+  @override
+  String get trackerStatusLabel => 'الحالة';
+
+  @override
+  String get trackerStartDateLabel => 'تاريخ البدء';
+
+  @override
+  String get trackerDeadlineLabel => 'الموعد النهائي';
+
+  @override
+  String get trackerEstMinutesLabel => 'المدة المقدرة (دقائق)';
+
+  @override
+  String trackerLoggedProgress(String logged, String est) {
+    return 'تم تسجيل $logged د من أصل $est د';
+  }
+
+  @override
+  String trackerWeekBanner(String week, String range) {
+    return 'الأسبوع $week · الأيام $range';
+  }
+
+  @override
+  String get trackerMarkComplete => 'تحديد كمكتمل';
+
+  @override
+  String get trackerReopenAction => 'إعادة فتح';
+
+  @override
+  String get trackerLog15m => '+15m';
+
+  @override
+  String get trackerLog30m => '+30m';
+
+  @override
+  String get trackerLog1h => '+1h';
+
+  @override
+  String get trackerAnalyticsButton => 'التحليلات';
+
+  @override
+  String get trackerDeleteConfirm => 'حذف هذا المتتبع؟';
+
+  @override
+  String get trackerShareHeader => 'متتبع كوتسورث';
+
+  @override
+  String get settingsNotificationsEnableBtn => 'تفعيل تنبيهات الإشعارات';
+
+  @override
+  String get settingsNotificationsEnabledSnack =>
+      'تم تفعيل التنبيهات لشروق القمر والمتتبعات ويوم السنة.';
+
+  @override
+  String get settingsNotificationsDeniedSnack =>
+      'تم رفض إذن الإشعارات. فعّله من إعدادات الجهاز أو المتصفح.';
+
+  @override
+  String get moonriseAlertTitle => 'شروق القمر القادم';
+
+  @override
+  String get trackerDeadlineAlertTitle => 'تذكير المتتبع';
+
+  @override
+  String get analyticsTitle => 'الإنتاجية والتحليلات';
+
+  @override
+  String get analyticsSubtitle =>
+      'معدلات الإنجاز، توزيع الفئات، وتيرة الأسابيع الأربعة ودقة التقدير.';
+
+  @override
+  String get analyticsExportPdf => 'تصدير PDF';
+
+  @override
+  String get analyticsPdfReady => 'تم إنشاء تقرير التحليلات PDF';
+
+  @override
+  String get analyticsKpiTotal => 'الإجمالي';
+
+  @override
+  String get analyticsKpiCompletion => 'الإنجاز';
+
+  @override
+  String get analyticsKpiOverdue => 'المتأخرة';
+
+  @override
+  String get analyticsKpiAccuracy => 'دقة التقدير';
+
+  @override
+  String get analyticsCategoryChart => 'التوزيع حسب الفئة';
+
+  @override
+  String get analyticsWeeklyChart => 'العناصر لكل أسبوع (٧ أيام)';
+
+  @override
+  String get analyticsEffortChart => 'الدقائق المقدرة مقابل المسجلة';
+
+  @override
+  String get analyticsNoChartData =>
+      'أضف متتبعات لعرض الرسوم البيانية وتحليلات الجهد.';
+
+  @override
+  String get analyticsSortDeadline => 'فرز: الموعد';
+
+  @override
+  String get analyticsSortPriority => 'فرز: الأولوية';
+
+  @override
+  String get analyticsSortUpdated => 'فرز: الأحدث';
+
+  @override
+  String analyticsWeekShort(String week) {
+    return 'أسبوع $week';
+  }
 }

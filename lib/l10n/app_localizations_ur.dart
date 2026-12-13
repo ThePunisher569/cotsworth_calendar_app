@@ -167,10 +167,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get weekdayWedInitial => 'ب';
 
   @override
-  String get weekdayThuInitial => 'ج';
+  String get weekdayThuInitial => 'جر';
 
   @override
-  String get weekdayFriInitial => 'ج';
+  String get weekdayFriInitial => 'جم';
 
   @override
   String get weekdaySatInitial => 'ہ';
@@ -1291,4 +1291,371 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get platformDownloadLinux => 'Linux (x64 GTK بنڈل)';
+
+  @override
+  String locationManualToast(String location) {
+    return 'آپ کا مقام $location ہے۔ اپنے علاقے کی براہِ راست فلکیاتی معلومات دیکھنے کے لیے براہِ کرم درست مقام (Precise Location) فعال کریں۔';
+  }
+
+  @override
+  String get locationUseGpsAction => 'GPS استعمال کریں';
+
+  @override
+  String get locationDeniedToast =>
+      'مقام کی اجازت مسترد کر دی گئی۔ دوبارہ کوشش کریں یا دستی شہر برقرار رکھیں۔';
+
+  @override
+  String get locationRetryAction => 'دوبارہ کوشش';
+
+  @override
+  String get locationDeniedForeverToast =>
+      'مقام کی اجازت مستقل طور پر بند ہے۔ اجازت دینے کے لیے ایپ سیٹنگز کھولیں۔';
+
+  @override
+  String get locationOpenSettingsAction => 'سیٹنگز کھولیں';
+
+  @override
+  String get locationServiceDisabledToast =>
+      'GPS / لوکیشن سروسز بند ہیں۔ براہِ راست آسمان کی معلومات کے لیے GPS آن کریں۔';
+
+  @override
+  String get locationEnableGpsAction => 'GPS آن کریں';
+
+  @override
+  String get locationClearedToast => 'محفوظ شدہ مقام صاف کر دیا گیا۔';
+
+  @override
+  String get locationWebPermissionTitle => 'براؤزر میں مقام کی اجازت فعال کریں';
+
+  @override
+  String get locationWebPermissionBody =>
+      'آپ کے براؤزر نے مقام کی رسائی روک دی ہے۔ ایڈریس بار میں لاک/سیٹنگز آئیکن پر کلک کر کے Location کو Allow پر سیٹ کریں اور دوبارہ Sync GPS دبائیں۔';
+
+  @override
+  String get locationSavedCardTitle => 'محفوظ شدہ مقام';
+
+  @override
+  String get locationNotSavedHint =>
+      'ابھی کوئی مقام محفوظ نہیں۔ GPS سنک کریں یا سیٹنگز میں شہر منتخب کریں۔';
+
+  @override
+  String get locationSourceGpsBadge => 'GPS';
+
+  @override
+  String get locationSourceManualBadge => 'دستی';
+
+  @override
+  String get locationSyncGpsButton => 'GPS سنک کریں';
+
+  @override
+  String get locationClearButton => 'صاف کریں';
+
+  @override
+  String get settingsSyncLocationButton => 'مقام سنک / فعال کریں';
+
+  @override
+  String get newMoonBadge => 'نیا چاند · اماوسیا';
+
+  @override
+  String newMoonHighlightSubtitle(String percent) {
+    return 'کم ترین روشنی کا مرحلہ ($percent% روشن) — نئے قمری دور کا آغاز۔';
+  }
+
+  @override
+  String get specialNewMoonEyebrow => 'فلکی نیا چاند · اماوسیا';
+
+  @override
+  String get specialNewMoonHeadline => 'قمری دور کا نقطۂ آغاز';
+
+  @override
+  String specialNewMoonDescription(String percent) {
+    return 'نئے چاند پر قمر زمین اور سورج کے درمیان آ جاتا ہے ($percent% روشنی)، جو ۲۹.۵ دن کے نئے قمری دور کی ابتدا ہے۔';
+  }
+
+  @override
+  String moonriseAt(String time) {
+    return 'طلوعِ قمر $time';
+  }
+
+  @override
+  String moonsetAt(String time) {
+    return 'غروبِ قمر $time';
+  }
+
+  @override
+  String get lunarRiseSetLabel => 'طلوع و غروبِ قمر';
+
+  @override
+  String get converterModeDate => 'تاریخ مبدل';
+
+  @override
+  String get converterModePeriod => 'دورانیہ / مدت';
+
+  @override
+  String get periodStartDateLabel => 'آغاز کی تاریخ (YYYY-MM-DD)';
+
+  @override
+  String get periodEndDateLabel => 'اختتام کی تاریخ (YYYY-MM-DD)';
+
+  @override
+  String get periodPickStart => 'آغاز منتخب کریں';
+
+  @override
+  String get periodPickEnd => 'اختتام منتخب کریں';
+
+  @override
+  String get periodResultTitle => 'دورانیے کی تفصیل';
+
+  @override
+  String periodTotalDays(String count) {
+    return 'کل $count دن';
+  }
+
+  @override
+  String get periodCotsworthSection => 'کوٹس ورتھ مقررہ دور';
+
+  @override
+  String get periodGregorianSection => 'گریگورین مساوی';
+
+  @override
+  String get periodMonths28Label => 'ماہ (۲۸ دن)';
+
+  @override
+  String get periodWeeks7Label => 'ہفتے (۷ دن)';
+
+  @override
+  String get periodDaysLabel => 'دن';
+
+  @override
+  String get periodIntercalaryLabel => 'اضافی دن';
+
+  @override
+  String get periodYearsLabel => 'سال';
+
+  @override
+  String get periodCalendarMonthsLabel => 'ماہ';
+
+  @override
+  String get periodSwapDatesTooltip => 'آغاز اور اختتام بدلیں';
+
+  @override
+  String get periodCopySummary => 'دورانیے کا خلاصہ کاپی کریں';
+
+  @override
+  String get periodReversedNote =>
+      'اختتامی تاریخ پہلے ہے — کل مثبت دورانیہ دکھایا جا رہا ہے';
+
+  @override
+  String get navTrackers => 'ٹریکرز';
+
+  @override
+  String get actionShare => 'شیئر کریں';
+
+  @override
+  String get trackerScreenTitle => 'اہداف، عادات اور ٹریکرز';
+
+  @override
+  String get trackerScreenSubtitle =>
+      'ہر کوٹس ورتھ مہینے میں ۲۸ دن کے اسپرنٹ، سنگِ میل، وقت کا حساب اور ایونٹس منظم کریں۔';
+
+  @override
+  String get trackerNewButton => 'نیا ٹریکر';
+
+  @override
+  String get trackerEditTitle => 'ٹریکر میں ترمیم';
+
+  @override
+  String get trackerCreateTitle => 'نیا ٹریکر بنائیں';
+
+  @override
+  String get trackerViewWeek => 'ہفتے';
+
+  @override
+  String get trackerViewList => 'فہرست';
+
+  @override
+  String get trackerViewTimeline => 'ٹائم لائن';
+
+  @override
+  String get trackerSearchHint => 'عنوان یا نوٹس تلاش کریں...';
+
+  @override
+  String get trackerAllFilter => 'سب';
+
+  @override
+  String get trackerSelectedDayHeader => 'منتخب دن کا شیڈول';
+
+  @override
+  String get trackerNoItemsTitle => 'فی الحال کوئی ٹریکر موجود نہیں';
+
+  @override
+  String get trackerNoItemsSubtitle =>
+      '۲۸ دن کے دور سے جڑا ہدف، عادت یا ایونٹ شامل کریں۔';
+
+  @override
+  String get trackerSelectPrompt =>
+      'تفصیل دیکھنے، وقت درج کرنے یا شیئر کرنے کے لیے کوئی ٹریکر منتخب کریں';
+
+  @override
+  String get trackerCatGoal => 'ہدف';
+
+  @override
+  String get trackerCatHabit => 'عادت';
+
+  @override
+  String get trackerCatTimeEstimate => 'وقت لاگ';
+
+  @override
+  String get trackerCatMilestone => 'سنگِ میل';
+
+  @override
+  String get trackerCatSchedule => 'شیڈول';
+
+  @override
+  String get trackerCatEvent => 'ایونٹ';
+
+  @override
+  String get trackerCatCustom => 'کسٹم';
+
+  @override
+  String get trackerCatCycle => 'سائیکل';
+
+  @override
+  String get trackerStatusPending => 'زیرِ التوا';
+
+  @override
+  String get trackerStatusInProgress => 'جاری';
+
+  @override
+  String get trackerStatusCompleted => 'مکمل';
+
+  @override
+  String get trackerStatusOverdue => 'تاخیر شدہ';
+
+  @override
+  String get trackerTitleFieldLabel => 'عنوان';
+
+  @override
+  String get trackerNotesFieldLabel => 'نوٹس اور تفصیل';
+
+  @override
+  String get trackerCategoryLabel => 'زمرہ';
+
+  @override
+  String get trackerCustomTagLabel => 'کسٹم ٹیگ (مثلاً مطالعہ، ورزش)';
+
+  @override
+  String get trackerStatusLabel => 'حالت';
+
+  @override
+  String get trackerStartDateLabel => 'آغاز کی تاریخ';
+
+  @override
+  String get trackerDeadlineLabel => 'آخری تاریخ';
+
+  @override
+  String get trackerEstMinutesLabel => 'متوقع دورانیہ (منٹ)';
+
+  @override
+  String trackerLoggedProgress(String logged, String est) {
+    return '$est منٹ میں سے $logged منٹ درج';
+  }
+
+  @override
+  String trackerWeekBanner(String week, String range) {
+    return 'ہفتہ $week · دن $range';
+  }
+
+  @override
+  String get trackerMarkComplete => 'مکمل نشان زد کریں';
+
+  @override
+  String get trackerReopenAction => 'دوبارہ کھولیں';
+
+  @override
+  String get trackerLog15m => '+15m';
+
+  @override
+  String get trackerLog30m => '+30m';
+
+  @override
+  String get trackerLog1h => '+1h';
+
+  @override
+  String get trackerAnalyticsButton => 'تجزیات';
+
+  @override
+  String get trackerDeleteConfirm => 'یہ ٹریکر حذف کریں؟';
+
+  @override
+  String get trackerShareHeader => 'کوٹس ورتھ ٹریکر';
+
+  @override
+  String get settingsNotificationsEnableBtn => 'نوٹیفکیشن الرٹس فعال کریں';
+
+  @override
+  String get settingsNotificationsEnabledSnack =>
+      'طلوعِ قمر، ٹریکرز اور ایئر ڈے ایونٹس کے لیے الرٹس فعال ہو گئے۔';
+
+  @override
+  String get settingsNotificationsDeniedSnack =>
+      'نوٹیفکیشن کی اجازت مسترد کر دی گئی۔ سسٹم یا براؤزر سیٹنگز میں فعال کریں۔';
+
+  @override
+  String get moonriseAlertTitle => 'آنے والا طلوعِ قمر';
+
+  @override
+  String get trackerDeadlineAlertTitle => 'ٹریکر یاد دہانی';
+
+  @override
+  String get analyticsTitle => 'کارکردگی اور تجزیات';
+
+  @override
+  String get analyticsSubtitle =>
+      'تکمیل کی شرح، زمرہ وار تقسیم، ۴ ہفتوں کی رفتار اور متوقع بمقابلہ اصل وقت۔';
+
+  @override
+  String get analyticsExportPdf => 'PDF برآمد کریں';
+
+  @override
+  String get analyticsPdfReady => 'تجزیاتی PDF رپورٹ تیار ہو گئی';
+
+  @override
+  String get analyticsKpiTotal => 'کل آئٹمز';
+
+  @override
+  String get analyticsKpiCompletion => 'تکمیل';
+
+  @override
+  String get analyticsKpiOverdue => 'تاخیر شدہ';
+
+  @override
+  String get analyticsKpiAccuracy => 'تخمینہ درستگی';
+
+  @override
+  String get analyticsCategoryChart => 'زمرہ کے لحاظ سے تقسیم';
+
+  @override
+  String get analyticsWeeklyChart => 'فی ۷ دن ہفتہ آئٹمز';
+
+  @override
+  String get analyticsEffortChart => 'متوقع بمقابلہ درج منٹ';
+
+  @override
+  String get analyticsNoChartData =>
+      'بصری تجزیات دیکھنے کے لیے ٹریکرز شامل کریں۔';
+
+  @override
+  String get analyticsSortDeadline => 'ترتیب: آخری تاریخ';
+
+  @override
+  String get analyticsSortPriority => 'ترتیب: ترجیح';
+
+  @override
+  String get analyticsSortUpdated => 'ترتیب: حالیہ';
+
+  @override
+  String analyticsWeekShort(String week) {
+    return 'ہفتہ $week';
+  }
 }
